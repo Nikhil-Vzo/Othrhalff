@@ -196,7 +196,7 @@ export const YouTubeMusicLayout: React.FC<YouTubeMusicLayoutProps> = ({
   // Stable iframe URL that does NOT change as currentTime advances
   const iframeSrc = useMemo(() => {
     if (!youtubeVideoId) return '';
-    return `https://www.youtube.com/embed/${youtubeVideoId}?enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&start=${videoStartTime}${originParam}`;
+    return `https://www.youtube.com/embed/${youtubeVideoId}?enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3&start=${videoStartTime}${originParam}`;
   }, [youtubeVideoId, videoStartTime, originParam]);
 
   const sendYtCommand = (func: string, args: any[] = []) => {
@@ -247,6 +247,8 @@ export const YouTubeMusicLayout: React.FC<YouTubeMusicLayoutProps> = ({
 
     const syncPlayer = () => {
       const safeTime = Math.max(0, isNaN(currentTimeRef.current) ? 0 : currentTimeRef.current);
+      sendYtCommand('unloadModule', ['captions']);
+      sendYtCommand('unloadModule', ['cc']);
       sendYtCommand('seekTo', [safeTime, true]);
       if (isPlayingRef.current) {
         sendYtCommand('playVideo');
@@ -268,6 +270,8 @@ export const YouTubeMusicLayout: React.FC<YouTubeMusicLayoutProps> = ({
           const data = JSON.parse(event.data);
           if (data.event === 'onReady') {
             const safeTime = Math.max(0, isNaN(currentTimeRef.current) ? 0 : currentTimeRef.current);
+            sendYtCommand('unloadModule', ['captions']);
+            sendYtCommand('unloadModule', ['cc']);
             sendYtCommand('seekTo', [safeTime, true]);
             if (isPlayingRef.current) {
               sendYtCommand('playVideo');
