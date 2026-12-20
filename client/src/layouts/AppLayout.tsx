@@ -21,8 +21,25 @@ const VideoCall = dynamic(() => import('../components/VideoCall').then(mod => mo
 import { IncomingCallModal } from '../components/IncomingCallModal';
 import { OutgoingCallModal } from '../components/OutgoingCallModal';
 import { PushNotificationModal } from '../components/PushNotificationModal';
-import { ScreenshotProtection } from '../components/ScreenshotProtection';
 import { FloatingMusicMiniPlayer } from '../components/FloatingMusicMiniPlayer';
+
+const TypingDots = () => (
+  <g className={motion.typing} fill="currentColor" stroke="none">
+    {[8, 12, 16].map(x => <circle key={x} cx={x} cy="11.5" r="1.15" />)}
+  </g>
+);
+
+// Touch :active ends on release. Keep the one-shot animation alive through navigation.
+function replayNavMotion(event: React.MouseEvent<HTMLElement>) {
+  const button = (event.target as Element).closest('button');
+  if (!button || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (button.classList.contains(motion.tapped)) {
+    button.classList.remove(motion.tapped);
+    // Flush the previous animation only on repeat taps.
+    void button.offsetWidth;
+  }
+  button.classList.add(motion.tapped);
+}
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -176,9 +193,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <div className="flex h-[100dvh] bg-black text-white font-sans overflow-hidden selection:bg-neon selection:text-white">
-      {/* Global Screenshot Protection Shield */}
-      <ScreenshotProtection currentUser={currentUser} />
-
       {/* Desktop Sidebar Placeholder to prevent layout shift */}
       {!isFullscreen && (
         <div className="hidden md:block shrink-0 h-full bg-black z-10 w-[245px]" />
@@ -251,9 +265,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                         }`}
                       >
                         {item.path === '/matches' && (
-                          <g className={motion.typing} fill="currentColor" stroke="none">
-                            {[8, 12, 16].map(x => <circle key={x} cx={x} cy="11.5" r="1.15" />)}
-                          </g>
+                          <TypingDots />
                         )}
                       </item.icon>
                     )}
@@ -329,11 +341,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           pathname.startsWith('/sparx/cinema') ||
           pathname.startsWith('/sparx/music')
         ) && (
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-t border-[#262626] pb-safe h-14 flex items-center justify-around px-2">
+          <nav onClickCapture={replayNavMotion} className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-t border-[#262626] pb-safe h-14 flex items-center justify-around px-2">
             {/* 1. Home */}
             <button
               onClick={() => handleNavClick('/home')}
-              className="flex items-center justify-center p-2 text-white active:scale-90 transition-transform"
+              aria-current={isActive('/home') ? 'page' : undefined}
+              className="flex items-center justify-center p-2 text-white motion-safe:active:scale-90 motion-safe:transition-transform"
               aria-label="Home"
             >
               <Home className={`w-6 h-6 ${isActive('/home') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
@@ -342,7 +355,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             {/* 2. Discover */}
             <button
               onClick={() => handleNavClick('/discover')}
-              className="flex items-center justify-center p-2 text-white active:scale-90 transition-transform"
+              aria-current={isActive('/discover') ? 'page' : undefined}
+              className="flex items-center justify-center p-2 text-white motion-safe:active:scale-90 motion-safe:transition-transform"
               aria-label="Discover"
             >
               <Search className={`w-6 h-6 ${isActive('/discover') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
@@ -351,7 +365,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             {/* 3. Confessions (Create) */}
             <button
               onClick={() => handleNavClick('/confessions')}
-              className="flex items-center justify-center p-2 text-white active:scale-90 transition-transform"
+              aria-current={isActive('/confessions') ? 'page' : undefined}
+              className="flex items-center justify-center p-2 text-white motion-safe:active:scale-90 motion-safe:transition-transform"
               aria-label="Confessions"
             >
               <MessageSquarePlus className={`w-6 h-6 ${isActive('/confessions') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
@@ -360,10 +375,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             {/* 4. Messages (DMs) */}
             <button
               onClick={() => handleNavClick('/matches')}
-              className="relative flex items-center justify-center p-2 text-white active:scale-90 transition-transform"
+              aria-current={isActive('/matches') ? 'page' : undefined}
+              className="relative flex items-center justify-center p-2 text-white motion-safe:active:scale-90 motion-safe:transition-transform"
               aria-label="Messages"
             >
-              <MessageCircle className={`w-6 h-6 ${isActive('/matches') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+              <MessageCircle className={`w-6 h-6 ${isActive('/matches') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}>
+                <TypingDots />
+              </MessageCircle>
               {unreadMessageCount > 0 && (
                 <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 bg-[#ff007f] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-md">
                   {unreadMessageCount}
@@ -374,10 +392,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             {/* 5. Profile */}
             <button
               onClick={() => handleNavClick('/profile')}
-              className="flex items-center justify-center p-2 active:scale-90 transition-transform"
+              aria-current={isActive('/profile') ? 'page' : undefined}
+              className="flex items-center justify-center p-2 motion-safe:active:scale-90 motion-safe:transition-transform"
               aria-label="Profile"
             >
-              <div className={`w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
+              <div className={`${motion.avatar} w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
                 isActive('/profile') ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : 'border border-neutral-700'
               }`}>
                 {currentUser?.avatar ? (

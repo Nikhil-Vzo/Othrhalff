@@ -2,13 +2,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* The whole row triggers motion. Badges stay anchored outside the SVG. */
+  .tapped :global(.lucide-home),
   .sidebar :is(button, [role="button"]):is(:hover, :focus-visible, :active) :global(.lucide-home) {
     transform-origin: center bottom;
     animation: hop 420ms ease-out;
   }
+  .tapped :global(.lucide-home) polyline,
   .sidebar :is(button, [role="button"]):is(:hover, :focus-visible, :active) :global(.lucide-home) polyline {
     animation: draw 380ms ease-out;
   }
+  .tapped :global(.lucide-search),
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-search) {
     animation: scan 480ms ease-in-out;
   }
@@ -19,12 +22,21 @@
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) path:last-child {
     animation: clapper 460ms ease-out;
   }
+  .tapped .typing circle,
   .sidebar button:is(:hover, :focus-visible, :active) .typing circle {
     animation: bounce 320ms ease-in-out var(--delay, 0ms);
   }
+  .tapped :global(.lucide-message-circle) {
+    animation: hop 420ms ease-out;
+  }
+  .tapped :global(.lucide-message-square-plus) {
+    animation: tilt 440ms ease-out;
+  }
+  .tapped svg { overflow: visible; }
   .typing circle:nth-child(2) { --delay: 65ms; }
   .typing circle:nth-child(3) { --delay: 130ms; }
 
+  .tapped :global(.lucide-message-square-plus) path:not(:first-child),
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-message-square-plus) path:not(:first-child) {
     transform-origin: 12px 10px;
     animation: turn 410ms ease-out;
@@ -38,6 +50,7 @@
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) {
     animation: tilt 440ms ease-out;
   }
+  .tapped .avatar,
   .sidebar button:is(:hover, :focus-visible, :active) .avatar {
     animation: portrait 380ms ease-out;
   }
