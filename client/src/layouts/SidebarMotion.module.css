@@ -1,0 +1,121 @@
+.typing circle { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The whole row triggers motion. Badges stay anchored outside the SVG. */
+  .sidebar :is(button, [role="button"]):is(:hover, :focus-visible, :active) :global(.lucide-home) {
+    transform-origin: center bottom;
+    animation: hop 420ms ease-out;
+  }
+  .sidebar :is(button, [role="button"]):is(:hover, :focus-visible, :active) :global(.lucide-home) polyline {
+    animation: draw 380ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-search) {
+    animation: scan 480ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) {
+    transform-origin: 50% 10%;
+    animation: ring 500ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) path:last-child {
+    animation: clapper 460ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) .typing circle {
+    animation: bounce 320ms ease-in-out var(--delay, 0ms);
+  }
+  .typing circle:nth-child(2) { --delay: 65ms; }
+  .typing circle:nth-child(3) { --delay: 130ms; }
+
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-message-square-plus) path:not(:first-child) {
+    transform-origin: 12px 10px;
+    animation: turn 410ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-zap) {
+    animation: flash 390ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-lock) {
+    animation: shake 360ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) {
+    animation: tilt 440ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) .avatar {
+    animation: portrait 380ms ease-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-menu) line {
+    animation: slide 320ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-menu) line:first-child {
+    animation-delay: 60ms;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-menu) line:last-child {
+    animation-delay: 120ms;
+  }
+  .sidebar [role="button"]:is(:hover, :focus-visible, :active) :global(.lucide-ghost) {
+    animation: floatUp 460ms ease-in-out;
+  }
+  .sidebar [role="button"]:is(:hover, :focus-visible, :active) :global(.lucide-sparkles) {
+    animation: twinkle 460ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar button:active { transform: none; }
+}
+
+@keyframes hop {
+  20% { transform: scale(1.07, .91); }
+  50% { transform: translateY(-3px) scale(.96, 1.04); }
+  78% { transform: scale(1.03, .97); }
+}
+@keyframes draw {
+  from { stroke-dasharray: 28; stroke-dashoffset: 28; }
+  to { stroke-dasharray: 28; stroke-dashoffset: 0; }
+}
+@keyframes scan {
+  28% { transform: translate(-2px, -2px) rotate(-12deg); }
+  64% { transform: translate(2px, -1px) rotate(9deg); }
+}
+@keyframes ring {
+  18% { transform: rotate(19deg); }
+  40% { transform: rotate(-15deg); }
+  62% { transform: rotate(9deg); }
+  82% { transform: rotate(-4deg); }
+}
+@keyframes clapper {
+  26% { transform: translateX(2px); }
+  53% { transform: translateX(-2px); }
+}
+@keyframes bounce {
+  20%, 80% { opacity: 1; }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes turn {
+  55% { transform: rotate(100deg) scale(1.18); }
+  to { transform: rotate(90deg); }
+}
+@keyframes flash {
+  35% { transform: translate(1px, -2px); fill: #ff007f; }
+  55% { transform: translate(-1px, 1px); fill: currentColor; }
+  85% { fill: transparent; }
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-1.5px) rotate(-5deg); }
+  40%, 80% { transform: translateX(1.5px) rotate(5deg); }
+}
+@keyframes tilt {
+  30% { transform: rotate(-12deg); }
+  66% { transform: rotate(8deg); }
+}
+@keyframes portrait {
+  45% { transform: scale(1.1); box-shadow: 0 0 0 2px #ff007f; }
+}
+@keyframes slide {
+  45% { transform: translateX(3px) scaleX(.7); }
+}
+@keyframes floatUp {
+  40% { transform: translateY(-3px) rotate(-9deg); }
+  75% { transform: translateY(1px) rotate(4deg); }
+}
+@keyframes twinkle {
+  50% { transform: rotate(25deg) scale(1.28); }
+}

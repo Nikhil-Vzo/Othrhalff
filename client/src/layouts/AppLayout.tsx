@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
 import { PLAYGROUND_CONFIG } from '../constants';
+import motion from './SidebarMotion.module.css';
 
 const VideoCall = dynamic(() => import('../components/VideoCall').then(mod => mod.VideoCall), {
   ssr: false
@@ -185,7 +186,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
       {/* Desktop Sidebar (Instagram Web Style) */}
       {!isFullscreen && (
-        <aside className="hidden md:flex flex-col bg-black z-50 absolute left-0 top-0 bottom-0 w-[245px] border-r border-[#262626]">
+        <aside className={`${motion.sidebar} hidden md:flex flex-col bg-black z-50 absolute left-0 top-0 bottom-0 w-[245px] border-r border-[#262626]`}>
         <div className="w-full flex flex-col h-full">
           {/* Brand Header */}
           <div className="px-6 pt-9 pb-6 flex justify-start">
@@ -198,8 +199,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               aria-label="Go to home"
             >
               <div className="relative shrink-0">
-                <Ghost className="w-7 h-7 text-neon drop-shadow-[0_0_8px_rgba(255,0,127,0.5)] group-hover:scale-105 transition-transform duration-200" />
-                <Sparkles className="w-3 h-3 text-white absolute -top-1 -right-1 animate-pulse" />
+                <Ghost className="w-7 h-7 text-neon drop-shadow-[0_0_8px_rgba(255,0,127,0.5)]" />
+                <Sparkles className="w-3 h-3 text-white absolute -top-1 -right-1" />
               </div>
               <div className="flex flex-col overflow-hidden whitespace-nowrap">
                 <h1 className="text-2xl font-bold text-white tracking-tight leading-none flex gap-1">
@@ -221,6 +222,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               return (
                 <button
                   key={item.path}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => handleNavClick(item.path)}
                   className={`w-full h-12 px-3.5 my-0.5 rounded-xl flex items-center gap-4 text-[15px] transition-all duration-150 select-none group active:scale-[0.98] ${
                     active
@@ -230,7 +232,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 >
                   <div className="relative shrink-0 flex items-center justify-center">
                     {item.isProfile ? (
-                      <div className={`w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
+                      <div className={`${motion.avatar} w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
                         active ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : 'border border-neutral-700'
                       }`}>
                         {currentUser?.avatar ? (
@@ -243,10 +245,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                       </div>
                     ) : (
                       <item.icon
-                        className={`w-6 h-6 transition-transform duration-200 group-hover:scale-105 ${
+                        aria-hidden="true"
+                        className={`w-6 h-6 ${
                           active ? 'stroke-[2.5] text-white' : 'stroke-[1.75] text-neutral-200 group-hover:text-white'
                         }`}
-                      />
+                      >
+                        {item.path === '/matches' && (
+                          <g className={motion.typing} fill="currentColor" stroke="none">
+                            {[8, 12, 16].map(x => <circle key={x} cx={x} cy="11.5" r="1.15" />)}
+                          </g>
+                        )}
+                      </item.icon>
                     )}
 
                     {/* Instagram-style badge directly on the icon */}
@@ -273,7 +282,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               onClick={() => handleNavClick('/profile')}
               className="w-full h-12 px-3.5 rounded-xl flex items-center gap-4 text-[15px] font-normal text-neutral-200 hover:text-white hover:bg-white/[0.05] transition-all duration-150 select-none group active:scale-[0.98]"
             >
-              <Menu className="w-6 h-6 shrink-0 transition-transform duration-200 group-hover:scale-105 stroke-[1.75] text-white" />
+              <Menu className="w-6 h-6 shrink-0 stroke-[1.75] text-white" />
               <span>More</span>
             </button>
           </div>
