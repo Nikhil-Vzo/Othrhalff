@@ -1,5 +1,14 @@
 import React, { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { Onboarding } from '../../src/views/Onboarding';
+
+export const metadata: Metadata = {
+  title: 'Onboarding',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function Page() {
   return (

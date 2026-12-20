@@ -1,11 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'Sparx FM – 24/7 Campus Radio & Synchronized Student Jukebox | Othrhalff',
+  title: 'Sparx FM – 24/7 Campus Radio & Synchronized Student Jukebox',
   description:
     'Tune in to Sparx FM, the 24/7 synchronized campus radio station. Stream trending Bollywood hits, Punjabi anthems, and indie lo-fi with real-time scrolling lyrics, live chat reactions, and student song requests.',
+  robots: {
+    index: false,
+    follow: true,
+  },
   keywords: [
     'sparx fm',
     'campus radio',
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://www.othrhalff.in/sparx/music',
-    title: 'Sparx FM – 24/7 Campus Radio & Synchronized Student Jukebox | Othrhalff',
+    title: 'Sparx FM – 24/7 Campus Radio & Synchronized Student Jukebox',
     description:
       'Listen together on Sparx FM. 24/7 synchronized campus airwaves, live scrolling lyrics, real-time student chat, and instant song requests.',
     images: [
@@ -38,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sparx FM – 24/7 Campus Radio | Othrhalff',
+    title: 'Sparx FM – 24/7 Campus Radio',
     description: '24/7 synchronized campus radio with live lyrics, chat, and song requests.',
     images: ['https://www.othrhalff.in/sparxfm-wall.webp'],
   },
@@ -72,7 +75,7 @@ export default function SparxMusicLayout({
 
   return (
     <>
-      <Script
+      <script
         id="schema-sparxfm"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

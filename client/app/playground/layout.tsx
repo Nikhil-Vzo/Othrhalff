@@ -1,11 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'Campus Pixel Playground & Live Voice Space | Othrhalff',
+  title: 'Campus Pixel Playground & Live Voice Space',
   description:
     'Hang out in the interactive 2D pixel campus playground. Move your custom avatar, explore campus landmarks, play arcade mini-games, and voice chat with verified college classmates in real time.',
+  robots: {
+    index: false,
+    follow: true,
+  },
   keywords: [
     'campus playground',
     'college pixel space',
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://www.othrhalff.in/playground',
-    title: 'Campus Pixel Playground & Live Voice Space | Othrhalff',
+    title: 'Campus Pixel Playground & Live Voice Space',
     description:
       'Retro pixel virtual campus with live spatial voice chat, interactive mini-games, and college avatars.',
     images: [
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Campus Pixel Playground | Othrhalff',
+    title: 'Campus Pixel Playground',
     description: 'Hang out in the 2D pixel campus playground with spatial audio and arcade games.',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },
@@ -62,7 +65,7 @@ export default function PlaygroundLayout({
 
   return (
     <>
-      <Script
+      <script
         id="schema-playground"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

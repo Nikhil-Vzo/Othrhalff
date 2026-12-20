@@ -1,31 +1,49 @@
 import { Metadata } from 'next';
-import dynamic from 'next/dynamic';
-
-const Blog = dynamic(() => import('../../src/views/Blog').then(mod => mod.Blog), {
-  ssr: false,
-  loading: () => (
-    <div className="h-screen w-full bg-[#05000a] flex items-center justify-center">
-      <div className="flex items-center gap-2">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#ff007f] animate-bounce [animation-delay:0ms]" />
-        <div className="w-1.5 h-1.5 rounded-full bg-[#ff007f] animate-bounce [animation-delay:150ms]" />
-        <div className="w-1.5 h-1.5 rounded-full bg-[#ff007f] animate-bounce [animation-delay:300ms]" />
-      </div>
-    </div>
-  ),
-});
+import { blogPosts } from '../../src/data/blogPosts';
+import { Blog } from '../../src/views/Blog';
 
 export const metadata: Metadata = {
-  title: 'OthrHalff Blog - The Story Behind the App',
-  description: 'Read the origin story of Othrhalff, built by engineering students in a dorm room to change how campus connection works.',
+  title: 'College Life Guides, Student Apps and Campus Confessions',
+  description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
   alternates: {
     canonical: '/blog',
+    types: { 'application/rss+xml': '/blog/feed.xml' },
   },
   openGraph: {
-    title: 'OthrHalff Blog - The Origin Story',
-    description: 'We took the raw energy of an immoral idea and rebuilt it with a moral compass.',
-  }
+    title: 'College Life Guides, Student Apps and Campus Confessions',
+    description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
+    url: 'https://www.othrhalff.in/blog',
+    images: ['https://www.othrhalff.in/og-image.webp'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'College Life Guides, Student Apps and Campus Confessions',
+    description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
+    images: ['https://www.othrhalff.in/og-image.webp'],
+  },
 };
 
 export default function Page() {
-  return <Blog />;
+  const posts = blogPosts.map(({ content, faqs, ...preview }) => preview);
+  const collection = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    url: 'https://www.othrhalff.in/blog',
+    name: metadata.title,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: posts.length,
+      itemListElement: [...posts].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
+        .map((post, index) => ({
+          '@type': 'ListItem', position: index + 1, name: post.title,
+          url: 'https://www.othrhalff.in/blog/' + post.slug
+        }))
+    }
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collection).replace(/</g, '\\u003c') }} />
+      <Blog posts={posts} />
+    </>
+  );
 }

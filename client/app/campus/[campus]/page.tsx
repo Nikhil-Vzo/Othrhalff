@@ -16,21 +16,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const campus = getCampusBySlug(params.campus);
   if (!campus) {
     return {
-      title: 'Campus Not Found | Othrhalff',
+      title: 'Campus Not Found',
       description: 'The requested campus community could not be found.',
     };
   }
 
   const title = `Othrhalff ${campus.name} – Campus Community & Anonymous Confessions`;
-  const description = `The exclusive campus connection and anonymous confession app for verified ${campus.name} students in ${campus.location}. Match 1-on-1 with campus peers via text & HD video. Join ${campus.studentsCount} students.`;
-
-  // Honest share copy: no user counts. The old OG image rendered
-  // "{studentsCount} Verified Students" — that is university enrolment, not
-  // Othrhalff users. The meta description above still carries the old line;
-  // it is fixed in the follow-up meta-cleanup change, not here.
   const ogSubtitle = `Find people from your own college in ${campus.location}`;
   const ogImageUrl = `https://www.othrhalff.in/api/og?title=${encodeURIComponent(campus.name)}&subtitle=${encodeURIComponent(ogSubtitle)}&type=campus`;
   const ogDescription = `Find people from your own college in ${campus.location} — study partners, gym buddies, anonymous confessions, and real friendships on Othrhalff.`;
+  const description = ogDescription;
 
   return {
     title,
@@ -54,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${campus.name} Community, Confessions & Campus Chat | Othrhalff`,
+      title: `${campus.name} Community, Confessions & Campus Chat`,
       description: `Anonymous confessions, campus-only matching, and student chat for ${campus.name} students on Othrhalff.`,
       images: [ogImageUrl],
     },
@@ -102,7 +97,7 @@ export default function Page({ params }: Props) {
             '@type': 'ListItem',
             position: 2,
             name: 'Campuses',
-            item: 'https://www.othrhalff.in/discover',
+            item: 'https://www.othrhalff.in/campus',
           },
           {
             '@type': 'ListItem',

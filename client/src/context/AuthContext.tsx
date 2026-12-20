@@ -10,9 +10,9 @@ import { ensureProfileExists, isProfileComplete } from '../lib/profileHelper';
 
 interface AuthContextType {
   currentUser: UserProfile | null;
-  login: (user: UserProfile) => Promise<void>;
+  acceptProfile: (profile: UserProfile) => void;
   logout: () => void;
-  updateProfile: (updates: Partial<UserProfile>) => void;
+  updateProfile: (updates: Partial<UserProfile> & { id: string }) => void;
   isAuthenticated: boolean;
   isLoading: boolean;
   needsOnboarding: boolean;
@@ -32,12 +32,12 @@ const safeSetSessionStorage = (serialized: string) => {
   }
 };
 
-const mapProfileToAppUser = (profile: any, sessionUser?: any): UserProfile => ({
+export const mapProfileToAppUser = (profile: any, sessionUser?: any): UserProfile => ({
   id: profile?.id || sessionUser?.id || '',
   username: profile?.username || undefined,
   anonymousId: profile?.anonymous_id || '',
   realName: profile?.real_name || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || '',
-  gender: profile?.gender || 'Male',
+  gender: profile?.gender || '',
   university: profile?.university || '',
   universityEmail: profile?.university_email || sessionUser?.email || '',
   branch: profile?.branch || '',
@@ -46,6 +46,7 @@ const mapProfileToAppUser = (profile: any, sessionUser?: any): UserProfile => ({
   interests: profile?.interests || [],
   lookingFor: profile?.looking_for || [],
   bio: profile?.bio || '',
+  age: profile?.age ?? null,
   dob: profile?.dob || '',
   isVerified: !!profile?.is_verified,
   avatar: profile?.avatar || sessionUser?.user_metadata?.avatar_url || sessionUser?.user_metadata?.picture || '',
@@ -65,6 +66,7 @@ const isUserEqual = (a: UserProfile | null, b: UserProfile | null): boolean => {
     a.year === b.year &&
     a.batch === b.batch &&
     a.bio === b.bio &&
+    a.age === b.age &&
     a.dob === b.dob &&
     a.isVerified === b.isVerified &&
     a.avatar === b.avatar &&
@@ -103,7 +105,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   });
 
-  const initRef = useRef(false);
+  // A slow session read must not replace a newer sign-in, sign-out or save.
+  const authRevision = useRef(0);
+  const activeAccount = useRef<string | null>(currentUser?.id ?? null);
 
   // Sync Supabase access token to the service worker's IndexedDB
   const syncTokenToSW = useCallback(async () => {
@@ -123,12 +127,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (!supabase) return;
 
+    // Never restore a different account's cache or overwrite a profile from cache.
+    const receiveProfile = (user: { id: string }, profile: unknown, error: unknown) => {
+      activeAccount.current = user.id;
+      const cached = error ? authService.getCurrentUser() : null;
+      const appUser = cached?.id === user.id ? cached : mapProfileToAppUser(profile, user);
+      setCurrentUser(prev => isUserEqual(prev, appUser) ? prev : appUser);
+      safeSetSessionStorage(JSON.stringify(appUser));
+      setNeedsOnboarding(!isProfileComplete(appUser));
+      if (!profile && !error) void ensureProfileExists(user.id, appUser);
+    };
+
     // Listen for real-time Auth State changes (OAuth redirects, token refresh, login/logout)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log(`[AuthContext] Auth event: ${event}`);
 
       // If this is a background token refresh and we already have a user, DO NOT query DB or re-render!
-      if (event === 'TOKEN_REFRESHED' && authService.getCurrentUser()) {
+      if (event === 'TOKEN_REFRESHED' && session?.user && session.user.id === authService.getCurrentUser()?.id) {
         if (session?.access_token) {
           subscribeToPushNotifications(session.access_token).catch(() => { });
           syncTokenToSW();
@@ -136,6 +151,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      if (!session?.user && event !== 'SIGNED_OUT') return;
+      if (session?.user && activeAccount.current !== session.user.id) {
+        setCurrentUser(null);
+        setIsLoading(true);
+      }
+      activeAccount.current = session?.user.id ?? null;
+      const revision = ++authRevision.current;
       const isOAuthRedirect = typeof window !== 'undefined' &&
         (window.location.hash.includes('access_token=') || window.location.search.includes('code='));
 
@@ -163,43 +185,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             .eq('id', session.user.id)
             .maybeSingle();
 
-          if (profile && !error) {
-            const appUser = mapProfileToAppUser(profile, session.user);
-            const dbComplete = isProfileComplete(profile);
-            const cachedUser = authService.getCurrentUser();
-
-            // If local cached user is already complete and DB has not synced yet or had placeholder:
-            if (!dbComplete && cachedUser && isProfileComplete(cachedUser) && cachedUser.id === session.user.id) {
-              const verifiedUser = { ...cachedUser, id: session.user.id };
-              setCurrentUser(verifiedUser);
-              safeSetSessionStorage(JSON.stringify(verifiedUser));
-              setNeedsOnboarding(false);
-              authService.login(verifiedUser).catch(err => console.error('[AuthContext] Background resync error:', err));
-            } else {
-              setCurrentUser(prev => isUserEqual(prev, appUser) ? prev : appUser);
-              safeSetSessionStorage(JSON.stringify(appUser));
-              setNeedsOnboarding(!dbComplete);
-            }
-          } else {
-            const cachedUser = authService.getCurrentUser();
-            if (cachedUser && isProfileComplete(cachedUser)) {
-              // Retain valid existing local session if network or DB lookup had a temporary hiccup
-              const verifiedUser = { ...cachedUser, id: session.user.id };
-              setCurrentUser(prev => prev || verifiedUser);
-              setNeedsOnboarding(false);
-            } else {
-              // Profile does not exist yet in DB for brand new user -> create temporary session & flag for onboarding
-              const newAppUser = mapProfileToAppUser({}, session.user);
-              setCurrentUser(prev => isUserEqual(prev, newAppUser) ? prev : newAppUser);
-              safeSetSessionStorage(JSON.stringify(newAppUser));
-              setNeedsOnboarding(true);
-
-              // Auto-bootstrap baseline record in public.profiles to satisfy all foreign key constraints immediately
-              ensureProfileExists(session.user.id, newAppUser).catch(err => {
-                console.error('[AuthContext] Background profile bootstrap error:', err);
-              });
-            }
-          }
+          if (revision === authRevision.current) receiveProfile(session.user, profile, error);
         } else if (event === 'SIGNED_OUT') {
           setCurrentUser(null);
           localStorage.removeItem('otherhalf_session');
@@ -211,25 +197,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (err) {
         console.error('[AuthContext] Error loading user profile on auth change:', err);
       } finally {
-        if (shouldShowLoading) {
+        if (revision === authRevision.current) {
           setIsLoading(false);
         }
       }
     });
 
-    if (!initRef.current) {
-      initRef.current = true;
+    const revision = authRevision.current;
 
-      const initializeAuth = async () => {
-        const localUser = authService.getCurrentUser();
-        const isOAuthCallback = typeof window !== 'undefined' &&
-          (window.location.hash.includes('access_token=') ||
-            window.location.hash.includes('error=') ||
-            window.location.search.includes('code='));
+    const initializeAuth = async () => {
+      const localUser = authService.getCurrentUser();
+      const isOAuthCallback = typeof window !== 'undefined' &&
+        (window.location.hash.includes('access_token=') ||
+          window.location.hash.includes('error=') ||
+          window.location.search.includes('code='));
 
-        try {
-          let isAborted = false;
-          const { data: { session } } = await supabase.auth.getSession().catch(err => {
+      try {
+        let isAborted = false;
+        const { data: { session } } = await supabase.auth.getSession().catch(err => {
+          if (err.name === 'AbortError' || err.message?.includes('AbortError')) {
+            isAborted = true;
+          } else {
+            throw err;
+          }
+          return { data: { session: null } };
+        });
+
+        let activeSession = session;
+        if (!activeSession && localUser && !isAborted && !isOAuthCallback) {
+          const { data: refreshData } = await supabase.auth.refreshSession().catch(err => {
             if (err.name === 'AbortError' || err.message?.includes('AbortError')) {
               isAborted = true;
             } else {
@@ -237,77 +233,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             return { data: { session: null } };
           });
-
-          let activeSession = session;
-          if (!activeSession && localUser && !isAborted && !isOAuthCallback) {
-            const { data: refreshData } = await supabase.auth.refreshSession().catch(err => {
-              if (err.name === 'AbortError' || err.message?.includes('AbortError')) {
-                isAborted = true;
-              } else {
-                throw err;
-              }
-              return { data: { session: null } };
-            });
-            activeSession = refreshData?.session ?? null;
-          }
-
-          if (isAborted) return;
-
-          if (activeSession?.user) {
-            const { data: profile, error } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', activeSession.user.id)
-              .maybeSingle();
-
-            if (profile && !error) {
-              const appUser = mapProfileToAppUser(profile, activeSession.user);
-              const dbComplete = isProfileComplete(profile);
-
-              if (!dbComplete && localUser && isProfileComplete(localUser) && localUser.id === activeSession.user.id) {
-                const verifiedUser = { ...localUser, id: activeSession.user.id };
-                setCurrentUser(verifiedUser);
-                safeSetSessionStorage(JSON.stringify(verifiedUser));
-                setNeedsOnboarding(false);
-                authService.login(verifiedUser).catch(err => console.error('[AuthContext] Background resync error:', err));
-              } else {
-                setCurrentUser(prev => isUserEqual(prev, appUser) ? prev : appUser);
-                safeSetSessionStorage(JSON.stringify(appUser));
-                setNeedsOnboarding(!dbComplete);
-              }
-            } else if (!localUser) {
-              const newAppUser = mapProfileToAppUser({}, activeSession.user);
-              setCurrentUser(prev => isUserEqual(prev, newAppUser) ? prev : newAppUser);
-              safeSetSessionStorage(JSON.stringify(newAppUser));
-              setNeedsOnboarding(true);
-
-              ensureProfileExists(activeSession.user.id, newAppUser).catch(err => {
-                console.error('[AuthContext] Background profile bootstrap error:', err);
-              });
-            } else {
-              const verifiedUser = { ...localUser, id: activeSession.user.id };
-              setCurrentUser(prev => prev || verifiedUser);
-              setNeedsOnboarding(!isProfileComplete(verifiedUser));
-
-              ensureProfileExists(activeSession.user.id, verifiedUser).catch(err => {
-                console.error('[AuthContext] Background profile bootstrap error:', err);
-              });
-            }
-          } else if (localUser && !isOAuthCallback) {
-            console.warn('Session expired and refresh failed, showing logout countdown...');
-            setShowLogoutCountdown(true);
-          }
-        } catch (err) {
-          console.error('Background auth check failed:', err);
-        } finally {
-          setIsLoading(false);
+          activeSession = refreshData?.session ?? null;
         }
-      };
 
-      initializeAuth();
-    }
+        if (isAborted || revision !== authRevision.current) return;
+
+        if (activeSession?.user) {
+          const { data: profile, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', activeSession.user.id)
+            .maybeSingle();
+
+          if (revision === authRevision.current) receiveProfile(activeSession.user, profile, error);
+        } else if (localUser && !isOAuthCallback) {
+          console.warn('Session expired and refresh failed, showing logout countdown...');
+          setShowLogoutCountdown(true);
+        }
+      } catch (err) {
+        console.error('Background auth check failed:', err);
+      } finally {
+        if (revision === authRevision.current) setIsLoading(false);
+      }
+    };
+
+    initializeAuth();
 
     return () => {
+      authRevision.current++;
       subscription.unsubscribe();
     };
   }, [syncTokenToSW]);
@@ -352,16 +305,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const login = useCallback(async (user: UserProfile) => {
-    // 1. Sync to backend database and ensure successful persistence
-    await authService.login(user);
-
-    // 2. Once persisted, update context state & cache
+  // Called only with a profile confirmed by Supabase, never an unsaved draft.
+  const acceptProfile = useCallback((user: UserProfile) => {
+    if (activeAccount.current !== user.id) return;
+    authRevision.current++;
+    setIsLoading(false);
     setCurrentUser(user);
     safeSetSessionStorage(JSON.stringify(user));
     setNeedsOnboarding(!isProfileComplete(user));
 
-    // 3. Sync token to SW for background push notification handling
+    // Sync token to SW for background push notification handling
     syncTokenToSW();
   }, [syncTokenToSW]);
 
@@ -375,6 +328,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [clearAllCaches, clearSWToken, router]);
 
   const logout = useCallback(async () => {
+    activeAccount.current = null;
+    authRevision.current++;
     setCurrentUser(null);
     clearAllCaches();
     clearSWToken();
@@ -386,26 +341,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     router.replace('/login');
   }, [clearAllCaches, clearSWToken, router]);
 
-  const updateProfile = useCallback((updates: Partial<UserProfile>) => {
+  const updateProfile = useCallback((updates: Partial<UserProfile> & { id: string }) => {
+    if (activeAccount.current !== updates.id) return;
     setCurrentUser(prev => {
-      if (!prev) return null;
+      if (!prev || prev.id !== updates.id) return prev;
       const updatedUser = { ...prev, ...updates };
       safeSetSessionStorage(JSON.stringify(updatedUser));
-      // Non-blocking update
-      authService.login(updatedUser).catch(err => console.error("Profile update sync error:", err));
       return updatedUser;
     });
   }, []);
 
   const authContextValue = useMemo(() => ({
     currentUser,
-    login,
+    acceptProfile,
     logout,
     updateProfile,
     isAuthenticated: !!currentUser,
     isLoading,
     needsOnboarding
-  }), [currentUser, login, logout, updateProfile, isLoading, needsOnboarding]);
+  }), [currentUser, acceptProfile, logout, updateProfile, isLoading, needsOnboarding]);
 
   return (
     <AuthContext.Provider value={authContextValue}>

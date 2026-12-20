@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { competitorList } from '../../../src/seo/data/competitors';
-import VsCompetitorClient from './client';
+import { VsCompetitor } from '../../../src/seo/views/VsCompetitor';
 import { VsOmegle } from '../../../src/seo/views/VsOmegle';
+
+export const dynamicParams = false;
 
 interface Props {
   params: { competitor: string };
@@ -17,29 +19,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const comp = getCompetitorBySlug(params.competitor);
   if (!comp) {
     return {
-      title: 'Comparison Not Found | Othrhalff',
+      title: 'Comparison Not Found',
       description: 'The requested comparison page could not be found.',
     };
   }
 
+  const cleanTitle = comp.title.replace(/\s*\|\s*Othrhalff[^|]*$/i, '').trim();
+
   return {
-    title: comp.title,
+    title: { absolute: cleanTitle },
     description: comp.summary,
     alternates: {
       canonical: `https://www.othrhalff.in/vs/${comp.slug}`,
     },
     openGraph: {
-      title: comp.title,
+      title: cleanTitle,
       description: comp.summary,
       url: `https://www.othrhalff.in/vs/${comp.slug}`,
       type: 'website',
-      images: [{ url: 'https://www.othrhalff.in/og-image.webp', width: 1200, height: 630, alt: comp.title }],
+      images: [{ url: 'https://www.othrhalff.in/blog/covers/' + comp.slug + '.png', width: 1200, height: 630, alt: cleanTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: comp.title,
+      title: cleanTitle,
       description: comp.summary,
-      images: ['https://www.othrhalff.in/og-image.webp'],
+      images: ['https://www.othrhalff.in/blog/covers/' + comp.slug + '.png'],
     },
   };
 }
@@ -54,39 +58,62 @@ export default function Page({ params }: Props) {
     notFound();
   }
 
+  const compWithFaqs = comp as typeof comp & {
+    faqs?: { question: string; answer: string }[];
+  };
+
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'WebPage',
+      inLanguage: 'en',
+      primaryImageOfPage: 'https://www.othrhalff.in/blog/covers/' + comp.slug + '.png',
+      publisher: { '@type': 'Organization', name: 'OthrHalff', url: 'https://www.othrhalff.in/' },
+      name: comp.title,
+      description: comp.summary,
+      url: `https://www.othrhalff.in/vs/${comp.slug}`,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://www.othrhalff.in',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Comparisons',
+          item: 'https://www.othrhalff.in/vs',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: `Othrhalff vs ${comp.name}`,
+          item: `https://www.othrhalff.in/vs/${comp.slug}`,
+        },
+      ],
+    },
+  ];
+
+  if (Array.isArray(compWithFaqs.faqs) && compWithFaqs.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: compWithFaqs.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        name: comp.title,
-        description: comp.summary,
-        url: `https://www.othrhalff.in/vs/${comp.slug}`,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: 'https://www.othrhalff.in',
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Comparisons',
-            item: 'https://www.othrhalff.in/vs/tinder',
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: `Othrhalff vs ${comp.name}`,
-            item: `https://www.othrhalff.in/vs/${comp.slug}`,
-          },
-        ],
-      },
-    ],
+    '@graph': graph,
   };
 
   return (
@@ -102,7 +129,7 @@ export default function Page({ params }: Props) {
           merge. The old page's extra SoftwareApplication JSON-LD (including
           an unverified 4.8/1240 aggregate rating) is deliberately NOT carried
           over; that claim belongs to SEO-08's copy-truth pass. */}
-      {comp.slug === 'omegle' ? <VsOmegle /> : <VsCompetitorClient competitorSlug={comp.slug} />}
+      {comp.slug === 'omegle' ? <VsOmegle /> : <VsCompetitor competitorSlug={comp.slug} />}
     </>
   );
 }

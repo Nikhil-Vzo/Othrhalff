@@ -237,6 +237,7 @@ export const Matches: React.FC = () => {
               isVerified: partner.is_verified,
               gender: partner.gender || '',
               bio: partner.bio || '',
+              age: partner.age,
               dob: partner.dob || '',
               interests: partner.interests || [],
               matchPercentage: 0,
@@ -269,7 +270,7 @@ export const Matches: React.FC = () => {
 
           const { data: profiles } = await supabase
             .from('profiles')
-            .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, is_premium, dob')
+            .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, is_premium, age, dob')
             .in('id', partnerIds);
 
           const profilesMap = new Map((profiles || []).map(p => [p.id, p]));
@@ -313,6 +314,7 @@ export const Matches: React.FC = () => {
                 isVerified: !!p.is_verified,
                 gender: p.gender || '',
                 bio: p.bio || '',
+                age: p.age,
                 dob: p.dob || '',
                 interests: p.interests || [],
                 matchPercentage: 0,

@@ -5,11 +5,15 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { MatchProfile } from '../types';
 import { useRouter as useNavigate } from 'next/navigation';
-import { Heart, X, Check, Timer, MapPin, GraduationCap, Ghost, BadgeCheck, School, Globe, Bell, Hand, Lock } from 'lucide-react';
+import { BellIcon, LockIcon } from '../layouts/NavIcons';
+import motion from '../layouts/SidebarMotion.module.css';
+import { Heart, X, Check, Timer, MapPin, GraduationCap, ArrowRight, History, BadgeCheck, School, Globe, Hand } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { analytics } from '../utils/analytics';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
 import { calculateMatchPercentage } from '../utils/matchingAlgorithm';
+import { ProfileReminder } from '../components/ProfileReminder';
+import { profileAge } from '../lib/profileAge';
 import { isProfileComplete } from '../lib/profileHelper';
 import { PLAYGROUND_CONFIG } from '../constants';
 
@@ -24,17 +28,6 @@ const getSkippedCacheKey = (mode: string) => `otherhalf_skipped_cache_cupid_${mo
 const getSkippedCacheExpiryKey = (mode: string) => `otherhalf_skipped_cache_cupid_expiry_${mode}`;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
-// Calculate age from DOB string
-const getAge = (dob?: string): number | null => {
-    if (!dob) return null;
-    const birth = new Date(dob);
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return age;
-};
-
 // Strict deduplication helper to prevent repeat / duplicate cards
 const deduplicateProfiles = (profiles: MatchProfile[]): MatchProfile[] => {
     const seen = new Set<string>();
@@ -47,6 +40,8 @@ const deduplicateProfiles = (profiles: MatchProfile[]): MatchProfile[] => {
 
 export const Home: React.FC = () => {
     const { currentUser } = useAuth();
+    // Never replay another account's cards or a stale ranking after interests change.
+    const feedScope = JSON.stringify([currentUser?.id, currentUser?.university, currentUser?.interests]);
     const [queue, setQueue] = useState<MatchProfile[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [quote] = useState(getRandomQuote());
@@ -70,6 +65,8 @@ export const Home: React.FC = () => {
 
     const [filterMode, setFilterMode] = useState<'campus' | 'global'>('campus');
     const navigate = useNavigate();
+    const feedRequest = useRef<AbortController | null>(null);
+    const [feedError, setFeedError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const { unreadCount } = useNotifications();
     const preloadedImages = useRef<Set<string>>(new Set());
@@ -173,6 +170,7 @@ export const Home: React.FC = () => {
                     year: p.year,
                     interests: p.interests || [],
                     bio: p.bio,
+                    age: p.age,
                     dob: p.dob,
                     isVerified: p.is_verified,
                     avatar: p.avatar,
@@ -187,6 +185,7 @@ export const Home: React.FC = () => {
                         year: p.year,
                         interests: p.interests || [],
                         bio: p.bio,
+                        age: p.age,
                         dob: p.dob,
                         isVerified: p.is_verified,
                         avatar: p.avatar,
@@ -207,8 +206,8 @@ export const Home: React.FC = () => {
 
                 // Cache the data safely
                 try {
-                    sessionStorage.setItem(getSkippedCacheKey(filterMode), JSON.stringify(filteredProfiles));
-                    sessionStorage.setItem(getSkippedCacheExpiryKey(filterMode), (Date.now() + CACHE_DURATION).toString());
+                    sessionStorage.setItem(getSkippedCacheKey(feedScope + filterMode), JSON.stringify(filteredProfiles));
+                    sessionStorage.setItem(getSkippedCacheExpiryKey(feedScope + filterMode), (Date.now() + CACHE_DURATION).toString());
                 } catch (e) {
                     console.warn('Failed to cache skipped profiles:', e);
                 }
@@ -217,8 +216,8 @@ export const Home: React.FC = () => {
                 setRecycleMessage('No skipped profiles yet. Pass on someone first and they will show up here.');
                 // Clear cache if empty
                 try {
-                    sessionStorage.removeItem(getSkippedCacheKey(filterMode));
-                    sessionStorage.removeItem(getSkippedCacheExpiryKey(filterMode));
+                    sessionStorage.removeItem(getSkippedCacheKey(feedScope + filterMode));
+                    sessionStorage.removeItem(getSkippedCacheExpiryKey(feedScope + filterMode));
                 } catch (e) {}
             }
         } catch (err) {
@@ -227,17 +226,19 @@ export const Home: React.FC = () => {
         } finally {
             if (showLoading) setIsLoading(false);
         }
-    }, [currentUser?.id, currentUser?.university, filterMode, preloadImages]);
+    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, preloadImages]);
 
     const fetchSkippedProfiles = useCallback(async (showLoading = true) => {
         if (!currentUser || !supabase) return;
         if (showLoading) setIsLoading(true);
+        feedRequest.current?.abort();
+        setFeedError(false);
         setRecycleMessage(null);
 
         // 1. Try cache first
         try {
-            const cachedData = sessionStorage.getItem(getSkippedCacheKey(filterMode));
-            const cachedExpiry = sessionStorage.getItem(getSkippedCacheExpiryKey(filterMode));
+            const cachedData = sessionStorage.getItem(getSkippedCacheKey(feedScope + filterMode));
+            const cachedExpiry = sessionStorage.getItem(getSkippedCacheExpiryKey(feedScope + filterMode));
 
             if (cachedData && cachedExpiry && Date.now() < Number(cachedExpiry)) {
                 const cached = JSON.parse(cachedData);
@@ -258,7 +259,7 @@ export const Home: React.FC = () => {
         }
 
         fetchFreshSkippedProfiles(showLoading);
-    }, [currentUser?.id, currentUser?.university, filterMode, fetchFreshSkippedProfiles, preloadImages]);
+    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, fetchFreshSkippedProfiles, preloadImages]);
 
     // Load users from Supabase (with caching and robust fallback)
     const fetchFreshData = useCallback(async (showLoading: boolean) => {
@@ -266,67 +267,30 @@ export const Home: React.FC = () => {
 
         if (showLoading) setIsLoading(true);
 
+        feedRequest.current?.abort();
+        const request = new AbortController();
+        feedRequest.current = request;
+        const currentMode = filterMode;
         try {
-            // 1. Attempt RPC get_potential_matches
-            let currentMode = filterMode;
-            let fetchedProfiles: any[] = [];
-            
-            const { data: rpcData, error: rpcError } = await supabase.rpc('get_potential_matches', {
+            // Keep swipe and block filtering in the authenticated RPC, even on retry.
+            const fetchPage = () => supabase.rpc('get_potential_matches', {
                 user_id: currentUser.id,
                 match_mode: currentMode,
                 user_university: currentUser.university || ''
-            });
+            }).abortSignal(request.signal);
 
-            if (!rpcError && rpcData && rpcData.length > 0) {
-                fetchedProfiles = rpcData.filter((p: any) => isProfileComplete(p));
-            } else {
-                // If RPC had error or returned 0 profiles (e.g. new user or campus has 0 other users yet):
-                if (rpcError) {
-                    console.warn('[Home] get_potential_matches RPC error, using direct query fallback:', rpcError);
-                }
-
-                // Fetch swiped IDs for this user
-                const { data: userSwipes } = await supabase
-                    .from('swipes')
-                    .select('target_id')
-                    .eq('liker_id', currentUser.id);
-
-                const swipedIds = new Set((userSwipes || []).map((s: any) => s.target_id));
-                swipedIds.add(currentUser.id);
-
-                let query = supabase
-                    .from('profiles')
-                    .select('*')
-                    .neq('id', currentUser.id)
-                    .not('university', 'is', null)
-                    .not('dob', 'is', null)
-                    .not('branch', 'is', null)
-                    .not('university', 'in', '("Global","Unspecified")')
-                    .not('branch', 'eq', 'General');
-
-                const userUniv = currentUser.university?.trim();
-
-                if (currentMode === 'campus') {
-                    if (userUniv && userUniv !== 'Global' && userUniv !== 'Other' && userUniv !== 'Unspecified') {
-                        query = query.eq('university', userUniv);
-                    } else {
-                        // User has no valid campus assigned — campus queue is empty
-                        query = query.eq('id', '00000000-0000-0000-0000-000000000000');
-                    }
-                } else if (currentMode === 'global') {
-                    if (userUniv && userUniv !== 'Global' && userUniv !== 'Other' && userUniv !== 'Unspecified') {
-                        query = query.neq('university', userUniv);
-                    }
-                }
-
-                const { data: fallbackData, error: fallbackError } = await query.limit(50);
-
-                if (!fallbackError && fallbackData && fallbackData.length > 0) {
-                    fetchedProfiles = fallbackData.filter((p: any) => !swipedIds.has(p.id) && isProfileComplete(p));
-                }
+            let result = await fetchPage();
+            if (result.status === 0 && !request.signal.aborted && navigator.onLine) {
+                await new Promise(resolve => setTimeout(resolve, 750));
+                if (request.signal.aborted) return;
+                result = await fetchPage();
             }
+            if (request.signal.aborted) return;
+            if (result.error) throw result.error;
+            setFeedError(false);
+            const fetchedProfiles = (result.data ?? []).filter(isProfileComplete);
 
-            if (fetchedProfiles && fetchedProfiles.length > 0) {
+            if (fetchedProfiles.length > 0) {
                 const mappedProfiles: MatchProfile[] = fetchedProfiles.map((p: any) => ({
                     id: p.id,
                     anonymousId: p.anonymous_id || `User#${p.id.slice(0, 8).toUpperCase()}`,
@@ -337,6 +301,7 @@ export const Home: React.FC = () => {
                     year: p.year || '1st Year',
                     interests: p.interests || [],
                     bio: p.bio || '',
+                    age: p.age,
                     dob: p.dob || '',
                     isVerified: !!p.is_verified,
                     avatar: p.avatar || '/auth-mascot.webp',
@@ -351,6 +316,7 @@ export const Home: React.FC = () => {
                         year: p.year,
                         interests: p.interests || [],
                         bio: p.bio,
+                        age: p.age,
                         dob: p.dob,
                         isVerified: p.is_verified,
                         avatar: p.avatar,
@@ -361,6 +327,10 @@ export const Home: React.FC = () => {
                     distance: currentMode === 'campus' ? 'On Campus' : 'Global'
                 }));
 
+                // Keep server order for ties and for students who skipped interests.
+                if (currentUser.interests?.length) {
+                    mappedProfiles.sort((a, b) => b.matchPercentage - a.matchPercentage);
+                }
                 const activeSwipedIds = swipedIdsRef.current;
                 const uniqueFreshProfiles = deduplicateProfiles(
                     mappedProfiles.filter((p: any) => !activeSwipedIds.has(p.id))
@@ -373,16 +343,16 @@ export const Home: React.FC = () => {
                         const incoming = uniqueFreshProfiles.filter(p => !remainingIds.has(p.id));
                         const merged = deduplicateProfiles([...remaining, ...incoming]);
                         try {
-                            sessionStorage.setItem(getCacheKey(currentMode), JSON.stringify(merged));
-                            sessionStorage.setItem(getCacheExpiryKey(currentMode), (Date.now() + CACHE_DURATION).toString());
+                            sessionStorage.setItem(getCacheKey(feedScope + currentMode), JSON.stringify(merged));
+                            sessionStorage.setItem(getCacheExpiryKey(feedScope + currentMode), (Date.now() + CACHE_DURATION).toString());
                         } catch (e) {
                             console.warn('Failed to cache profiles:', e);
                         }
                         return merged;
                     }
                     try {
-                        sessionStorage.setItem(getCacheKey(currentMode), JSON.stringify(uniqueFreshProfiles));
-                        sessionStorage.setItem(getCacheExpiryKey(currentMode), (Date.now() + CACHE_DURATION).toString());
+                        sessionStorage.setItem(getCacheKey(feedScope + currentMode), JSON.stringify(uniqueFreshProfiles));
+                        sessionStorage.setItem(getCacheExpiryKey(feedScope + currentMode), (Date.now() + CACHE_DURATION).toString());
                     } catch (e) {
                         console.warn('Failed to cache profiles:', e);
                     }
@@ -393,14 +363,17 @@ export const Home: React.FC = () => {
                 preloadImages(uniqueFreshProfiles.slice(0, 5));
             } else {
                 setQueue([]);
+                sessionStorage.removeItem(getCacheKey(feedScope + currentMode));
+                sessionStorage.removeItem(getCacheExpiryKey(feedScope + currentMode));
             }
         } catch (err) {
-            console.error('Unexpected error loading discover profiles:', err);
-            setQueue([]);
+            if (request.signal.aborted) return;
+            console.warn('[Home] Could not refresh profiles:', err);
+            setFeedError(true);
         } finally {
-            if (showLoading) setIsLoading(false);
+            if (!request.signal.aborted) setIsLoading(false);
         }
-    }, [currentUser, filterMode, preloadImages]);
+    }, [currentUser, feedScope, filterMode, preloadImages]);
 
     const loadDiscoverProfiles = useCallback(async (showLoading = true) => {
         if (!currentUser || !supabase) {
@@ -412,8 +385,8 @@ export const Home: React.FC = () => {
 
         // 1. Try cache first for instant load (stale-while-revalidate)
         try {
-            const cachedData = sessionStorage.getItem(getCacheKey(filterMode));
-            const cachedExpiry = sessionStorage.getItem(getCacheExpiryKey(filterMode));
+            const cachedData = sessionStorage.getItem(getCacheKey(feedScope + filterMode));
+            const cachedExpiry = sessionStorage.getItem(getCacheExpiryKey(feedScope + filterMode));
 
             if (cachedData && cachedExpiry && Date.now() < Number(cachedExpiry)) {
                 const cached = JSON.parse(cachedData);
@@ -434,11 +407,16 @@ export const Home: React.FC = () => {
 
         // 2. No valid cache — fetch with loading spinner
         fetchFreshData(showLoading);
-    }, [currentUser?.id, currentUser?.university, filterMode, fetchFreshData, preloadImages]);
+    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, fetchFreshData, preloadImages]);
 
     // Load users from Supabase (with caching)
     useEffect(() => {
+        setQueue([]);
+        setCurrentIndex(0);
+        setFeedError(false);
+        setRecycleMessage(null);
         loadDiscoverProfiles(true);
+        return () => feedRequest.current?.abort();
     }, [loadDiscoverProfiles]);
 
     // Fetch and subscribe to notifications - Handled by Context now
@@ -704,8 +682,8 @@ export const Home: React.FC = () => {
         const targetId = swipedProfile.id;
         const action = direction === 'right' ? 'like' : 'pass';
         const cacheKeyToUpdate = isRecycleMode
-            ? getSkippedCacheKey(filterMode)
-            : getCacheKey(filterMode);
+            ? getSkippedCacheKey(feedScope + filterMode)
+            : getCacheKey(feedScope + filterMode);
 
         // Add to swiped set immediately to prevent background fetches from restoring this profile
         swipedIdsRef.current.add(targetId);
@@ -905,7 +883,7 @@ export const Home: React.FC = () => {
                         </button>
                         <button
                             onClick={() => setFilterMode('global')}
-                            title="Global Mode: Show students from all universities"
+                            title="Global Mode: Show students from other universities"
                             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-bold uppercase transition-all duration-300 ${filterMode === 'global'
                                 ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)]'
                                 : 'text-gray-500 hover:text-gray-300'
@@ -920,9 +898,9 @@ export const Home: React.FC = () => {
                     <button
                         onClick={() => navigate.push('/notifications')}
                         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
-                        className="relative p-2.5 bg-black/60 backdrop-blur-2xl rounded-full border border-white/10 text-gray-400 hover:text-neon transition-all hover:border-neon/30 hover:scale-105 active:scale-95"
+                        className={`${motion.control} relative p-2.5 bg-black/60 backdrop-blur-2xl rounded-full border border-white/10 text-gray-400 hover:text-neon transition-colors hover:border-neon/30`}
                     >
-                        <Bell className="w-5 h-5" aria-hidden="true" />
+                        <BellIcon className="w-5 h-5" aria-hidden="true" />
                         {unreadCount > 0 && (
                             <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-neon text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-black animate-pulse">
                                 {unreadCount > 9 ? '9+' : unreadCount}
@@ -931,6 +909,10 @@ export const Home: React.FC = () => {
                     </button>
                 </div>
             </div>
+
+            {currentUser && !isLoading && !isRecycleMode && !(showTutorial && currentProfile) && (
+                <ProfileReminder key={currentUser.id} user={currentUser} />
+            )}
 
             {/* === MAIN CONTENT === */}
             <div 
@@ -1015,43 +997,51 @@ export const Home: React.FC = () => {
                             </div>
                         </div>
                     </div>
+                ) : !currentProfile && feedError ? (
+                    <div className="text-center z-20" role="alert">
+                        <p className="mb-4 text-white">Couldn’t load profiles. Check your connection.</p>
+                        <button className="rounded-full bg-neon px-6 py-3 font-bold text-white"
+                            onClick={() => fetchFreshData(true)}>
+                            Try again
+                        </button>
+                    </div>
                 ) : !currentProfile ? (
-                    /* EMPTY STATE - Only shown when NOT loading */
-                    <div className="text-center animate-fade-in z-20">
-                        <div className="w-20 h-20 bg-gradient-to-br from-gray-900 to-gray-800 rounded-full flex items-center justify-center mb-6 border border-gray-700 mx-auto shadow-2xl">
-                            <Ghost className="w-10 h-10 text-gray-600" />
+                    <section
+                        aria-labelledby="empty-feed-title"
+                        className="z-20 max-h-full w-full max-w-sm overflow-y-auto px-5 py-3 text-center"
+                    >
+                        <div className="relative mx-auto mb-4 grid h-14 w-14 place-items-center" aria-hidden="true">
+                            <div className="absolute inset-0 rounded-full bg-neon/20 blur-xl" />
+                            <Globe className="relative h-12 w-12 text-neon" strokeWidth={1.5} />
                         </div>
-                        <h2 className="text-xl font-black text-white mb-3 uppercase tracking-tight">
-                            {filterMode === 'campus' ? 'Campus Quiet' : 'Zone Empty'}
+                        <h2 id="empty-feed-title" className="text-2xl font-bold tracking-tight text-white">
+                            {filterMode === 'campus' ? 'Meet students beyond campus' : 'You’re all caught up'}
                         </h2>
-                        <p className="text-gray-500 text-sm max-w-xs mb-8 mx-auto leading-relaxed">
+                        <p className="mx-auto mt-2 max-w-xs break-words text-sm leading-relaxed text-zinc-300">
                             {filterMode === 'campus'
-                                ? 'No more students from your campus. Try Global or review who you skipped!'
-                                : 'No more profiles available right now.'}
+                                ? <>No new profiles at {currentUser?.university || 'your college'} right now. Explore Global to meet students from other colleges.</>
+                                : 'No new profiles from other colleges right now. Check back later or revisit someone you skipped.'}
                         </p>
-                        <div className="flex flex-col gap-3">
+                        <div className="mx-auto mt-6 flex max-w-[280px] flex-col items-center gap-2">
                             {filterMode === 'campus' && (
                                 <button
                                     onClick={() => setFilterMode('global')}
-                                    className="px-6 py-3 bg-gradient-to-r from-neon to-purple-600 text-white rounded-full font-bold text-sm transition-all hover:shadow-[0_0_30px_rgba(255,0,127,0.4)] hover:scale-105 active:scale-95"
+                                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neon px-5 font-bold text-black hover:bg-pink-400 focus-visible:outline-offset-4"
                                 >
-                                    Switch to Global
+                                    Explore Global <ArrowRight className="h-5 w-5" aria-hidden="true" />
                                 </button>
                             )}
-
                             <button
                                 onClick={() => fetchSkippedProfiles(true)}
-                                className="px-6 py-3 bg-gray-800 border border-gray-700 text-gray-300 rounded-full font-bold text-sm transition-all hover:bg-gray-700 hover:text-white hover:border-gray-500 hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                                className="flex min-h-11 items-center justify-center gap-2 px-3 text-sm font-medium text-zinc-300 hover:text-white"
                             >
-                                <Ghost className="w-4 h-4" /> Review Skipped Profiles
+                                <History className="h-4 w-4" aria-hidden="true" /> Review skipped profiles
                             </button>
                             {recycleMessage && (
-                                <p className="text-gray-500 text-xs text-center px-4 mt-1 leading-relaxed">
-                                    {recycleMessage}
-                                </p>
+                                <p role="status" className="text-xs leading-relaxed text-zinc-400">{recycleMessage}</p>
                             )}
                         </div>
-                    </div>
+                    </section>
                 ) : (
                     /* === CARD CONTAINER === */
                     <div
@@ -1132,9 +1122,9 @@ export const Home: React.FC = () => {
                                         <h1 className="text-2xl md:text-3xl font-bold tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                                             {currentProfile.realName ? currentProfile.realName.split(' ')[0] : currentProfile.anonymousId}
                                         </h1>
-                                        {getAge(currentProfile.dob) && (
+                                        {profileAge(currentProfile) && (
                                             <span className="text-xl md:text-2xl font-normal text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                                                {getAge(currentProfile.dob)}
+                                                {profileAge(currentProfile)}
                                             </span>
                                         )}
                                         {currentProfile.gender && (
@@ -1146,6 +1136,12 @@ export const Home: React.FC = () => {
                                             <BadgeCheck className="w-5 h-5 drop-shadow-[0_0_6px_rgba(96,165,250,0.8)]" style={{ color: '#60a5fa' }} />
                                         )}
                                     </div>
+                                    {filterMode === 'global' && currentProfile.university && (
+                                        <div className="mt-1 flex items-center gap-2 text-sm text-white">
+                                            <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="line-clamp-2 break-words">{currentProfile.university}</span>
+                                        </div>
+                                    )}
                                     {(currentProfile.branch || currentProfile.year) && (
                                         <div className="flex items-center gap-2 mt-0.5 text-sm text-gray-300">
                                             <School className="w-4 h-4 drop-shadow-lg" />
@@ -1283,7 +1279,7 @@ export const Home: React.FC = () => {
                 <div className="fixed bottom-[70px] md:bottom-3.5 left-3.5 md:left-5 z-40 select-none pointer-events-auto">
                     <button
                         onClick={() => navigate.push('/playground')}
-                        className="group relative flex items-center justify-center p-0 bg-transparent border-0 transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer"
+                        className={`${motion.control} relative flex items-center justify-center p-0 bg-transparent border-0 cursor-pointer`}
                         title={PLAYGROUND_CONFIG.isLocked ? "Campus Playground (Locked - Changing map design)" : "Enter Campus Playground"}
                         aria-label="Campus Playground"
                     >
@@ -1294,7 +1290,7 @@ export const Home: React.FC = () => {
                         />
                         {PLAYGROUND_CONFIG.isLocked && (
                             <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-neon text-[8px] font-black text-white uppercase tracking-wider shadow-[0_0_10px_#ff007f] flex items-center gap-0.5 border border-pink-300/40">
-                                <Lock className="w-2 h-2" />
+                                <LockIcon className="w-3 h-3" aria-hidden="true" />
                                 <span>LOCKED</span>
                             </span>
                         )}

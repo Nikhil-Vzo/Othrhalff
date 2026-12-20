@@ -2,12 +2,19 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
-  optimizeFonts: false,
   poweredByHeader: false, // Prevents X-Powered-By: Next.js tech fingerprinting
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   // SEO-03: /vs/omegle is the single canonical Omegle comparison page.
   // The old /vs-omegle URL permanently redirects to it.
   async redirects() {
     return [
+      {
+        source: '/vs/yik-yak',
+        destination: '/vs/yikyak',
+        permanent: true,
+      },
       {
         source: '/vs-omegle',
         destination: '/vs/omegle',

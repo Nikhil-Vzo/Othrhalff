@@ -12,7 +12,7 @@ export interface BlogPost {
     role: string;
     avatar: string;
   };
-  category: 'Campus Culture' | 'Guides' | 'Mental Health' | 'Product';
+  category: 'Campus Culture' | 'Guides' | 'Mental Health' | 'Product' | 'Personality';
   featuredImage: string;
   excerpt: string;
   content: string[];
@@ -25,393 +25,1265 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'why-swipe-apps-failed-college-students',
-    title: 'Why Swipe Apps Failed College Students (And What Comes Next)',
-    metaTitle: 'Why Swipe Apps Failed College Students | Othrhalff Blog',
-    metaDescription: 'College students are exhausted by superficial swiping apps. Discover how authentic campus networks are replacing swipe fatigue with real friendships and study circles.',
+    title: 'Why swiping feels like homework after a week of lectures',
+    metaTitle: 'Swipe fatigue in college and three ways to change the routine',
+    metaDescription: 'If every match starts with “hey” and goes nowhere, try a different profile, a smaller goal and a better reason to send the first message.',
     keywords: [
-      'swipe fatigue college',
-      'why swipe apps fail students',
-      'college friendship apps',
-      'campus connection college',
-      'campus connection platform',
-      'authentic student social network'
+      "Swipe fatigue",
+      "Tinder",
+      "Hinge",
+      "Bumble",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-08-30',
-    modifiedDate: '2026-09-02',
-    readTime: '5 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Campus Culture',
-    featuredImage: '/blog/home-screen.webp',
-    excerpt: 'Between infinite swipes, ghosted chats, and curated personas, college students have never felt more isolated. Here is why the era of superficial swiping is ending.',
+    featuredImage: '/blog/covers/why-swipe-apps-failed-college-students.png',
+    excerpt: 'You have twelve matches, three identical “what branch?” conversations and no idea who you wanted to meet. Before opening the next profile, pick one thing you would genuinely like to do this week.',
     content: [
-      'Walk into any university lecture hall or student cafeteria today and you will notice a paradox: campus is packed with thousands of young people, yet finding someone to grab coffee with or study for finals has never felt harder.',
-      'For the last decade, mainstream social apps promised to connect us. Instead, they gamified human interaction into left-and-right card swipes, follower counts, and algorithmically engineered dopamine loops.',
-      '### The Reality of Swipe Fatigue',
-      'Swipe fatigue is not just a buzzword; it is a documented social burnout. When every interaction begins with a 2-second judgment of a curated photo reel, conversations quickly decay into one-word replies and dead ends. You are not meeting a human being—you are browsing an online catalog.',
-      'On a university campus, this model breaks down completely. College is not a marketplace; it is an ecosystem. You do not need an endless roster of strangers 50 miles away. You need people you can walk past on the quad, sit next to in linear algebra, or spot in the gym at 6 PM.',
-      '### Why We Built Othrhalff: The Campus Connection Network',
-      'Othrhalff was created from a simple engineering realization: student connection works best when you focus on authentic campus community rather than superficial clout.',
-      'By offering anonymous campus confession walls, 24-hour disappearing Sparx stories, real-time campus radar discovery, and private voice calls without phone number exchanges, students can engage on their own terms.',
-      'Whether you are looking for a study buddy for tomorrow morning, an anonymous space to vent about midterm stress, or a lifelong friend, belonging begins with authentic proximity.'
+      "### Give the next conversation a destination",
+      "Maybe you want to see the photography exhibition on Friday. Put that in your bio for a few days. A student who knows nothing about photography can still ask where it is. Someone who already went can tell you which prints to look for.",
+      "Try **“I’m going to the student exhibition after Friday lab. Which photo should I look for?”** The question still works if the other person cannot make it.",
+      "### Choose a different starting point",
+      "A dating profile makes sense if you want a date. Tinder offers College Mode at eligible institutions, while Hinge lets you respond to a specific photo or prompt. If your actual goal is a team for quiz night, a campus discussion can reach several interested people at once.",
+      "On OthrHalff, choose Campus when the plan depends on being in the same place. Try Global for a conversation that can travel, like comparing portfolios or practising a language.",
+      "### Try one week with a stopping rule",
+      "On Monday, update one line of your bio. On Wednesday, follow up on one detail from a conversation you enjoyed. By Sunday, ask whether you found anything you actually wanted to do.",
+      "If the answer is no, change the setting. Take that same question to the exhibition desk or your department group. Closing the app is a perfectly good outcome."
     ],
     faqs: [
       {
-        question: 'Why are college students moving away from traditional swiping apps?',
-        answer: 'Students report high rates of swipe fatigue, superficial judgment, and low conversational engagement on traditional swiping apps. Modern campus platforms emphasize shared context, study groups, and genuine friendships.'
+        "question": "What can I say instead of “hey”?",
+        "answer": "Pick a detail the person chose to share. “You mentioned film photography. Where do you get rolls developed?” gives them a clear starting point."
       },
       {
-        question: 'How does Othrhalff verify university students?',
-        answer: 'Othrhalff uses official campus domain email authentication (.edu and regional institutional emails) to ensure every participant on a campus network is a verified student.'
+        "question": "Can I use OthrHalff without looking for a date?",
+        "answer": "Yes. Choose a friendship or study preference during setup and add an activity you enjoy to your profile."
       }
     ]
   },
   {
     slug: 'how-to-find-study-partners-in-college',
-    title: 'The Ultimate Guide to Finding Study Partners and Exam Circles on Campus',
-    metaTitle: 'How to Find Study Partners in College | Othrhalff Guide',
-    metaDescription: 'Struggling to find reliable study buddies? Discover proven strategies to form exam groups, share lecture notes, and connect with classmates between lectures.',
+    title: 'How to find a study partner when you know nobody in class',
+    metaTitle: 'How to find a study partner in college',
+    metaDescription: 'Use these three messages to find a study partner after a lecture, in a class chat or on OthrHalff. Includes a simple plan for a first exam circle.',
     keywords: [
-      'how to find study partners in college',
-      'college study buddy app',
-      'finding exam study groups',
-      'student collaboration campus',
-      'university study circles'
+      "Study partners",
+      "Discord",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-08-31',
-    modifiedDate: '2026-09-02',
-    readTime: '6 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Othrhalff Editorial Team',
       role: 'Campus Community Lead',
       avatar: '/favicon.png'
     },
     category: 'Guides',
-    featuredImage: '/mockups/phone-discover.png',
-    excerpt: 'Studying alone for difficult midterms can be overwhelming. Learn how to discover focused study partners on your campus without awkward cold approaches.',
+    featuredImage: '/blog/covers/how-to-find-study-partners-in-college.png',
+    excerpt: 'A message asking “Anyone studying?” is easy to scroll past. A message naming the paper, one difficult question and an end time gives someone a way to say yes.',
     content: [
-      'Every semester brings the same high-stakes challenge: complex courses, dense syllabi, and late-night exam prep. While studying alone works for quick review, research consistently shows that collaborative study groups improve retention by over 50%.',
-      'Yet, breaking the ice with strangers in a 300-person lecture hall is intimidating for almost everyone.',
-      '### 1. Leverage Campus Signal Matching',
-      'Rather than hoping someone in the library wants to study the same subject, modern campus tools like Othrhalff let you broadcast and filter by specific academic signals—whether it is organic chemistry, computer architecture, or microeconomics.',
-      '### 2. Set Clear Session Agendas',
-      'The most effective study partnerships establish goals before opening a textbook. Agree on a 90-minute block: 45 minutes of focused problem solving, a 10-minute break, and 35 minutes of mutual concept quizzes.',
-      '### 3. Transition from Digital to Campus Spots',
-      'Start with a quick chat or voice note to align on syllabus topics, then meet up at standard campus study hubs: the 3rd floor library carrels, the student union cafe, or an empty department seminar room.'
+      "### Ask the person packing up beside you",
+      "Wait until the lecturer finishes. Point to the part you struggled with and ask which example they used. If you both got stuck, try **“I’m going to office hours tomorrow. Want to compare our attempts before we go?”**",
+      "This works even if you missed the first month of class. It gives both people a useful reason to arrive and a comfortable way to leave.",
+      "### Put a small invitation in the class group",
+      "“Signals and Systems, unit three. I’m revising convolution in the library from two to three on Thursday. Two seats open. Bring one question that confused you.”",
+      "If you are posting publicly, keep the exact table and personal contact details private. If ten people reply, make two circles and exchange one useful explanation afterwards.",
+      "### Search outside your section",
+      "On OthrHalff, select Study Partner and add the topic to your bio. Students in other branches may be taking the same maths paper under another name. Mention the topic alongside your course code so they can recognise it.",
+      "### Give the first circle a job",
+      "Ask one person to bring a past question, one to work it on paper and one to check the reasoning. Switch roles on the next question. End by writing what each person can now do without the group.",
+      "If someone misses the meeting, send them the next topic. Nobody should need a perfect attendance record to rejoin."
     ],
     faqs: [
       {
-        question: 'What is the best way to ask someone to be a study partner?',
-        answer: 'Focus on a shared goal. For example: "Hey, I am working through the practice set for chapter 4—want to compare answers for 30 minutes before class?" This creates a low-pressure, high-value connection.'
+        "question": "What if I commute and cannot stay after class?",
+        "answer": "Offer the gap between lectures or a short online session. Include your departure time in the invitation."
       },
       {
-        question: 'Can I find study partners anonymously on Othrhalff?',
-        answer: 'Yes. You can discover students taking similar courses or post a study call anonymously on your campus board before deciding to connect directly.'
+        "question": "How do I find a partner for a niche subject?",
+        "answer": "Search for a shared skill such as Python or statistics. Ask which method or syllabus the other student uses before meeting."
       }
     ]
   },
   {
     slug: 'anonymous-campus-confessions-culture',
-    title: 'The Psychology of Campus Confessions: Why Anonymity Brings Universities Together',
-    metaTitle: 'Campus Confessions & Student Anonymity | Othrhalff Blog',
-    metaDescription: 'Why do anonymous confession boards thrive on college campuses? Explore how candid, identity-free sharing creates genuine empathy and shared laughter.',
+    title: 'What makes a campus confession worth replying to?',
+    metaTitle: 'Campus confession examples that start good conversations',
+    metaDescription: 'Read three fictional college confessions before and after editing. Learn to invite replies without naming classmates or turning uncertainty into gossip.',
     keywords: [
-      'anonymous campus confessions',
-      'college confession board',
-      'student confessions app',
-      'why campus confessions are popular',
-      'unfiltered student tea'
+      "Campus confessions",
+      "Yik Yak",
+      "Jodel",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-01',
-    modifiedDate: '2026-09-02',
-    readTime: '4 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Campus Culture',
-    featuredImage: '/mockups/phone-confession.png',
-    excerpt: 'From hilarious cafeteria rants to vulnerable admissions about feeling lost, anonymous confession walls reflect the honest pulse of campus life.',
+    featuredImage: '/blog/covers/anonymous-campus-confessions-culture.png',
+    excerpt: 'A first-year student writes, “I ate lunch alone again.” Someone replies, “Same. Which canteen?” In two lines an observation has become an invitation. What made it easy to answer?',
     content: [
-      'When you remove names, profile pictures, and follower counts, something remarkable happens: people finally start telling the truth.',
-      'University campuses are full of subtle social masks. Everyone feels pressure to appear confident, academically ahead, and socially thriving. But behind closed doors, almost every student is navigating the same uncertainties, exam anxieties, and secret crushes.',
-      '### Why Confession Walls Resonate',
-      'An anonymous confession wall is not about gossip—it is a shared mirror. When a student posts: *"I am a junior and I still have no idea what I am doing with my life,"* and 300 classmates react with support, individual isolation evaporates.',
-      '### Safe Moderation Without Censoring Honesty',
-      'The key to a healthy confession space is automated moderation that prevents harassment while protecting raw, candid humor. Othrhalff combines automated semantic filters with campus-specific community flags to ensure the board remains entertaining, safe, and supportive.'
+      "### Leave room for another person",
+      "A long account of a bad lunch can be hard to respond to. Try ending with a question someone can answer from experience. **“Where do you sit when you’re eating alone and wouldn’t mind company?”**",
+      "A reply could be as small as “the long table near the window”. It gives the writer something to try tomorrow without asking anyone to share a private story.",
+      "### Turn a rumour into a question",
+      "An anonymous claim that the festival is cancelled can travel faster than a correction. Ask “Where is the organising team posting timetable changes?” A link to the official notice helps everyone who sees the thread later.",
+      "If someone posts a screenshot, check whether it includes private names, numbers or messages before you consider sharing it. A link to a public announcement is easier to verify.",
+      "### Write a thank-you that leaves people their privacy",
+      "“To the person who stayed after rehearsal to help me carry the keyboard, you saved my evening.” That is enough. You can leave out the hostel, route home and precise time.",
+      "### Reply without trying to solve the mystery",
+      "If someone confesses they are struggling with group work, share the sentence that helped you start a difficult conversation. Guessing who wrote the post makes the next person less likely to ask for help."
     ],
     faqs: [
       {
-        question: 'Are Othrhalff confessions truly anonymous?',
-        answer: 'Yes. Confessions are not linked to your public user profile or personal identity. You can post, vote, and read completely anonymously.'
+        "question": "Are these examples real student posts?",
+        "answer": "No. The examples are invented to show how a small edit can change the replies a post invites."
       },
       {
-        question: 'How does Othrhalff prevent cyberbullying on confession boards?',
-        answer: 'Othrhalff employs strict real-time language moderation, name-mention blacklists, automated toxicity filters, and community reporting systems.'
+        "question": "What should I do if a post names a classmate?",
+        "answer": "Avoid repeating the name. Report the post if it targets someone or reveals private information."
       }
     ]
   },
   {
     slug: 'zero-clout-anxiety-disappearing-stories',
-    title: 'Zero Clout Anxiety: Why 24-Hour Disappearing Stories Are Replacing Social Media Pressure',
-    metaTitle: 'Zero Clout Anxiety: 24h Sparx Stories | Othrhalff Blog',
-    metaDescription: 'Permanent feeds cause social comparison and anxiety. Learn why 24-hour auto-disappearing Sparx stories with zero public likes are reshaping campus sharing.',
+    title: 'What happens to a 24-hour story after the day ends?',
+    metaTitle: '24-hour college stories and what disappears on Sparx',
+    metaDescription: 'See how the Sparx feed works, what a 24-hour window means and which details to leave out before sharing a campus moment.',
     keywords: [
-      'zero clout anxiety',
-      'ephemeral campus stories',
-      '24 hour disappearing photos',
-      'no likes social media',
-      'sparx stories college'
+      "24 hours later",
+      "Jodel",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-01',
-    modifiedDate: '2026-09-02',
-    readTime: '5 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Othrhalff Editorial Team',
       role: 'Campus Community Lead',
       avatar: '/favicon.png'
     },
     category: 'Product',
-    featuredImage: '/mockups/phone-glimpse-feed.png',
-    excerpt: 'Why must every moment be curated for a permanent profile? How disappearing stories without like counts give students the freedom to just be real.',
+    featuredImage: '/blog/covers/zero-clout-anxiety-disappearing-stories.png',
+    excerpt: 'At 4:10 on Tuesday you post a photo of a cardboard robot. At 4:15 on Wednesday it has dropped out of the day’s feed. A friend still has a screenshot. Both things can be true.',
     content: [
-      'Over the past five years, traditional social media morphed from a place to share life into a digital resume. Every photo had to be color-corrected, curated, and optimized for public engagement metrics.',
-      'For university students, this created "clout anxiety"—the constant background pressure to perform rather than simply experience.',
-      '### The Power of Ephemeral Moments',
-      'College is defined by spontaneous, imperfect moments: a funny doodle in a 9 AM lecture, the sunset hitting the science building quad, or an impromptu midnight food run. None of these belong in a permanent portfolio.',
-      'With Othrhalff Sparx, stories auto-erase after 24 hours. There are no public like counts, no follower rankings, and zero digital baggage. You capture what is happening right now, share it with your campus, and let it disappear tomorrow.'
+      "### What the clock means on Sparx",
+      "OthrHalff calls its short campus posts Glimpses. The Sparx feed looks back over the previous 24 hours. That is a rolling window, so a late-night post can still appear the following morning.",
+      "A feed window tells you when an item is eligible to appear there. It does not establish when every stored copy is deleted. Someone who sees the post can also capture it independently.",
+      "### Tell a tiny story in one frame",
+      "The cardboard robot has a wheel made from a bottle cap. Show the wheel. A caption like **“Third attempt. It finally turns left.”** gives people a reason to ask about the first two.",
+      "If the project belongs to a team, agree on what can be shown before posting. A competition entry might need to stay private until judging.",
+      "### Look at the edges before you share",
+      "Check for student cards on lanyards, names on attendance sheets and open chats on a laptop. Ask before including a friend. If they hesitate, use the close-up of the wheel.",
+      "### Give lasting information a permanent home",
+      "A Glimpse can show the room filling up before a workshop. Put registration deadlines and schedule changes in a department announcement or another place people can find next week."
     ],
     faqs: [
       {
-        question: 'How long do Sparx stories stay visible?',
-        answer: 'All Sparx photos and audio stories automatically expire and disappear 24 hours after posting.'
+        "question": "Does the feed reset at midnight?",
+        "answer": "Sparx uses a rolling 24-hour window. The age of each post matters."
       },
       {
-        question: 'Can other users see how many views or likes my Sparx got?',
-        answer: 'No. Othrhalff eliminates public like counters to foster authentic sharing without clout anxiety.'
+        "question": "Should I post a timetable as a story?",
+        "answer": "Use a story as a reminder. Link classmates to the official timetable for the version they can check later."
       }
     ]
   },
   {
     slug: 'how-to-make-friends-in-college-without-feeling-awkward',
-    title: 'How to Make Real Friends in College Without Feeling Awkward',
-    metaTitle: 'How to Make Real Friends in College | Othrhalff Student Guide',
-    metaDescription: 'Making genuine friends in college takes more than freshman orientation icebreakers. Discover realistic, low-pressure ways to build your campus circle.',
+    title: 'How to make friends in college after groups have formed',
+    metaTitle: 'How to make friends in college when groups already exist',
+    metaDescription: 'Joining college late or switching sections? Try a first conversation, a second meeting and a low-pressure way to join an existing group.',
     keywords: [
-      'how to make friends in college',
-      'making friends at university without awkwardness',
-      'college loneliness solutions',
-      'campus friendship guide',
-      'find your people university'
+      "A seat at the table",
+      "Bumble",
+      "Discord",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-02',
-    modifiedDate: '2026-09-02',
-    readTime: '6 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Guides',
-    featuredImage: '/mockups/phone-chat-messages.png',
-    excerpt: 'Feeling lonely in a crowd of thousands is common on every campus. Here is an honest, actionable roadmap to finding your people naturally.',
+    featuredImage: '/blog/covers/how-to-make-friends-in-college-without-feeling-awkward.png',
+    excerpt: 'You walk into the canteen. Every table looks like it has a seating plan. The easiest opening might be tomorrow morning, when one person from that table is waiting outside your lab.',
     content: [
-      'One of the biggest unspoken truths of college is how lonely it can feel during the first few semesters. You are surrounded by thousands of students walking between classes, yet everyone has headphones in or is looking at their phone.',
-      'If you have ever wondered why it feels awkward to strike up conversations, you are not alone.',
-      '### 1. Replace Big Crowds with Shared Micro-Habits',
-      'Friendship is largely a byproduct of repeated, unplanned interactions. Instead of relying solely on massive club mixers, build consistent habits: study at the same table in the library at 4 PM, go to the campus gym at regular hours, or join a specific intramural session.',
-      '### 2. Use Low-Stakes Icebreakers',
-      'You do not need an elaborate opening line. Simple, context-driven questions work best: *"Did the professor post the slides for Tuesday?"* or *"Have you tried the cold brew here?"*',
-      '### 3. Tap into High-Velocity Campus Tools',
-      'Digital campus networks like Othrhalff Speed Discover allow you to signal interest in real time. If you have 30 minutes between lectures, a quick 60-second radar wave connects you with classmates who are also free right now.',
-      'Remember: everyone on campus is secretly hoping someone else will say hello first.'
+      "### Start before everyone sits down",
+      "The minutes before class have a built-in ending. Ask about something in front of you. “Did you try the practice set?” is enough. If the answer is short, let the conversation end.",
+      "A week later you can ask how the test went. Remembering the first exchange gives the second one a head start.",
+      "### Ask to join an activity",
+      "“Can I join your group?” can feel like asking someone to decide an entire friendship on the spot. **“Do you need a fourth for doubles on Thursday?”** has a much easier answer.",
+      "If the team is full, ask when they next play a casual game. Give them space to suggest another time.",
+      "### Bring something back",
+      "A classmate recommends a cheap print shop. The next time you see them, say whether it worked. A friend sends a playlist. Tell them which track you played twice. Small follow-ups show that you listened.",
+      "### Find one place with a repeat schedule",
+      "Choose a place you would still visit alone, such as a film screening, a volunteering shift or a public practice session. Go twice before deciding whether you fit.",
+      "If your day is split across campuses or long bus rides, put your available window in your OthrHalff bio. Someone else may have exactly the same awkward hour to fill."
     ],
     faqs: [
       {
-        question: 'Is it normal to feel lonely in college even with roommates?',
-        answer: 'Yes, over 60% of university students report feeling isolated during their degree. Real connection requires intentional shared interests rather than just shared living spaces.'
+        "question": "Is second year too late to make friends?",
+        "answer": "No. New electives, teams and projects create new chances to meet people. Pick one regular activity that fits your timetable."
       },
       {
-        question: 'How does Othrhalff help introverted students make friends?',
-        answer: 'Othrhalff provides low-pressure interaction options: anonymous confession boards, interest-based radar matching, and text-first conversations before meeting up in person.'
+        "question": "How do I follow up without sounding pushy?",
+        "answer": "Offer one specific plan and leave the decision with them. If they do not reply, give them space."
       }
     ]
   },
   {
     slug: 'student-connections-in-2026-reinvented',
-    title: 'Campus Connections in 2026: How Student Networking Is Being Reinvented',
-    metaTitle: 'Campus Connections in 2026: Student Networking Reinvented | Othrhalff',
-    metaDescription: 'Swipe fatigue is real. College students in 2026 are ditching algorithms for authentic campus connections. Here is what student networking actually looks like on campus right now.',
+    title: 'How to meet students outside your department',
+    metaTitle: 'College networking across branches and batches',
+    metaDescription: 'Build a small cross-department project with a message a stranger can answer, a fair split of work and a useful way to stay in touch.',
     keywords: [
-      'student connections 2026',
-      'college networking apps 2026',
-      'campus connections 2026',
-      'student connection trends',
-      'how college students meet 2026',
-      'beyond swipe apps college',
-      'campus social networks'
+      "Beyond your branch",
+      "Discord",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-01',
-    modifiedDate: '2026-09-02',
-    readTime: '6 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Campus Culture',
-    featuredImage: '/blog/home-screen.webp',
-    excerpt: 'The algorithm promised connection. Instead it delivered burnout. Here is what college students in 2026 are actually doing to find real people — and why the old playbook is officially broken.',
+    featuredImage: '/blog/covers/student-connections-in-2026-reinvented.png',
+    excerpt: 'An engineering student has a working bus tracker. A design student can tell why nobody reads the map. Neither knows the other exists. A good campus introduction starts with the problem they could solve together.',
     content: [
-      'Every few years someone declares social networking broken. But 2026 feels different. On campuses across India, students are not just complaining about swipe apps — they are actively walking away from them.',
-      'The numbers are telling. Tinder, Bumble, and Hinge report average user ages climbing past 28. College students are not just aging out — they are opting out. And what they are replacing these apps with is far more interesting.',
-      '### The Algorithm Broke First',
-      'Swiping apps were built on a simple premise: more options = better outcomes. But decades of data show the opposite. The more people you swipe through, the less satisfied you become with any single choice. Your brain was not designed to evaluate hundreds of potential partners in a single sitting.',
-      'On a college campus, this problem is amplified. You are not trying to find a life partner from a global pool — you are trying to find study partners, gym buddies, and yes, maybe someone to get coffee with. The app treats every interaction the same way whether you are looking for a late-night study session or something more.',
-      '### What 2026 Students Are Doing Instead',
-      'Campuses are seeing a quiet renaissance of analog connection. Students are forming tight friend circles in the first two weeks and closing ranks. The pressure to use apps decreases as organic networks form.',
-      'But not everyone finds their people in those first weeks. For those who do not, the digital tools that work best are the ones that feel like extensions of campus life — not portals to a separate marketplace.',
-      '### The Proximity Principle',
-      'Every serious study on human connection arrives at the same conclusion: proximity is the single strongest predictor of friendship and social connection. You meet people you share physical space with.',
-      'Mainstream swipe apps broke this by letting you match with someone 500 km away. College students in 2026 are quietly fixing this. The tools gaining traction are the ones that surface people in your own lecture hall, your own hostel corridor, your own campus.',
-      '### Why Anonymity Changes the Game',
-      'One of the biggest shifts on campus is the comfort with anonymity. Students are using anonymous confession walls not just for venting — but as genuine discovery tools. An anonymous post about hating 8 AM classes surfaces someone who also despises early mornings. An anonymous confession about wanting a gym spotter finds a match.',
-      'The identity filter comes later. The connection starts with shared context.',
-      '### What Comes Next',
-      'The next generation of campus tools will not look like Tinder. They will look more like community infrastructure: study group finders, anonymous campus media networks, real-time presence indicators. The superficial label will matter less. The belonging label will matter more.',
-      'Students in 2026 are not giving up on connection. They are just done waiting for an algorithm to manufacture what proximity and shared context can build naturally.',
-      'And honestly — that is a much better bet.'
+      "### Write the smallest possible brief",
+      "“I built a route map for the fest. Could someone who has never seen it tell me where they think the shuttle stops? Ten minutes on Wednesday. I’ll share the revised version afterwards.”",
+      "This tells a stranger what you need, how long it takes and what they get back. It also lets a first-year student contribute without claiming expertise.",
+      "### Choose a place where the right people look",
+      "Ask a society coordinator whether they share open calls. Use a campus discussion for a broad invitation. If you use OthrHalff profiles, mention the project and the part you are still working out.",
+      "Once people volunteer, move decisions into a shared document or a dedicated Discord channel. Keep the public invitation up to date so people know when the task is filled.",
+      "### Agree on credit before anyone opens a laptop",
+      "A ten-minute test is different from designing the final map. If the job grows, pause and agree on scope, deadlines, credit and payment where appropriate. Let a volunteer decline additional work.",
+      "### Close the loop with a result",
+      "Send a before-and-after image to the people who tested the map. Ask permission before naming them publicly. A month later, “the shuttle sign is up” is a better reason to reconnect than a generic networking message."
     ],
     faqs: [
       {
-        question: 'Are college students still using traditional swipe apps in 2026?',
-        answer: 'Usage among 18-22 year olds has dropped significantly since 2024. Most students who still use apps treat them as supplementary — not primary — connection tools.'
+        "question": "How do I approach a senior I have never met?",
+        "answer": "Mention a specific project of theirs and ask one question you could not answer from the public material."
       },
       {
-        question: 'What do college students prefer instead of traditional swipe apps?',
-        answer: 'Campus-native platforms, anonymous confession walls, interest-based study groups, and real-time presence tools that respect student schedules and proximity.'
-      },
-      {
-        question: 'How does Othrhalff fit into 2026 campus connections?',
-        answer: 'Othrhalff was built around the idea that genuine campus connection — study partners, friendships, confessions, and campus peers — happens best when the platform disappears and the people remain.'
+        "question": "Should I start a new server for a small project?",
+        "answer": "For a single task a shared document may be enough. A server becomes useful when several teams need ongoing channels."
       }
     ]
   },
   {
     slug: 'gen-z-wants-2026-beyond-algorithm',
-    title: 'Beyond the Algorithm: What Gen Z Actually Wants in 2026',
-    metaTitle: 'What Gen Z Actually Wants in 2026 | Beyond the Algorithm | Othrhalff',
-    metaDescription: 'Gen Z is done performing for algorithms. In 2026, college students want authentic, proximity-based connections without the dopamine manipulation. Here is the full picture.',
+    title: 'How to write a college bio someone can actually reply to',
+    metaTitle: 'College profile bio examples for friends and study partners',
+    metaDescription: 'Turn three generic profile lines into invitations. See sample bios for a commuter, a music fan and a student looking for a project partner.',
     keywords: [
-      'gen z campus connections 2026',
-      'what gen z wants in campus friendships',
-      'college students algorithm fatigue',
-      'authentic connections gen z',
-      'campus social apps 2026',
-      'gen z social media alternatives'
+      "Your first line",
+      "Hinge",
+      "Tinder",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-01',
-    modifiedDate: '2026-09-02',
-    readTime: '5 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Campus Culture',
-    featuredImage: '/blog/home-screen.webp',
-    excerpt: 'Gen Z grew up with smartphones. They know exactly how apps are manipulating them — and they are building different rules for what connection actually means.',
+    featuredImage: '/blog/covers/gen-z-wants-2026-beyond-algorithm.png',
+    excerpt: '“Music, travel, food.” That might be completely accurate. It also leaves a stranger with about a million possible first questions. Give them one place to start.',
     content: [
-      'There is a running joke among Gen Z: you can tell when someone on Hinge is on their phone because their location updates but they have not messaged in three days.',
-      'It is funny because it is true. And it points to something real: the generation that grew up with smartphones has developed a finely tuned sense for when technology is working for them versus when it is working against them.',
-      '### The Performance Allergy',
-      'Every social platform since 2012 has asked the same thing of users: curate yourself. Choose the right photos. Write the perfect bio. Optimize for engagement. Gen Z watched their older siblings and parents do this for fifteen years and decided — largely correctly — that it was exhausting and pointless.',
-      'The result is a generation that is deeply skeptical of any platform that asks them to perform. They want tools, not stages. They want connection, not content.',
-      '### Proximity Over Popularity',
-      'In 2026, the most popular social features on college campuses are the ones that do not travel. Campus confession walls that disappear in 24 hours. Study group finders that work within a 500-meter radius. Anonymous matching within your own university.',
-      'The metric that matters is not follower count. It is: how many people on this campus share my context right now?',
-      '### Control as a Value',
-      'Gen Z wants to be in control of their own narrative in ways previous generations did not. Anonymity is not a bug — it is a feature. The ability to post an anonymous confession about exam stress without it being tied to your profile is more valuable than another photo-sharing feature.',
-      'This is why disappearing content caught on so fast. It is not about being careless — it is about reclaiming the right to be present without building a permanent record.',
-      '### The Verification Paradox',
-      'Gen Z is simultaneously the most privacy-conscious generation and the most willing to verify themselves when they trust a platform. The logic is simple: on a closed campus network, verification means safety. It means the person you are talking to actually goes to your university.',
-      'This is the opposite of traditional apps, where fake profiles are rampant and verification is a premium feature.',
-      '### What Platforms Get Wrong',
-      'Most platforms still treat Gen Z users as a demographic to be acquired rather than a culture to be understood. They see declining engagement and try to engineer more dopamine hits. They see anonymous features and add AI moderation that defeats the purpose.',
-      'The platforms that will win with this generation are the ones that know when to get out of the way — and trust their users to build the community themselves.',
-      '### The Honest Take',
-      'Gen Z is not anti-technology. They are anti-manipulation. They will use every tool available to find their people — they just want the tools to respect their intelligence.',
-      'That is not a high bar. It just requires actually building for them instead of building for their attention.'
+      "### Trade a category for a small detail",
+      "**Before:** “Music lover.”",
+      "**After:** “I make playlists for the bus ride home. Which song gets you through the last ten minutes?”",
+      "The second version tells someone when you listen and what you would like them to contribute. It gives a shy person the option to reply with a single song.",
+      "### Put a real constraint in the invitation",
+      "**Before:** “Looking to meet new people.”",
+      "**After:** “Day scholar with a gap after lunch. Looking for a chess opponent who won’t mind explaining the opening.”",
+      "A time of day is useful. Your exact bus stop, daily route and hostel room can stay private.",
+      "### Name the unfinished bit",
+      "**Before:** “Into coding and startups.”",
+      "**After:** “My plant-watering sensor thinks every day is monsoon season. Anyone good at calibration?”",
+      "Showing a work in progress makes it easier for someone to share a mistake of their own.",
+      "### Try reading your profile as a stranger",
+      "Cover your photo and read the first line. Can you think of a reply in ten seconds? Add the detail that makes that possible. On OthrHalff, use Edit Profile to put that line beside your interests and the kind of connection you want."
     ],
     faqs: [
       {
-        question: 'Why is Gen Z moving away from traditional social media?',
-        answer: 'Gen Z recognizes the manipulation built into traditional social platforms — curated personas, engagement algorithms, and performance pressure — and actively seeks tools that feel more authentic and low-stakes.'
+        "question": "How long should a student bio be?",
+        "answer": "Start with one specific detail and one invitation. Add another line only if it helps someone decide how to respond."
       },
       {
-        question: 'What do Gen Z college students look for in a social app?',
-        answer: 'Proximity-based matching, anonymity by default, disappearing content, verified student identity, and tools that facilitate real-world connection rather than endless scrolling.'
-      },
-      {
-        question: 'How is Othrhalff designed around Gen Z values?',
-        answer: 'Othrhalff is built around verified campus identity, anonymous confession walls, disappearing Sparx stories, and real-time presence tools — designed to facilitate real-world belonging, not online performance.'
+        "question": "Do I have to be funny?",
+        "answer": "No. A straightforward question about a shared subject or activity works just as well."
       }
     ]
   },
   {
     slug: 'sparx-fm-the-rise-of-24-7-campus-radio',
-    title: 'Sparx FM: The Rise of 24/7 Synchronized Campus Radio & Student Jukeboxes',
-    metaTitle: 'Sparx FM: 24/7 Synchronized Campus Radio & Student Jukebox | Othrhalff',
-    metaDescription: 'College students are tuning into synchronized 24/7 campus radio stations. Discover why Sparx FM with real-time lyrics, live chat, and student song requests is transforming dorm study vibes.',
+    title: 'How to run a listening night on Sparx FM',
+    metaTitle: 'Sparx FM campus radio and song requests on OthrHalff',
+    metaDescription: 'Plan a shared listening night with a three-song theme, a request queue and prompts for classmates who would rather listen than speak.',
     keywords: [
-      'sparx fm campus radio',
-      'campus radio 24/7',
-      'synchronized music college',
-      'student jukebox radio',
-      'college study radio stream',
-      'bollywood lofi radio campus',
-      'shared music listening college'
+      "Campus radio",
+      "Discord",
+      "campus life",
+      "college students"
     ],
     publishedDate: '2026-09-03',
-    modifiedDate: '2026-09-03',
-    readTime: '5 min read',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
     author: {
       name: 'Nikhil Yadav',
       role: 'Founder & Engineer, Othrhalff',
       avatar: '/favicon.png'
     },
     category: 'Product',
-    featuredImage: '/sparxfm-wall.webp',
-    excerpt: 'Listening to Spotify in isolation is fine, but listening together in sync with thousands of students across campus hits differently. Here is why synchronized 24/7 campus radio is making a major comeback.',
+    featuredImage: '/blog/covers/sparx-fm-the-rise-of-24-7-campus-radio.png',
+    excerpt: 'Pick a song that sounds like the last bus leaving campus. Now ask three friends to do the same. You have the start of a radio night before anyone has had to introduce themselves.',
     content: [
-      'Put on noise-cancelling headphones in any college library and you will see hundreds of students bobbing their heads in complete isolation. We have millions of songs in our pockets, yet the communal feeling of sharing an unexpected banger with friends has largely vanished.',
-      'That is why Sparx FM was built: to bring the magic of synchronized college radio into 2026.',
-      '### The Power of Synchronized Listening',
-      'There is a psychological phenomenon that happens when people listen to the exact same audio stream at the exact same moment. Whether it is an upbeat Punjabi anthem turning up the vibe at 11 PM or a mellow Bollywood lo-fi melody during 2 AM finals prep, knowing that classmates across your campus are hearing the exact same bridge creates an unspoken bond of belonging.',
-      'Traditional radio was bound to FM transmitters and geographical towers. Sparx FM reimagines campus radio for the modern web—clock-synchronized down to the millisecond across 95+ university campuses worldwide.',
-      '### Real-Time Lyrics & Campus Chat',
-      'Sparx FM is not just passive background audio; it is an interactive campus jukebox. As each track plays, time-coded synchronized lyrics scroll on screen in real time, accompanied by live reactions and student chat.',
-      'Students can vibe together, comment on their favorite verses, or drop anonymous shoutouts to study partners without missing a beat.',
-      '### Curated for Campus Rhythms',
-      'Streaming algorithms often pull you into repetitive echo chambers. Sparx FM features an expanding daily rotation of over 98 verified campus tracks—ranging from soothing midnight study lo-fi to energetic anthems—with dynamic daily shuffling that guarantees you never hear the same predictable sequence two days in a row.',
-      'Campus life moves fast, but having a shared soundtrack brings everyone back on the same frequency.'
+      "### Pick a theme people can hear differently",
+      "“Favourite songs” gives everyone too much choice. Try “the track I played walking into my first lecture” or “a song my roommate taught me”. A narrow prompt can produce a surprisingly wide set of answers.",
+      "### Join the same room",
+      "Open Sparx FM on OthrHalff and agree on a listening time. Check what is playing and what is already in the queue. Start audio on your device if your browser is waiting for a tap.",
+      "Use the request panel to search for a track. A request joins a shared process, so leave time for songs already waiting. Check the current request limit before promising friends a whole playlist.",
+      "### Let the chat carry the story",
+      "Ask each person for one sentence about their pick. “This was playing when our prototype finally moved” gives listeners something more interesting to respond to than a rating out of ten.",
+      "Some people will want to stay quiet. Leave them room to listen without requiring an introduction or a dedication.",
+      "### Give the night an ending",
+      "When the last request plays, ask which song people are taking home. Pick one listener to choose next week’s prompt. A recurring half hour is easier to keep going than an elaborate launch party."
     ],
     faqs: [
       {
-        question: 'What is Sparx FM?',
-        answer: 'Sparx FM is Othrhalff’s 24/7 synchronized campus radio station and live student jukebox, streaming curated music with real-time scrolling lyrics and campus chat across 95+ universities.'
+        "question": "Can I request a track immediately?",
+        "answer": "Use the request panel when it is available. The queue and your remaining requests affect when a song can play."
       },
       {
-        question: 'Can students request songs on Sparx FM?',
-        answer: 'Yes! In manual DJ mode, campus administrators and verified students can submit song requests and queue tracks directly in the live radio player.'
+        "question": "What if my friend hears music and I hear silence?",
+        "answer": "Check the play control, the browser tab and the active audio output. Confirm you joined the same room."
+      }
+    ]
+  },
+  {
+    slug: 'chhattisgarh-college-guide-nit-raipur-amity-iit-bhilai',
+    title: 'Your first weekend at college in Raipur or Bhilai',
+    metaTitle: 'NIT Raipur, Amity Raipur and IIT Bhilai student life guide',
+    metaDescription: 'Find a photography club, compare society commitments and plan the journey home. A student guide to NIT Raipur, Amity Raipur and IIT Bhilai.',
+    keywords: [
+      "Raipur to Bhilai",
+      "Discord",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/blog/covers/chhattisgarh-college-guide-nit-raipur-amity-iit-bhilai.png',
+    excerpt: 'Three students get the same invitation to an evening rehearsal. One lives in a hostel, one needs a bus and one is still figuring out which gate to use. Ask about the journey home before saying yes.',
+    content: [
+      "### NIT Raipur — start with a photograph",
+      "Take a look at the Click Club archive. Pick an event you would have liked to cover and ask how newcomers can help at the next one. You can learn a lot by asking how the team chooses photos, even if all you have is a phone.",
+      "A useful first message is **“Do you have a practice walk or an editing session open to beginners?”** Check the current club notice for a date.",
+      "### Amity Raipur — compare the time commitment",
+      "Use the university’s club list to shortlist two activities. Ask each team whether rehearsals happen during college hours, after lectures or on weekends. An activity you can attend regularly is easier to enjoy than one that leaves you chasing transport every week.",
+      "### IIT Bhilai — ask about a trial visit",
+      "Look for current student affairs or club notices. Ask whether you can watch one practice before signing up. If you are interested in organising events, ask who handles registration and equipment as well as who performs.",
+      "### Crossing campuses for a fest",
+      "Before travelling between Raipur, Naya Raipur and Bhilai, confirm the exact campus, visitor rules and return options with the organisers. A poster shared in a group chat can outlive a venue change. Check the latest official notice before paying or leaving home."
+    ],
+    faqs: [
+      {
+        "question": "Can students from another college attend a fest?",
+        "answer": "That depends on the event. Ask the organiser about outside registrations, ID requirements and entry deadlines."
       },
       {
-        question: 'Is Sparx FM free to listen to?',
-        answer: 'Yes, Sparx FM is 100% free and open for all university students to stream without any subscription fees or audio ads.'
+        "question": "Where can I ask a question before arriving?",
+        "answer": "Use a public campus page to find student discussions. Confirm administrative details with the institution."
+      }
+    ]
+  },
+  {
+    slug: 'safe-omegle-alternative-for-college-students-india',
+    title: 'Looking for an Omegle alternative in India? Start with the kind of chat',
+    metaTitle: 'Omegle alternatives for college students in India',
+    metaDescription: 'Compare text, campus boards and random video after Omegle. Check who can reach you, when the camera starts and how to leave a chat.',
+    keywords: [
+      "After Omegle",
+      "Omegle",
+      "OmeTV",
+      "Azar",
+      "Monkey",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/covers/safe-omegle-alternative-for-college-students-india.png',
+    excerpt: 'The original Omegle closed in November 2023. Searching its name now can lead to services run by different people. Decide what you miss about the old experience before granting a new site access to your camera.',
+    content: [
+      "### If you miss talking to someone unexpected",
+      "Try a question with a wide audience. “What does everyone in your college eat after the last exam?” works across campuses. On OthrHalff, Global opens the conversation beyond your own college.",
+      "For a question about the location of tomorrow’s lab, choose Campus instead. Check course information against the department notice.",
+      "### If you want a live video conversation",
+      "Compare how a service pairs people, where the exit button sits and whether you can report a user after disconnecting. Open its help page before the call. You should be comfortable leaving even if the other person wants to keep talking.",
+      "A college label or account sign-in cannot guarantee somebody’s identity. A camera can show a student card, a roommate or a building name before you say a word. Check the frame first.",
+      "### If you want to stay in touch",
+      "A recurring study call needs a way to reconnect. Start with a message about the topic and agree on a time in the app. Keep your phone number, documents and private photos out of the introduction.",
+      "### When something feels wrong",
+      "End the conversation. Use the service’s block and report options where available. If someone threatens you, seek help from a trusted person or the relevant local authorities. You do not owe a stranger another call."
+    ],
+    faqs: [
+      {
+        "question": "Is a website with Omegle in its name the original service?",
+        "answer": "The original closed in 2023. Check the operator and terms of any site you visit."
+      },
+      {
+        "question": "Is OthrHalff anonymous everywhere?",
+        "answer": "No. Confessions can use anonymous display, while profile cards show details you provide. Review what you share in each space."
+      }
+    ]
+  },
+  {
+    slug: 'anonymous-college-confessions-india-guide',
+    title: 'How to use a college confession page in India',
+    metaTitle: 'Anonymous college confessions in India and campus tea',
+    metaDescription: 'Choose a campus or global audience, edit identifying details and decide when to report a post. Includes a before-and-after example.',
+    keywords: [
+      "Before you post",
+      "Yik Yak",
+      "Fizz",
+      "Whisper",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/blog/covers/anonymous-college-confessions-india-guide.png',
+    excerpt: 'You want advice about changing branches. Naming the only student who transferred last month might make your question easier to explain. It might also tell the entire college whose story you are sharing.',
+    content: [
+      "### Pick the audience first",
+      "A question about your college’s timetable belongs on a campus board. A question about telling family you want to switch subjects may benefit from a wider audience. OthrHalff offers Campus and Global views for different conversations.",
+      "### Run a recognition check",
+      "Read your draft as somebody in the same batch. A club role, a room number and an exact date might identify someone even when you removed their name.",
+      "**First draft:** “The only second-year singer from our hostel switched branches after the September show. How did she do it?”",
+      "**Public version:** “Has anyone changed branches after first year? Which office explained the process?” Confirm the actual policy with your college.",
+      "### Understand what anonymous means",
+      "A hidden display name says what other readers see. It does not guarantee that a service has no account records or that a story cannot be copied. Avoid posting marksheets, private chats or numbers.",
+      "### If you become the subject of a post",
+      "Use the report control and include the link or post identifier if available. Ask friends to avoid reposting it, including in your defence. For a serious complaint, contact the appropriate college support office through a private channel."
+    ],
+    faqs: [
+      {
+        "question": "Can I post a missed connection?",
+        "answer": "Describe your own experience in general terms. Leave out names, photos, precise schedules and requests for someone’s contact details."
+      },
+      {
+        "question": "Where can I read campus posts?",
+        "answer": "Open the Tea directory to browse college pages or visit Confessions to explore the feed."
+      }
+    ]
+  },
+  {
+    slug: 'yik-yak-and-fizz-alternatives-for-college-students',
+    title: 'Yik Yak and Fizz alternatives for students in India',
+    metaTitle: 'Yik Yak and Fizz alternatives in India for college students',
+    metaDescription: 'Have an Indian college email? Compare Yik Yak eligibility, Fizz communities, Jodel, Discord and OthrHalff before choosing a campus app.',
+    keywords: [
+      "Yik Yak or Fizz?",
+      "Yik Yak",
+      "Fizz",
+      "Jodel",
+      "Discord",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/blog/covers/yik-yak-and-fizz-alternatives-for-college-students.png',
+    excerpt: 'A college app is only useful if you can join the right conversation. Start with your email domain, then check whether people at your college actually reply.',
+    content: [
+      "### Can you join Yik Yak with an Indian college email?",
+      "Yik Yak’s FAQ requires a verified **.edu** address for a college community. An address ending in **.ac.in** is different. Yik Yak also describes interest communities for US residents. Check current eligibility before spending time on setup.",
+      "OthrHalff supports Google and email magic links. Choose your college when setting up a profile. Selecting a school is separate from proving enrolment.",
+      "### What if you wanted Fizz for the marketplace?",
+      "Fizz includes community discussion and a marketplace. Check whether the community you want is available and whether it has recent listings. If your goal is a second-hand lab coat, an active local resale group may solve the problem faster.",
+      "For finding a lab partner, try a profile with your subject and preferred time. OthrHalff offers study preferences and campus discovery. It has no dedicated marketplace.",
+      "### Which alternative fits the question?",
+      "**“Who knows a print shop near here?”** A location-based community such as Jodel can reach neighbours as well as students.",
+      "**“Where are the coding club notes?”** A Discord server with a resources channel is a good fit when you already know the society.",
+      "**“Who else has a free period after lab?”** A campus board or an OthrHalff profile gives you a way to ask beyond your existing groups.",
+      "### Check the last five posts",
+      "Look for recent dates, specific answers and respectful replies. A directory listing confirms a page exists. It cannot tell you whether anyone will answer tonight."
+    ],
+    faqs: [
+      {
+        "question": "Can I use OthrHalff without a .edu account?",
+        "answer": "Yes. Use Google or a magic link sent to your email. Choose your actual college during setup."
+      },
+      {
+        "question": "Is Fizz the same as Yik Yak?",
+        "answer": "They are separate products. Compare the communities you can join, the kinds of posts available and whether you need a marketplace."
+      }
+    ]
+  },
+  {
+    slug: 'best-apps-to-make-friends-in-college-india',
+    title: 'Which app should you use to make friends in college in India?',
+    metaTitle: 'Apps to make college friends in India by activity',
+    metaDescription: 'Choose an app for a study partner, campus event or regular group chat. Compare OthrHalff, Discord and dating apps with a simple one-week test.',
+    keywords: [
+      "Find your people",
+      "Discord",
+      "Tinder",
+      "Hinge",
+      "Bumble",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/covers/best-apps-to-make-friends-in-college-india.png',
+    excerpt: 'Start with a plan small enough to happen in the next seven days. Finding a doubles partner for Friday is a much easier goal to test than finding your people.',
+    content: [
+      "### For someone who shares a free period",
+      "Try OthrHalff if you want to browse student profiles by college. Choose a friendship preference, add two interests and write one line about when you are free. Check whether other students from your college are active.",
+      "A commuter might write **“I have an hour after maths on Tuesdays. Anyone up for chess?”** Keep your regular route and exact address private.",
+      "### For a group you want to see every week",
+      "Find an active college society and ask whether it has a Discord server. Look for the next meeting and whether newcomers get replies. A thousand members will not help if the last announcement is from last semester.",
+      "### For a date",
+      "Tinder and Hinge are worth comparing when dating is what you want. Tinder offers a student discovery option at eligible schools. Hinge lets you respond to a specific prompt. Be clear about whether you want a date or a group activity.",
+      "### Give your choice a week",
+      "After seven days, count conversations you would be happy to continue. Did someone ask a question back? Did you learn about a real event? Did you feel comfortable saying no?",
+      "If you decide to meet, choose a public place and tell someone you trust about your plan. You can leave at any point."
+    ],
+    faqs: [
+      {
+        "question": "Which app works if my campus is quiet?",
+        "answer": "Try Global for shared interests or a club with scheduled meetings. For local plans, check your department’s student groups."
+      },
+      {
+        "question": "Can a day scholar make friends without evening events?",
+        "answer": "Suggest short daytime plans between classes. Mention your availability early so people can make a realistic invitation."
+      }
+    ]
+  },
+  {
+    slug: 'random-video-chat-alternatives-ometv-azar-monkey-safety',
+    title: 'OmeTV, Azar or Monkey? What to check before opening your camera',
+    metaTitle: 'OmeTV vs Azar vs Monkey for college students',
+    metaDescription: 'Compare OmeTV friends, Azar filter costs and Monkey Squad video. Use a short camera and privacy checklist before your first conversation.',
+    keywords: [
+      "Before the call",
+      "OmeTV",
+      "Azar",
+      "Monkey",
+      "Omegle",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/covers/random-video-chat-alternatives-ometv-azar-monkey-safety.png',
+    excerpt: 'You are ready to join a call. Your roommate is changing behind you and your college ID is hanging from the cupboard. The most important setting right now is where the camera points.',
+    content: [
+      "### OmeTV — decide whether to sign in",
+      "OmeTV describes profiles and friends as benefits of signing in. Before you connect, check which details become visible and how to remove a contact. If the only thing you need is a quick conversation, decide what you are comfortable sharing first.",
+      "### Azar — check the filter cost",
+      "Azar describes some gender and region options as paid choices using Gems. Look at the actual cost in your account before relying on a filter. A region preference cannot establish where a stranger lives or studies.",
+      "### Monkey — agree on a shared camera",
+      "Monkey offers Squad video with a friend. Decide who can appear on screen, agree on a signal to end the call and avoid introducing a roommate who has not agreed to take part.",
+      "### Before any random video chat",
+      "Check the preview for names, documents and reflections. Find the leave, block and report controls. Assume another person could record what they see. Leave if someone pressures you to move to another app, share private images or send money.",
+      "If you really want a study partner, a text introduction through OthrHalff lets you ask about a course before deciding whether to call."
+    ],
+    faqs: [
+      {
+        "question": "Which random video app guarantees a safe call?",
+        "answer": "None can guarantee another person’s behaviour. Know how to exit and report, and only share what you are comfortable making visible."
+      },
+      {
+        "question": "Can I meet other students without a camera?",
+        "answer": "Yes. You can read campus posts or message a match without starting a video call."
+      }
+    ]
+  },
+  {
+    slug: 'how-to-survive-freshers-week-and-find-your-circle',
+    title: 'Freshers’ week without the pressure to meet everyone',
+    metaTitle: 'Freshers’ week checklist for your first five days at college',
+    metaDescription: 'A five-day plan for new students, including campus shortcuts, club trials and a first invitation you can send before the weekend.',
+    keywords: [
+      "Freshers’ week",
+      "Discord",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/covers/how-to-survive-freshers-week-and-find-your-circle.png',
+    excerpt: 'By Wednesday you may have joined eleven groups, forgotten ten names and missed the one message about tomorrow’s room change. Give yourself one useful task per day.',
+    content: [
+      "### Monday — find the places you will use twice",
+      "Walk from your first classroom to the library, the canteen and your departure point. Save the official timetable. If another student looks equally lost, ask whether they are going the same way.",
+      "### Tuesday — learn one name properly",
+      "Ask the person beside you how they pronounce their name. Introduce yourself again after the lecture if you need to. “I missed your name in the noise yesterday” is an honest opening.",
+      "### Wednesday — visit one club",
+      "Ask a member what a normal meeting looks like. A festival performance tells you very little about how many evenings the rehearsals take. Check whether beginners can attend a trial.",
+      "### Thursday — make a plan with an ending",
+      "**“I’m going for tea after the induction session. I have twenty minutes before my bus. Want to join?”** A short invitation is easier to accept when everyone is still figuring out their schedule.",
+      "### Friday — choose what to repeat",
+      "Keep one activity you enjoyed and one person you would like to see again. Mute groups that add noise and save the channels your department uses for official notices.",
+      "If you missed orientation, ask the class representative for the most important link and start with Monday’s walk whenever you arrive."
+    ],
+    faqs: [
+      {
+        "question": "What should I bring on the first day?",
+        "answer": "Check your institution’s joining instructions. Keep the room list, required documents, water and a route home handy."
+      },
+      {
+        "question": "What if I do not make a friend in the first week?",
+        "answer": "Give yourself another opportunity to meet the same people. Returning to one regular activity is a manageable place to start."
+      }
+    ]
+  },
+  {
+    slug: 'dealing-with-hostel-loneliness-and-exam-burnout',
+    title: 'Feeling lonely in a hostel during exams? A plan for tonight',
+    metaTitle: 'Hostel loneliness and exam stress in college',
+    metaDescription: 'Small ways to ask for company, make revision manageable and find support when exam season feels isolating in a college hostel.',
+    keywords: [
+      "A quieter evening",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Mental Health',
+    featuredImage: '/blog/covers/dealing-with-hostel-loneliness-and-exam-burnout.png',
+    excerpt: 'You can hear people laughing two rooms away. Your book has been open for an hour and you have read the same paragraph four times. Start with one decision you can make tonight.',
+    content: [
+      "### Ask for a specific kind of company",
+      "Try sending **“I’m having a rough evening. Could we sit together at dinner?”** If you want quiet, say so. A friend can sit beside you in the study room without needing to solve what is going on.",
+      "If the first person is busy, consider a roommate, a trusted senior, a family member or a hostel staff member you feel comfortable approaching.",
+      "### Make the next study task smaller",
+      "Choose one practice question. Write what you know and circle the first part you cannot explain. Take a break and bring that question to a tutor or classmate tomorrow. Set a time to stop for the evening and leave room for sleep.",
+      "### Find support beyond the group chat",
+      "If loneliness or stress is affecting everyday life or you are struggling to cope, contact a campus counsellor or qualified health professional. Ask the student welfare office how to book an appointment and what support is available during exams.",
+      "If you feel unable to stay safe, contact local emergency services immediately and tell someone nearby who can stay with you.",
+      "### If a friend sends you this article",
+      "Ask whether they would like company, practical help or someone to listen. Offer something you can actually do, such as walking with them to the student support office."
+    ],
+    faqs: [
+      {
+        "question": "How can I ask for help without explaining everything in a group?",
+        "answer": "Contact one trusted person privately. You can start with “I’m finding this week difficult and could use some company.”"
+      },
+      {
+        "question": "Where can I find professional support on campus?",
+        "answer": "Check your institution’s student welfare or counselling service. A trusted staff member can help you find the right contact."
+      }
+    ]
+  },
+  {
+    slug: 'jodel-whisper-anonymous-campus-boards-compared',
+    title: 'Jodel, Whisper and campus boards through one lost-key story',
+    metaTitle: 'Jodel vs Whisper and anonymous campus boards',
+    metaDescription: 'See how local, interest-based and campus communities reach different people. Learn what happened to Whisper and where to post a college question.',
+    keywords: [
+      "The lost key",
+      "Jodel",
+      "Whisper",
+      "Yik Yak",
+      "campus life",
+      "college students"
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/blog/covers/jodel-whisper-anonymous-campus-boards-compared.png',
+    excerpt: 'Somebody finds a key beside a bus stop. They want to reach the owner without giving a stranger enough information to claim it. Which audience should see the post?',
+    content: [
+      "### Jodel reaches the neighbourhood",
+      "Jodel organises conversation around a local area. A nearby shopkeeper, commuter or student could recognise the stop. For a lost item, the location can be more useful than the university name.",
+      "Hand the key to an appropriate lost-property desk. Mention where someone can enquire and leave a distinctive detail for the owner to describe privately.",
+      "### Whisper is a historical comparison",
+      "The original Whisper app offered anonymous posts, private messaging and interest groups. Australia’s eSafety Commissioner lists it as no longer operating as of January 2025. A similarly named download may have a different operator.",
+      "A wide interest group could have been a place to tell the story of being locked out. It would have been a poor way to find the owner of one key at a specific stop.",
+      "### A campus board reaches a different audience",
+      "If the key was found after a college event, the campus board may reach someone who attended. A useful post reads **“A key found after the auditorium rehearsal has been handed to the front desk. Please describe it there.”**",
+      "OthrHalff offers Campus and Global views. Choose the smaller audience that can actually help. Avoid posting a photo of the key, an ID card or a room number.",
+      "### Close the thread",
+      "Once the owner has collected the item, add a short update if you can. There is no need to publish who claimed it."
+    ],
+    faqs: [
+      {
+        "question": "Is the original Whisper app still running?",
+        "answer": "The eSafety Commissioner records that Whisper stopped operating in January 2025. Check the provider of any similarly named service."
+      },
+      {
+        "question": "Should I use Jodel or a college board?",
+        "answer": "For a neighbourhood question, local reach matters. For something tied to a course or campus event, start with the college community."
+      }
+    ]
+  },
+  {
+    slug: 'find-your-campus-personality-archetype-guide',
+    title: 'How to find your campus personality archetype',
+    metaTitle: 'Find your campus archetype with three everyday clues',
+    metaDescription: 'Think back to your last free hour, a group assignment and a cancelled plan. These three moments can tell you which campus activities to try next.',
+    keywords: [
+      'find your personality archetype',
+      'campus personality archetype',
+      'student archetype quiz',
+      'find your archetype',
+      'college personality match'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-1.png',
+    excerpt: 'The person who ran the freshers’ open mic went home before the afterparty. Which version of them would you put on a personality quiz? Both count. A useful archetype should help you choose what to do next, even when your answers look contradictory.',
+    content: [
+      "### Look at the hour nobody scheduled",
+      "Your lecture ends early. You have fifty minutes until the next one. Think of the last time that actually happened. Did you call someone, sit with the regulars at the canteen, or take the long route to the library alone?",
+      "**Write down what you wanted a second hour of.** You might love a noisy table for twenty minutes and still prefer an afternoon with one friend. That distinction gives you a better plan for Saturday.",
+      "### Remember the first thing you did on a team",
+      "When the class project landed, did you sketch possibilities, ask to see last year’s submission, or work out when everyone could meet? Each move tells you something different about how you enter an unfamiliar group.",
+      "Try a club where that first move is useful. Someone who likes collecting examples could join the photography society’s selection meeting. Someone who likes improvising could volunteer for the opening round of a debate.",
+      "### Read your reaction to a cancelled plan",
+      "If a friend cancels dinner, which part bothers you most? Missing the conversation, losing a plan you built the day around, or having to decide all over again? Ask for the thing you need next time. “Can we pick a backup day now?” is easy for a friend to answer.",
+      "### Test your guess this week",
+      "Take the four-question quiz, open your result and pick one invitation from it. After the meetup, ask yourself whether you would go again. If a different description fits better, keep the invitation that worked."
+    ],
+    faqs: [
+      {
+        "question": "Can I see my archetype without signing in?",
+        "answer": "Yes. You can take the quiz, read all sixteen results and send a result link without creating an account."
+      },
+      {
+        "question": "What if two types sound like me?",
+        "answer": "Compare the parts where they differ. Try one activity from each page and see which one you would repeat."
+      }
+    ]
+  },
+  {
+    slug: 'personality-test-for-college-students-guide',
+    title: 'What can a four-question personality quiz tell you?',
+    metaTitle: 'How to use a college personality quiz result',
+    metaDescription: 'See how the four answers become a personality code, where a quick quiz can mislead you and how to turn your result into a useful conversation.',
+    keywords: [
+      'personality test for college students',
+      'find your personality',
+      'free personality quiz students',
+      'how to find your personality type',
+      'college archetype test'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-2.png',
+    excerpt: 'You took the quiz on Sunday and got ENFP. Your roommate tried answering for you and got INFP. Before either of you argues the case, look at the one question you answered differently.',
+    content: [
+      "### How the result is calculated",
+      "Each question gives you two choices. The first asks how you recharge, the second what catches your attention, the third how you weigh a decision and the fourth how much you plan. Each choice contributes one letter in that order.",
+      "For example, picking a quiet break, a new possibility, the effect on a teammate and an open schedule gives you **INFP**. Change only the break to a big group and you get **ENFP**. There is no hidden percentage deciding how close those results are.",
+      "### Where a short quiz loses detail",
+      "You might plan every train journey weeks ahead and choose what to do when you arrive. A single answer compresses both habits. Four choices also leave out your timetable, the people involved and whether you slept last night.",
+      "Try answering for an ordinary week. If you need a long explanation for a choice, save it. That explanation may be the most interesting part of your result.",
+      "### Compare answers with a friend",
+      "Take turns finishing this sentence. “I chose that because last week…” Give a real example and invite the other person to describe theirs. It is a good way to find out why a flatmate wants a Sunday schedule or a lab partner likes to talk through a problem.",
+      "### Know when to put the code away",
+      "The OthrHalff quiz is an informal campus activity. Keep decisions about roommates, team selection or who you date grounded in what people actually do and what they tell you."
+    ],
+    faqs: [
+      {
+        "question": "Is this the official MBTI assessment?",
+        "answer": "No. This is an independent four-question game for college students. It uses familiar four-letter labels for reflection."
+      },
+      {
+        "question": "Can I change an answer?",
+        "answer": "Use Back during the quiz or start again from the result. You can also browse every type directly."
+      }
+    ]
+  },
+  {
+    slug: 'mbti-personality-types-explained-for-students',
+    title: 'All 16 personality types in one college festival',
+    metaTitle: '16 MBTI personality types explained for college students',
+    metaDescription: 'Learn what the four letters mean and meet all 16 types through one college festival, from the first idea to the final clean-up.',
+    keywords: [
+      '16 personality types college',
+      'mbti types explained students',
+      'personality types guide',
+      'find your mbti type',
+      'campus personality types'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-3.png',
+    excerpt: 'Imagine that your class has one week to put on a festival. The auditorium is booked, the budget is tiny and the headline act has just cancelled. Here are sixteen ways someone might help.',
+    content: [
+      "### How to read the four letters",
+      "**E or I** describes a preference for engaging outwardly or reflecting inwardly. **S or N** points to concrete details or possibilities. **T or F** highlights logical criteria or personal values in a decision. **J or P** suggests a preference for settling plans or leaving options open.",
+      "These examples are fictional. Anyone can take any role. Open a code to see a longer example of that student’s day.",
+      "### Finding a story for the show",
+      "**INFP** proposes a set of anonymous student letters about leaving home. **INFJ** sees a way to connect those letters into one story about the first semester.",
+      "**ENFP** gets three societies excited about mixing poetry and music. **INTJ** works backwards from the closing song and spots the one rehearsal the plan depends on.",
+      "### Making a decision under pressure",
+      "**ENTP** asks whether the audience could choose the final act. **INTP** sketches a voting system and notices what happens if two acts tie.",
+      "**ENTJ** sets a deadline for a decision and finds a backup host. **ENFJ** checks that the first-year performers have a say before the running order goes out.",
+      "### Bringing the stage to life",
+      "**ISFP** tries coloured sheets against the stage lights. **ISTP** traces a hum to a loose lead.",
+      "**ESFP** turns the sound check into a singalong. **ESTP** spots an empty courtyard and tests whether a crowd could move there if the hall fills up.",
+      "### Getting everyone home",
+      "**ISFJ** remembers the volunteer who missed dinner. **ISTJ** checks borrowed equipment against the return list.",
+      "**ESFJ** gathers the people who worked backstage for a photo. **ESTJ** splits the final jobs into shifts so the same three people are not left stacking every chair."
+    ],
+    faqs: [
+      {
+        "question": "Why does intuition use N?",
+        "answer": "I already represents introversion in the first position. N is the letter used for intuition in the second position."
+      },
+      {
+        "question": "Which personality type should lead a festival?",
+        "answer": "Choose someone who can give people clear jobs, notice when a plan is slipping and ask for help. Several people can share those responsibilities."
+      }
+    ]
+  },
+  {
+    slug: 'introvert-vs-extrovert-making-friends-in-college',
+    title: 'Making friends in college at your own pace',
+    metaTitle: 'College friendships for introverts, extroverts and ambiverts',
+    metaDescription: 'Three ways to turn a brief campus meeting into a second conversation, with invitations for quiet days, busy days and the days in between.',
+    keywords: [
+      'introvert making friends in college',
+      'introvert vs extrovert college',
+      'ambivert college friendships',
+      'how to find your tribe in college',
+      'social energy campus'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-4.png',
+    excerpt: 'Meeting forty people in a week and having nobody to message on Friday is a very particular kind of awkward. Try making one second meeting easy.',
+    content: [
+      "### If you prefer one person at a time",
+      "Start with a reason to see the same person twice. Sit beside someone familiar in a tutorial, ask how they approached the last question and give yourself a small follow-up.",
+      "“I’m working on the next sheet in the library on Thursday. Want to compare the first two answers?” A time and a task take some of the pressure off both of you.",
+      "### If a crowd gives you energy",
+      "At a club social, listen for one detail you would like to hear more about. Maybe someone travelled across town for a film screening. Ask for the name of the cinema before you move on.",
+      "The next day, send a specific invitation. “I found the film you mentioned. There’s a Saturday show at four. Are you going?” Give the person room to decline.",
+      "### If it depends on the day",
+      "Choose a plan with a natural ending. A twenty-minute tea break can become a longer walk if you both want it to. If you are tired, you already have a comfortable way to leave.",
+      "If you commute, suggest something between lectures. “I’ve got half an hour before my bus” is useful information for someone who keeps inviting you to evening events.",
+      "### When nobody follows up",
+      "One unanswered message is enough reason to give someone space. If you enjoyed the activity itself, go back next week. Knowing where to sit and who runs the session gives you a head start even if you meet a different person."
+    ],
+    faqs: [
+      {
+        "question": "Can I make friends if I skip freshers’ parties?",
+        "answer": "Yes. A weekly lab, rehearsal or lunch queue gives you repeated chances to say hello to the same people."
+      },
+      {
+        "question": "What does ambivert mean here?",
+        "answer": "It is a casual way to describe someone who enjoys both solo time and company, depending on the situation."
+      }
+    ]
+  },
+  {
+    slug: 'infp-intj-enfp-infj-campus-compatibility-guide',
+    title: 'INFP, INTJ, ENFP and INFJ friendships after class',
+    metaTitle: 'INFP, INTJ, ENFP and INFJ friendships in college',
+    metaDescription: 'Read a group chat four ways and learn how to turn a vague invitation into a plan that works for quieter and more outgoing friends.',
+    keywords: [
+      'infp and intj compatibility',
+      'enfp and infj friendship',
+      'intj enfp college',
+      'infp campus friendships',
+      'intuitive personality compatibility'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-5.png',
+    excerpt: '“We should do something after class.” Four friends like the message. Nobody shows up. Here is how the same sentence might land with four people who all wanted to go.',
+    content: [
+      "### INFP and INTJ read the invitation",
+      "The **INFP** was hoping for time to finish a conversation about a short story. Once the group chat grew to twelve people, the conversation they wanted seemed unlikely.",
+      "The **INTJ** checked the bus timetable, saw that nobody had chosen a place and went back to their assignment. A thumbs-up meant “interested if we decide soon.”",
+      "Try sending the smallest workable plan. “I’m getting tea at the library gate at four. I have twenty minutes before my bus.” Now either friend can decide.",
+      "### ENFP and INFJ take the next turn",
+      "The **ENFP** had already imagined a walk, a snack stop and inviting the new students from theatre. They were waiting for someone else to be excited too.",
+      "The **INFJ** was thinking about a classmate who had a rough presentation. They wanted to reach out privately before inviting that person into a group.",
+      "A two-part invitation gives both ideas room. “Tea at four. A few of us might walk to rehearsal afterwards.” The quieter part stays small and the second part stays open.",
+      "### When you are the one waiting",
+      "If your friend often says “maybe”, ask what would help them decide. Offer a time, a headcount or a way to join later. Let them tell you which detail matters.",
+      "### Try it in your own group chat",
+      "Read the last plan that fell through. Was there a place, a time and a person who would go even if only one other friend replied? Supply whichever piece was missing."
+    ],
+    faqs: [
+      {
+        "question": "Can an INFP and INTJ become close friends?",
+        "answer": "They can. A shared project or a regular walk gives each person a reason to show up and enough space to talk."
+      },
+      {
+        "question": "How do I invite an INFJ or ENFP to a group event?",
+        "answer": "Say who is coming, how long it lasts and whether they can bring a friend. Ask which part sounds fun to them."
+      }
+    ]
+  },
+  {
+    slug: 'best-study-partner-by-personality-type',
+    title: 'How to find a study partner before exam week',
+    metaTitle: 'Find a study partner with a 30-minute trial session',
+    metaDescription: 'Try a 30-minute study session before committing to a revision schedule. Use a sample invitation, a timed exercise and an easy follow-up.',
+    keywords: [
+      'best study partner personality type',
+      'study buddy compatibility',
+      'how to pick a study partner college',
+      'study habits by personality',
+      'mbti study partner'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-6.png',
+    excerpt: '“Want to study together?” can mean three hours of silent company to one person and a rapid-fire viva to another. Work out which session you are agreeing to before you book a table.',
+    content: [
+      "### Send an invitation someone can answer",
+      "Choose one topic, a shared space and an end time. “I’m doing two probability questions in the library at three on Tuesday. Want to try them separately and compare methods at half past?”",
+      "If you prefer talking through a concept, say that in the invitation. A student who needs silence may still be happy to meet you for the last ten minutes.",
+      "### Run a thirty-minute trial",
+      "**Minutes 0–5.** Pick one problem neither person has solved. Each of you writes down what you think the question is asking. Compare those notes before you start.",
+      "**Minutes 5–20.** Work independently. Put a small mark beside the first step where you get stuck. If you finish early, find another method instead of calling out the answer.",
+      "**Minutes 20–30.** Trade explanations. Start at the marked step and let the person who got stuck explain what makes sense now. Leave with one question to take to a tutor.",
+      "### Adjust the format to the people",
+      "An INTP who likes following an interesting detour and an ESTJ who wants to finish the sheet could keep a separate list of questions for later. Two people who like talking might need a timer even more.",
+      "### Decide whether to meet again",
+      "Can each of you now do something you could not do half an hour ago? Did you both get a turn? If the answers are yes, book one more session and swap who brings the problem."
+    ],
+    faqs: [
+      {
+        "question": "Should study partners have the same personality type?",
+        "answer": "A shared topic, compatible schedules and a fair split of talking time are more useful things to check first."
+      },
+      {
+        "question": "What if our exam dates are different?",
+        "answer": "Use one session for the overlapping material and keep separate revision plans for the remaining topics."
+      }
+    ]
+  },
+  {
+    slug: 'why-personality-matching-beats-random-swiping',
+    title: 'Does personality matching help you make friends?',
+    metaTitle: 'Personality matching vs swiping for campus friends',
+    metaDescription: 'Compare two student profiles, turn a personality label into a better opening message and decide when a match is worth following up.',
+    keywords: [
+      'personality based matching',
+      'personality matching vs swiping',
+      'beyond swiping apps college',
+      'meaningful campus connections',
+      'find like minded students'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-7.png',
+    excerpt: 'One profile says “ENFP, always up for an adventure.” Another says “I take the 4:20 bus and spend the gap after lab looking for good chai.” Which one gives you an easier first message?',
+    content: [
+      "### What a type can add to a profile",
+      "The first profile gives you a possible starting point. You might ask about the most interesting place the student has found near campus. But “adventure” could mean a mountain trek or trying the other canteen.",
+      "The second profile gives you a time, a place and something to do together. If you want to use a four-letter code, add one detail like that beside it.",
+      "### Turn a match into a question",
+      "Suppose your result is ISFP and you are reading an ENFJ profile. You both like live music. Ask “What was the last set you stayed for right to the end?” Their answer gives you a real conversation even if neither of you remembers the two codes.",
+      "**Try the same test on your own bio.** Can someone ask a question without having to invent a topic? Replace “into music” with a track you keep replaying or an open mic you want to visit.",
+      "### Read a compatibility page with care",
+      "Pick one suggested conversation starter and decide whether it sounds like something you would say. Skip the score if it makes you second-guess a conversation you already enjoy. The quiz has no way to know how someone treats you.",
+      "### Know when to follow up",
+      "After a few messages, look for an exchange. Did the other person ask something back, suggest a time or remember a detail? If you keep carrying the entire conversation, you can leave it there."
+    ],
+    faqs: [
+      {
+        "question": "Does the personality quiz change my feed?",
+        "answer": "The quiz gives you a shareable result page. Add your interests in Edit Profile to help bring shared interests into your feed."
+      },
+      {
+        "question": "Should I skip someone with a different type?",
+        "answer": "Read what they enjoy doing and how they like to spend time. A difference can give you an interesting question to ask."
+      }
+    ]
+  },
+  {
+    slug: 'entp-intp-entj-enfj-college-dynamics',
+    title: 'ENTP, INTP, ENTJ and ENFJ in a group project',
+    metaTitle: 'ENTP, INTP, ENTJ and ENFJ group project roles',
+    metaDescription: 'A practical meeting plan for student teams that keep debating ideas, from collecting objections to agreeing who will finish the first draft.',
+    keywords: [
+      'entp intp compatibility',
+      'entj enfj friendship',
+      'entp college personality',
+      'intp campus life',
+      'group project personality types'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-8.png',
+    excerpt: 'Your group has forty minutes to settle on a project. One person has seven ideas, another has a spreadsheet and nobody has opened the assignment brief. Here is a meeting you could actually finish.',
+    content: [
+      "### Give ENTP and INTP a question worth debating",
+      "Start with the brief on screen. For a campus transport project, ask “What would make it easier to catch the last bus?” Give everyone two minutes to write an answer before the first discussion.",
+      "An **ENTP** might challenge the premise. What if students need a later bus instead of a better timetable? An **INTP** might ask whether you can tell a late bus from a missed one with the data available. Write down both questions.",
+      "### Let ENTJ and ENFJ make the choice visible",
+      "An **ENTJ** could draw three columns for time, permission and cost. A live tracking app sounds impressive until you find out who controls the data.",
+      "An **ENFJ** might notice that the commuters have barely spoken. Give them the first turn on the shortlist. They might tell you that the real problem is a timetable nobody can read at the stop.",
+      "### Make disagreement useful",
+      "Ask each person to finish “I would change my mind if…” That turns an argument into a task. For example, ask three commuters to find the last departure on the current sign before deciding to redesign it.",
+      "### Leave with a first draft",
+      "Spend the last five minutes assigning one named owner and one reviewer to each task. Send the meeting notes while everyone is still there. Anyone who missed the discussion should be able to see the next deadline in the first line."
+    ],
+    faqs: [
+      {
+        "question": "How do we stop a debate from taking over the meeting?",
+        "answer": "Set a decision time before opening the discussion. Keep a list of unresolved questions and give the most important one an owner."
+      },
+      {
+        "question": "Does the ENTJ have to be team leader?",
+        "answer": "No. Rotate the chair between meetings so each person gets to practise guiding a discussion."
+      }
+    ]
+  },
+  {
+    slug: 'isfp-istp-esfp-estp-college-life-guide',
+    title: 'ISFP, ISTP, ESFP and ESTP at your first college club',
+    metaTitle: 'ISFP, ISTP, ESFP and ESTP college club ideas',
+    metaDescription: 'Try a creative, technical, social or hands-on club role in one afternoon. Four small experiments help you decide where to spend your semester.',
+    keywords: [
+      'isfp college life',
+      'istp personality students',
+      'esfp estp campus',
+      'explorer personality types college',
+      'hands on learners university'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-9.png',
+    excerpt: 'At the society fair every table wants a semester of commitment. Ask for a single job at the next event instead. By the end of one afternoon you will know what the work feels like.',
+    content: [
+      "### ISFP — choose what people notice first",
+      "Ask the art society if you can make two small signs for the next exhibition. Put one at the entrance and one near the work you love most. Watch where people stop and what they ask about.",
+      "Did you enjoy making the signs, arranging the space or talking with the artists? Those are three different jobs you can ask for next time.",
+      "### ISTP — take a shift at the repair table",
+      "Find a senior who runs the robotics or photography club and ask to help check equipment before a session. Follow one piece of kit from the cupboard to the demonstration and back.",
+      "If you liked working out where the setup went wrong, ask to shadow the next build. If you preferred explaining the fix, try a beginner workshop.",
+      "### ESFP — host a five-minute opening",
+      "Offer to introduce the first performer at an open mic. Ask how they pronounce their name and what they want the room to know. You can give the audience a warm welcome without preparing a full set.",
+      "### ESTP — run a small live experiment",
+      "At a sports club trial, help a captain organise a quick game for people who arrived alone. Try two ways of forming teams and ask the newcomers which felt easier to join.",
+      "### Pick the second visit",
+      "Choose the place where someone explained the job, let you try it and invited you back. A good welcome matters even when the task was exactly what you hoped for."
+    ],
+    faqs: [
+      {
+        "question": "Can a quiet student help at a performance club?",
+        "answer": "Yes. Ask about rehearsal photography, props, stage management or helping a performer prepare before the show."
+      },
+      {
+        "question": "How many clubs should I try in my first month?",
+        "answer": "Start with two short visits that fit your timetable. Leave room for a repeat visit before taking on a regular shift."
+      }
+    ]
+  },
+  {
+    slug: 'isfj-istj-esfj-estj-campus-friendships',
+    title: 'ISFJ, ISTJ, ESFJ and ESTJ friendships beyond the group chat',
+    metaTitle: 'ISFJ, ISTJ, ESFJ and ESTJ friendship habits',
+    metaDescription: 'Share the work of planning birthdays, hostel dinners and weekend trips so the friend who organises everything gets to enjoy the plan too.',
+    keywords: [
+      'isfj college friendships',
+      'istj campus personality',
+      'esfj estj student life',
+      'reliable friends personality type',
+      'sentinel personality types college'
+    ],
+    publishedDate: '2026-12-20',
+    modifiedDate: '2026-12-21',
+    readTime: '2 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Personality',
+    featuredImage: '/vibe-art/guide-10.png',
+    excerpt: 'Everyone remembers the birthday dinner. One person remembers calling the restaurant twice, chasing six payments and checking the last bus. If that is usually you, try sharing the work before the next plan.',
+    content: [
+      "### ISFJ — let someone return the favour",
+      "You remember that a friend hates surprise parties and another has an early train. It can feel easier to handle those details yourself. Try telling one other person what would help.",
+      "“I’ll ask what sort of evening she wants. Could you check who needs to leave early?” Now two people know how to make the plan comfortable.",
+      "### ISTJ — make a routine other people can run",
+      "If you always book the badminton court, show the group how to do it. Send the booking link, the time slots and the cancellation rule in one message. Ask a different person to take next Thursday.",
+      "### ESFJ — make room for a smaller plan",
+      "Inviting everyone can turn a quick meal into a three-day poll. Set a time for the people already available and give everyone else an easy way to join later. “Four of us are eating at eight. Come by for dessert if practice runs late.”",
+      "### ESTJ — hand over a whole decision",
+      "Ask someone to choose the restaurant within an agreed budget. Let them make the call even if you would have picked a different place. Keep your own task small enough to finish before the evening starts.",
+      "### A check for the rest of the group",
+      "Look at the last three plans in your chat. If the same name appears at the start of all three, send the next invitation yourself. Include the detail that person usually has to chase."
+    ],
+    faqs: [
+      {
+        "question": "How do I stop being the default planner?",
+        "answer": "Say what you can do this time and ask for a specific volunteer for the rest. Allow a smaller plan if nobody has time."
+      },
+      {
+        "question": "How can I thank a friend who organises everything?",
+        "answer": "Take responsibility for a complete task next time, including any follow-up messages. Then invite them to come along as a guest."
       }
     ]
   }

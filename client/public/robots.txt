@@ -5,6 +5,14 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
 
 # Explicitly Allow AI Search Crawlers (ChatGPT Search, Claude, Perplexity, Google Gemini AI Overviews)
 User-agent: GPTBot

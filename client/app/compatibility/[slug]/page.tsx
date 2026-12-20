@@ -21,25 +21,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pair = parsePairFromSlug(params.slug);
   if (!pair) {
     return {
-      title: 'Compatibility Not Found | Othrhalff',
+      title: 'Compatibility Not Found',
       description: 'The requested personality compatibility pairing could not be found.',
     };
   }
 
   const { typeA, typeB, score, chemistryTier } = pair;
-  const title = `${typeA.code} and ${typeB.code} Compatibility (${score}% ${chemistryTier}) | Othrhalff`;
+  const codeA = typeA.code.toLowerCase();
+  const codeB = typeB.code.toLowerCase();
+  const isCanonical = codeA <= codeB;
+  const canonicalSlug = isCanonical ? `${codeA}-and-${codeB}` : `${codeB}-and-${codeA}`;
+  const canonicalUrl = `https://www.othrhalff.in/compatibility/${canonicalSlug}`;
+  const title = `${typeA.code} and ${typeB.code} Compatibility (${score}% ${chemistryTier})`;
   const description = `Psychological compatibility analysis for ${typeA.name} (${typeA.code}) and ${typeB.name} (${typeB.code}). Interaction dynamics, communication prompts, and campus student networking.`;
 
   return {
     title,
     description,
+    robots: {
+      index: isCanonical,
+      follow: true,
+    },
     alternates: {
-      canonical: `https://www.othrhalff.in/compatibility/${params.slug.toLowerCase()}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title,
       description,
-      url: `https://www.othrhalff.in/compatibility/${params.slug.toLowerCase()}`,
+      url: canonicalUrl,
       type: 'article',
       images: [
         {
@@ -75,6 +84,11 @@ export default function Page({ params }: Props) {
     notFound();
   }
 
+  const codeA = pair.typeA.code.toLowerCase();
+  const codeB = pair.typeB.code.toLowerCase();
+  const canonicalSlug = codeA <= codeB ? `${codeA}-and-${codeB}` : `${codeB}-and-${codeA}`;
+  const canonicalUrl = `https://www.othrhalff.in/compatibility/${canonicalSlug}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -108,14 +122,14 @@ export default function Page({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Compatibility Radar',
-            item: 'https://www.othrhalff.in/vibe',
+            name: 'Compatibility',
+            item: 'https://www.othrhalff.in/compatibility',
           },
           {
             '@type': 'ListItem',
             position: 3,
             name: `${pair.typeA.code} + ${pair.typeB.code}`,
-            item: `https://www.othrhalff.in/compatibility/${params.slug}`,
+            item: canonicalUrl,
           },
         ],
       },

@@ -11,17 +11,6 @@
   .sidebar :is(button, [role="button"]):is(:hover, :focus-visible, :active) :global(.lucide-home) polyline {
     animation: draw 380ms ease-out;
   }
-  .tapped :global(.lucide-search),
-  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-search) {
-    animation: scan 480ms ease-in-out;
-  }
-  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) {
-    transform-origin: 50% 10%;
-    animation: ring 500ms ease-out;
-  }
-  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) path:last-child {
-    animation: clapper 460ms ease-out;
-  }
   .tapped .typing circle,
   .sidebar button:is(:hover, :focus-visible, :active) .typing circle {
     animation: bounce 320ms ease-in-out var(--delay, 0ms);
@@ -43,12 +32,6 @@
   }
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-zap) {
     animation: flash 390ms ease-out;
-  }
-  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-lock) {
-    animation: shake 360ms ease-out;
-  }
-  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) {
-    animation: tilt 440ms ease-out;
   }
   .tapped .avatar,
   .sidebar button:is(:hover, :focus-visible, :active) .avatar {
@@ -84,20 +67,6 @@
   from { stroke-dasharray: 28; stroke-dashoffset: 28; }
   to { stroke-dasharray: 28; stroke-dashoffset: 0; }
 }
-@keyframes scan {
-  28% { transform: translate(-2px, -2px) rotate(-12deg); }
-  64% { transform: translate(2px, -1px) rotate(9deg); }
-}
-@keyframes ring {
-  18% { transform: rotate(19deg); }
-  40% { transform: rotate(-15deg); }
-  62% { transform: rotate(9deg); }
-  82% { transform: rotate(-4deg); }
-}
-@keyframes clapper {
-  26% { transform: translateX(2px); }
-  53% { transform: translateX(-2px); }
-}
 @keyframes bounce {
   20%, 80% { opacity: 1; }
   50% { opacity: 1; transform: translateY(-2px); }
@@ -110,10 +79,6 @@
   35% { transform: translate(1px, -2px); fill: #ff007f; }
   55% { transform: translate(-1px, 1px); fill: currentColor; }
   85% { fill: transparent; }
-}
-@keyframes shake {
-  20%, 60% { transform: translateX(-1.5px) rotate(-5deg); }
-  40%, 80% { transform: translateX(1.5px) rotate(5deg); }
 }
 @keyframes tilt {
   30% { transform: rotate(-12deg); }
@@ -131,4 +96,100 @@
 }
 @keyframes twinkle {
   50% { transform: rotate(25deg) scale(1.28); }
+}
+
+/* Keep the base Lucide outlines visible even without motion. */
+.radar, .target, .waves { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tapped .radar,
+  .sidebar button:is(:hover, :focus-visible, :active) .radar {
+    transform-origin: 11px 11px;
+    animation: sweep 760ms cubic-bezier(.35, 0, .25, 1);
+  }
+  .tapped .target,
+  .sidebar button:is(:hover, :focus-visible, :active) .target {
+    animation: found 760ms ease-out;
+  }
+
+  /* Ring the two original paths, leaving the sound waves and count stationary. */
+  .control :global(.lucide-bell),
+  .sidebar :global(.lucide-bell) { overflow: visible; }
+
+  .control:is(:hover, :focus-visible, :active) :global(.lucide-bell) > path:first-child,
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) > path:first-child {
+    transform-origin: 12px 3px;
+    animation: ring 760ms ease-in-out;
+  }
+  .control:is(:hover, :focus-visible, :active) :global(.lucide-bell) > path:nth-child(2),
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-bell) > path:nth-child(2) {
+    transform-origin: 12px 6px;
+    animation: clapper 760ms ease-in-out;
+  }
+  .control:is(:hover, :focus-visible, :active) .waves,
+  .sidebar button:is(:hover, :focus-visible, :active) .waves {
+    transform-origin: 12px 8px;
+    animation: echo 360ms ease-out 2;
+  }
+
+  .control:is(:hover, :focus-visible, :active) :global(.lucide-lock) > path,
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-lock) > path {
+    transform-origin: 7px 11px;
+    animation: shackle 800ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) .keyhole {
+    transform-origin: 12px 16px;
+    animation: keyTurn 800ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) line {
+    animation: pressPad 320ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) line:nth-child(3) { animation-delay: 180ms; }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) line:nth-child(4) { animation-delay: 330ms; }
+
+  .control:is(:hover, :focus-visible, :active) > img {
+    animation: peek 760ms ease-in-out;
+    transform-origin: bottom center;
+  }
+}
+
+@keyframes sweep {
+  0% { transform: rotate(-30deg); }
+  7%, 82% { opacity: 1; }
+  100% { transform: rotate(330deg); }
+}
+@keyframes found {
+  0%, 16% { opacity: 0; }
+  24%, 74% { opacity: 1; }
+}
+@keyframes ring {
+  14% { transform: rotate(-24deg); }
+  37% { transform: rotate(20deg); }
+  58% { transform: rotate(-12deg); }
+  79% { transform: rotate(6deg); }
+}
+@keyframes clapper {
+  22% { transform: rotate(-29deg); }
+  45% { transform: rotate(24deg); }
+  66% { transform: rotate(-14deg); }
+  86% { transform: rotate(7deg); }
+}
+@keyframes echo {
+  from { transform: scaleX(.93); }
+  32% { opacity: 1; }
+  to { transform: scaleX(1.32); }
+}
+@keyframes shackle {
+  18% { transform: translateY(-1px); }
+  38%, 63% { transform: rotate(-28deg); }
+  83% { transform: translateY(-1px); }
+}
+@keyframes keyTurn {
+  22%, 68% { transform: rotate(90deg); fill: #ff007f; }
+}
+@keyframes pressPad {
+  50% { stroke: #ff007f; stroke-width: 3; }
+}
+@keyframes peek {
+  36%, 55% { transform: translate(6px, -5px) rotate(13deg); }
 }

@@ -1,3 +1,4 @@
+import { validAge } from './profileAge';
 import { supabase } from './supabase';
 import { UserProfile } from '../types';
 
@@ -14,15 +15,16 @@ export async function ensureProfileExists(
 
   try {
     const { data: authData } = await supabase.auth.getUser();
-    const activeUserId = authData?.user?.id || userId;
+    if (authData.user?.id !== userId) return userId;
+    const activeUserId = userId;
 
-    const { data: existingProfile } = await supabase
+    const { data: existingProfile, error: lookupError } = await supabase
       .from('profiles')
       .select('id')
       .eq('id', activeUserId)
       .maybeSingle();
 
-    if (!existingProfile) {
+    if (!existingProfile && !lookupError) {
       const authUser = authData?.user;
       const baselineProfile = {
         id: activeUserId,
@@ -39,6 +41,7 @@ export async function ensureProfileExists(
         interests: userProfile?.interests || [],
         looking_for: userProfile?.lookingFor || [],
         bio: userProfile?.bio || '',
+        age: userProfile?.age ?? null,
         dob: userProfile?.dob || null,
         avatar: userProfile?.avatar || authUser?.user_metadata?.avatar_url || authUser?.user_metadata?.picture || '/auth-mascot.webp',
         updated_at: new Date().toISOString()
@@ -46,7 +49,7 @@ export async function ensureProfileExists(
 
       const { error: upsertErr } = await supabase
         .from('profiles')
-        .upsert(baselineProfile, { onConflict: 'id' });
+        .upsert(baselineProfile, { onConflict: 'id', ignoreDuplicates: true });
 
       if (upsertErr) {
         console.error('[ensureProfileExists] Error creating baseline profile:', upsertErr);
@@ -72,7 +75,7 @@ export function isProfileComplete(profile: any): boolean {
   const branch = (profile.branch || '').trim();
 
   // Basic required fields must exist
-  if (!realName || !dob || !university || !branch) return false;
+  if (!realName || (!validAge(profile.age) && !dob) || !university || !branch) return false;
 
   // Placeholder names from automated DB trigger / client bootstrap
   if (realName === 'Campus Student' || realName === 'Campus User') return false;
@@ -81,7 +84,10 @@ export function isProfileComplete(profile: any): boolean {
   if (university === 'Global' || branch === 'General') return false;
 
   // Placeholder DOBs written by the DB trigger / ensureProfileExists bootstrap
-  if (dob === '2000-01-01' || dob === '2002-01-01') return false;
+  // Those dates can also be real birthdays. An explicit connection preference
+  // distinguishes a submitted form from the trigger's empty preferences.
+  if (!validAge(profile.age) && (dob === '2000-01-01' || dob === '2002-01-01') &&
+      !(profile.looking_for ?? profile.lookingFor)?.length) return false;
 
   return true;
 }

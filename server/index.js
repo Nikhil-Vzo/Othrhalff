@@ -1,9 +1,7 @@
+import './lib/loadEnv.js';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import http from 'http';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
 // Import modular routers
 import agoraRouter from './routes/agora.js';
@@ -12,14 +10,6 @@ import confessionsRouter from './routes/confessions.js';
 import pushRouter from './routes/push.js';
 import matchmakingRouter from './routes/matchmaking.js';
 import { rateLimiter } from './middleware/rateLimiter.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Load env variables
-dotenv.config({ path: path.resolve(__dirname, '../client/.env') });
-dotenv.config({ path: path.resolve(__dirname, '../client/.env.local') });
-dotenv.config({ path: path.resolve(__dirname, './.env') });
 
 const app = express();
 const port = parseInt(process.env.PORT || '5000', 10);

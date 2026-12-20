@@ -1,0 +1,26 @@
+.dot {
+  display:inline-block;
+  flex:none;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#ff4799;
+  box-shadow:0 0 0 2px #09090b;
+  position:relative;
+  pointer-events:none;
+}
+.dot::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:inherit;
+  opacity:0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .dot::after { animation:ripple 2.4s ease-out infinite; }
+}
+@keyframes ripple {
+  0% { opacity:.8; transform:scale(1); }
+  65%,100% { opacity:0; transform:scale(2.2); }
+}

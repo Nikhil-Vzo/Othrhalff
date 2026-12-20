@@ -3,13 +3,13 @@ import { Metadata } from 'next';
 import { Contact } from '../../src/views/Contact';
 
 export const metadata: Metadata = {
-  title: 'Contact Support | OthrHalff',
+  title: 'Contact Support',
   description: 'Get in touch with the OthrHalff team. Report issues, submit feedback, or reach out for help.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
-    title: 'Contact Support | OthrHalff',
+    title: 'Contact Support',
     description: 'Get in touch with the OthrHalff team. Report issues, submit feedback, or reach out for help.',
     url: 'https://www.othrhalff.in/contact',
     images: ['https://www.othrhalff.in/og-image.webp'],

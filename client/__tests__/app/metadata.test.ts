@@ -195,17 +195,19 @@ describe('Blog page metadata (client/app/blog/page.tsx)', () => {
     expect(blogMetadata.title).toBeTruthy();
   });
 
-  it('title contains OthrHalff Blog', () => {
-    expect((blogMetadata.title as string)).toContain('OthrHalff Blog');
+  it('blog title describes the college guide directory', () => {
+    expect(blogMetadata.title).toContain('College Life Guides');
+    expect(blogMetadata.title).toContain('Student Apps');
   });
 
   it('has a description', () => {
     expect(blogMetadata.description).toBeTruthy();
   });
 
-  it('description mentions engineering students or dorm room origin', () => {
+  it('description identifies students and campus apps', () => {
     const desc = (blogMetadata.description as string).toLowerCase();
-    expect(desc.includes('engineering') || desc.includes('dorm') || desc.includes('students')).toBe(true);
+    expect(desc).toContain('students');
+    expect(desc).toContain('yik yak');
   });
 
   it('has openGraph metadata', () => {
@@ -217,9 +219,10 @@ describe('Blog page metadata (client/app/blog/page.tsx)', () => {
     expect(og.title).toBeTruthy();
   });
 
-  it('openGraph title references origin story', () => {
+  it('openGraph and page titles describe the same guide collection', () => {
     const og = blogMetadata.openGraph as OGMeta;
-    expect((og.title as string).toLowerCase()).toContain('origin');
+    expect(og.title).toBe(blogMetadata.title);
+    expect(og.title).toContain('Campus Confessions');
   });
 
   it('openGraph has a description', () => {

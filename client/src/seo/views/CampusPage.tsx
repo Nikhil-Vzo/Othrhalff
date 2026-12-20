@@ -3,7 +3,7 @@
 import React from 'react';
 import { campusList, CampusData } from '../data/campuses';
 import Link from 'next/link';
-import { BadgeCheck, MapPin, Users, Zap, MessageCircle, Video, Lock } from 'lucide-react';
+import { BadgeCheck, Globe, MapPin, Users, Zap, MessageCircle, Video, Lock } from 'lucide-react';
 
 export { campusList };
 export type { CampusData };
@@ -25,7 +25,7 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-white/40">
             <Link href="/" className="hover:text-white/70 transition-colors">OTHRHALFF</Link>
             <span>/</span>
-            <span className="text-[#F45D9B]">CAMPUS</span>
+            <Link href="/campus" className="text-[#F45D9B] hover:text-white transition-colors">CAMPUS</Link>
             <span>/</span>
             <span className="text-white/70">{campus.shortName.toUpperCase()}</span>
           </nav>
@@ -45,16 +45,16 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/65">
-            The exclusive campus connection and anonymous confession platform for verified{' '}
+            The campus connection and anonymous confession platform for{' '}
             <strong className="text-white">{campus.shortName}</strong> students in{' '}
-            <strong className="text-white">{campus.location}</strong>. Connect 1-on-1 via instant text &amp; video with real peers from your campus—no creeps, no unverified accounts.
+            <strong className="text-white">{campus.location}</strong>. Connect 1-on-1 via instant text &amp; video with campus peers — Campus community sign-in with Google or Magic Link, plus moderation and reporting tools.
           </p>
 
           {/* stats row */}
           <div className="mt-8 flex flex-wrap gap-4">
             <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-white/75">
               <Users className="h-4 w-4 text-[#F45D9B]" />
-              {campus.studentsCount} students
+              {campus.studentsCount} campus size
             </div>
             <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-white/75">
               <MapPin className="h-4 w-4 text-[#F45D9B]" />
@@ -101,9 +101,9 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
 
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
-              { icon: Video, title: 'Speed Video Connect', desc: `1-on-1 HD video matching with verified ${campus.shortName} peers. No bots, no creeps.` },
-              { icon: MessageCircle, title: 'Anonymous Confessions', desc: `Post your ${campus.shortName} tea anonymously. Campus drama, crushes, and real talk.` },
-              { icon: Lock, title: 'Campus-Only Network', desc: `Strict college email verification. Only real ${campus.shortName} students get in.` },
+              { icon: Video, title: 'Speed Video Connect', desc: `1-on-1 video matching with ${campus.shortName} peers, backed by moderation and reporting controls.` },
+              { icon: MessageCircle, title: 'Anonymous Confessions', desc: `Post your ${campus.shortName} tea without revealing your identity. Campus drama, crushes, and real talk.` },
+              { icon: Lock, title: 'Campus Community Access', desc: `Campus community sign-in with Google or Magic Link, tailored for ${campus.shortName} students.` },
             ].map(({ icon: Icon, title, desc }) => (
               <article key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
                 <Icon className="h-5 w-5 text-[#F45D9B]" />
@@ -141,7 +141,7 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
               Be the first from {campus.shortName} to join the next-generation campus network in {campus.country || 'your university'}.
             </p>
             <p className="mt-2 text-sm text-white/55">
-              Verified campus connections. Anonymous confessions. Instant peer chat. All in one place.
+              Campus-focused connections. Anonymous confessions. Instant peer chat. All in one place.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -168,33 +168,23 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
             <h2 className="font-mono text-[10px] font-bold tracking-[0.18em] text-white/40">
               EXPLORE GLOBAL CAMPUS COMMUNITIES
             </h2>
-            <span className="font-mono text-[10px] text-[#F45D9B]">
-              {campusList.length} CAMPUSES WORLDWIDE
-            </span>
+            <Link
+              href="/campus"
+              className="font-mono text-[10px] text-[#F45D9B] transition-colors hover:text-white"
+            >
+              VIEW ALL {campusList.length} CAMPUSES
+            </Link>
           </div>
 
           {/* Grouped by country */}
           {(['India', 'Pakistan', 'Bangladesh', 'Sri Lanka', 'Nepal', 'UAE', 'United States', 'United Kingdom', 'Canada', 'Australia'] as const).map((country) => {
             const countryCampuses = campusList.filter(c => c.country === country);
             if (countryCampuses.length === 0) return null;
-            const flagMap: Record<string, string> = {
-              'India': '🇮🇳',
-              'Pakistan': '🇵🇰',
-              'Bangladesh': '🇧🇩',
-              'Sri Lanka': '🇱🇰',
-              'Nepal': '🇳🇵',
-              'UAE': '🇦🇪',
-              'United States': '🇺🇸',
-              'United Kingdom': '🇬🇧',
-              'Canada': '🇨🇦',
-              'Australia': '🇦🇺',
-            };
-            const flag = flagMap[country] || '🎓';
 
             return (
               <div key={country} className="mb-6 last:mb-0">
                 <h3 className="mb-2.5 font-mono text-[11px] font-semibold text-white/70 flex items-center gap-1.5">
-                  <span>{flag}</span>
+                  <Globe className="h-3.5 w-3.5 text-[#F45D9B]" />
                   <span>{country}</span>
                 </h3>
                 <div className="flex flex-wrap gap-2">

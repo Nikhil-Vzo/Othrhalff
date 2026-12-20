@@ -12,9 +12,9 @@ export const Footer: React.FC = () => (
     <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-full max-w-4xl bg-[radial-gradient(ellipse_at_top,rgba(244,93,155,0.22)_0%,transparent_70%)]" />
 
     <div className="relative z-20 mx-auto max-w-7xl px-6 sm:px-10">
-      <div className="grid grid-cols-1 gap-10 pb-14 sm:grid-cols-2 md:grid-cols-12 md:gap-12 md:pb-16">
+      <div className="grid grid-cols-1 gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 md:pb-16">
         {/* Left Column: Brand & Socials */}
-        <div className="sm:col-span-2 md:col-span-6">
+        <div className="sm:col-span-2 lg:col-span-3">
           <div className="flex items-center gap-2.5">
             <Ghost className="h-6 w-6 text-[#F45D9B] drop-shadow-[0_0_14px_rgba(244,93,155,0.7)]" />
             <span className="text-2xl font-black tracking-tight text-white">
@@ -44,8 +44,58 @@ export const Footer: React.FC = () => (
           </div>
         </div>
 
+        {/* Explore Column: Public SEO & Community Hubs */}
+        <div className="sm:col-span-2 lg:col-span-4">
+          <div className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#F45D9B] shadow-[0_0_8px_#F45D9B]" />
+            <h3 className="font-mono text-xs font-bold tracking-[.18em] text-white whitespace-nowrap">EXPLORE</h3>
+          </div>
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5 text-sm font-medium text-zinc-400">
+            <li>
+              <Link href="/campus" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Campuses
+              </Link>
+            </li>
+            <li>
+              <Link href="/tea" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Campus Tea
+              </Link>
+            </li>
+            <li>
+              <Link href="/confessions" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Confessions
+              </Link>
+            </li>
+            <li>
+              <Link href="/vs" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Comparisons
+              </Link>
+            </li>
+            <li>
+              <Link href="/compatibility" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Compatibility
+              </Link>
+            </li>
+            <li>
+              <Link href="/vibe" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Vibe Quiz
+              </Link>
+            </li>
+            <li>
+              <Link href="/reddit" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Reddit Hub
+              </Link>
+            </li>
+            <li>
+              <Link href="/developers" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Developers
+              </Link>
+            </li>
+          </ul>
+        </div>
+
         {/* Middle Column: Company */}
-        <div className="md:col-span-3">
+        <div className="lg:col-span-2">
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#F45D9B] shadow-[0_0_8px_#F45D9B]" />
             <h3 className="font-mono text-xs font-bold tracking-[.18em] text-white whitespace-nowrap">COMPANY</h3>
@@ -75,7 +125,7 @@ export const Footer: React.FC = () => (
         </div>
 
         {/* Right Column: The Boring Stuff */}
-        <div className="md:col-span-3">
+        <div className="lg:col-span-3">
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#F45D9B] shadow-[0_0_8px_#F45D9B]" />
             <h3 className="font-mono text-xs font-bold tracking-[.18em] text-white whitespace-nowrap">THE BORING STUFF</h3>

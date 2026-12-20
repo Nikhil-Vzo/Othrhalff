@@ -88,7 +88,7 @@ const CORE_CACHE = [
     '/favicon.png',
     '/favicon.ico',
     '/manifest.json',
-    '/og-image.png'
+    '/og-image.webp'
 ];
 
 // Install event - cache core resources

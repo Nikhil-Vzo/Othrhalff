@@ -383,10 +383,11 @@ export const GlimpseUploadModal: React.FC<GlimpseUploadModalProps> = ({
           year: currentUser.year || '1st Year',
           interests: currentUser.interests || [],
           bio: currentUser.bio || '',
+          age: currentUser.age ?? null,
           dob: currentUser.dob || null,
           avatar: currentUser.avatar || '/auth-mascot.webp',
           updated_at: new Date().toISOString()
-        }, { onConflict: 'id' });
+        }, { onConflict: 'id', ignoreDuplicates: true });
 
         if (upsertErr) {
           console.error('Failed to ensure profile existence before glimpse upload:', upsertErr);

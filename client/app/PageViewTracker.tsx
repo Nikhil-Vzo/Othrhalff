@@ -25,5 +25,22 @@ export default function PageViewTracker() {
     });
   }, [pathname]);
 
+  useEffect(() => {
+    if (!/^\/(blog|vs|vibe)(\/|$)/.test(pathname)) return;
+    function trackLink(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!link || link.origin !== window.location.origin || link.pathname === pathname) return;
+      const section = link.pathname.split('/')[1];
+      if (!['vs', 'vibe', 'blog', 'login', 'campus', 'tea', 'confessions', 'sparx', 'compatibility'].includes(section)) return;
+      // Use public route categories only. Never send query strings or quiz answers.
+      window.gtag?.('event', 'guide_click', {
+        content_group: pathname.split('/')[1],
+        destination_group: section
+      });
+    }
+    document.addEventListener('click', trackLink, true);
+    return () => document.removeEventListener('click', trackLink, true);
+  }, [pathname]);
+
   return null;
 }

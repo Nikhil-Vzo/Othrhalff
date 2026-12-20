@@ -12,6 +12,7 @@ export interface UserProfile {
   interests: string[];
   lookingFor?: string[];
   bio: string;
+  age?: number | null;
   dob: string;
   isVerified: boolean;
   avatar?: string;

@@ -1,0 +1,6 @@
+.hop { overflow:visible; }
+.paw { transform-origin:94px 93px; }
+@media (prefers-reduced-motion:no-preference) {
+  .paw { animation:wave .38s ease-out; }
+}
+@keyframes wave { 30% { transform:rotate(-24deg); } 70% { transform:rotate(18deg); } }

@@ -11,7 +11,13 @@ export const metadata: Metadata = {
     title: 'OthrHalff - Where anonymous meets destiny',
     description: 'The anonymous campus connection network built for university students.',
     images: ['/og-image.webp'],
-  }
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'OthrHalff - Where anonymous meets destiny',
+    description: 'The anonymous campus connection network built for university students.',
+    images: ['/og-image.webp'],
+  },
 };
 
 export default function Page() {

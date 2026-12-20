@@ -15,18 +15,12 @@ import {
     Shield, Info, Briefcase, Users, Rocket, Sparkles
 } from 'lucide-react';
 import { AVATAR_PRESETS, LOOKING_FOR_OPTIONS, YEAR_OPTIONS, MOCK_INTERESTS } from '../constants';
+import { validateUsernameRules, sanitizeUsername } from '../utils/usernameValidation';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
 
-const calculateAge = (dob?: string): number | null => {
-    if (!dob) return null;
-    const birth = new Date(dob);
-    const today = new Date();
-    if (isNaN(birth.getTime())) return null;
-    let age = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return age;
-};
+import { ProfileDot } from '../components/ProfileReminder';
+import { profileCompletion } from '../lib/profileCompletion';
+import { profileAge, validAge } from '../lib/profileAge';
 
 export const Profile: React.FC = () => {
     const params = useParams();
@@ -35,6 +29,7 @@ export const Profile: React.FC = () => {
     const { currentUser, updateProfile, logout, isLoading } = useAuth();
 
     // State
+    const [ageInput, setAgeInput] = useState('');
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<Partial<UserProfile>>({});
     const [showVerification, setShowVerification] = useState(false);
@@ -143,6 +138,7 @@ export const Profile: React.FC = () => {
                         year: data.year,
                         interests: data.interests || [],
                         bio: data.bio,
+                        age: data.age,
                         dob: data.dob,
                         isVerified: data.is_verified,
                         avatar: data.avatar,
@@ -169,21 +165,33 @@ export const Profile: React.FC = () => {
     // Handlers
     const startEdit = () => {
         if (currentUser) {
+            setAgeInput(String(profileAge(currentUser) ?? ''));
             setEditForm({ ...currentUser });
             setIsEditing(true);
         }
     };
 
+    useEffect(() => {
+        if (!isSelf || !currentUser || isLoading || window.location.hash !== '#complete') return;
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        if (profileCompletion(currentUser).missing.length) startEdit();
+    }, [isSelf, currentUser, isLoading]);
+
+    useEffect(() => {
+        if (isEditing) document.getElementById('profile-editor')?.focus();
+    }, [isEditing]);
+
     const isFormDirty = () => {
         if (!currentUser) return false;
         return (
+            (editForm.username || '') !== (currentUser.username || '') ||
             (editForm.realName !== undefined && editForm.realName !== currentUser.realName) ||
             (editForm.branch !== undefined && editForm.branch !== currentUser.branch) ||
             (editForm.year !== undefined && editForm.year !== currentUser.year) ||
             (editForm.bio !== undefined && editForm.bio !== currentUser.bio) ||
             (editForm.avatar !== undefined && editForm.avatar !== currentUser.avatar) ||
             (editForm.gender !== undefined && editForm.gender !== currentUser.gender) ||
-            (editForm.dob !== undefined && editForm.dob !== currentUser.dob) ||
+            (ageInput !== String(profileAge(currentUser) ?? '')) ||
             (JSON.stringify(editForm.interests || []) !== JSON.stringify(currentUser.interests || [])) ||
             (JSON.stringify(editForm.lookingFor || []) !== JSON.stringify(currentUser.lookingFor || []))
         );
@@ -208,13 +216,17 @@ export const Profile: React.FC = () => {
         };
         window.addEventListener('beforeunload', handleBeforeUnload);
         return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [isEditing, editForm, currentUser]);
+    }, [isEditing, editForm, currentUser, ageInput]);
 
     const saveProfile = async () => {
         if (!editForm || !currentUser || !supabase) return;
         setSaving(true);
 
         try {
+            if (currentUser.id !== editForm.id) throw new Error('Your session changed. Reopen Edit Profile.');
+            if (!editForm.lookingFor?.length && currentUser.lookingFor?.length) {
+                throw new Error('Keep at least one connection preference on your card.');
+            }
             // 1. Prepare DB Payload (snake_case)
             const updates: any = {
                 real_name: editForm.realName?.trim() || currentUser.realName,
@@ -223,38 +235,47 @@ export const Profile: React.FC = () => {
                 branch: editForm.branch?.trim() || currentUser.branch,
                 year: editForm.year || currentUser.year,
                 bio: editForm.bio || '',
-                dob: editForm.dob || currentUser.dob,
                 avatar: editForm.avatar || currentUser.avatar,
                 interests: editForm.interests || [],
                 looking_for: editForm.lookingFor || [],
                 updated_at: new Date().toISOString()
             };
 
-            if (editForm.username && editForm.username.trim()) {
-                updates.username = editForm.username.trim();
+            if (ageInput !== String(profileAge(currentUser) ?? '')) {
+                if (!validAge(Number(ageInput))) throw new Error('Enter an age from 18 to 120.');
+                updates.age = Number(ageInput);
+            }
+            if ((editForm.username || '') !== (currentUser.username || '')) {
+                const username = editForm.username?.trim();
+                if (username) {
+                    const validation = validateUsernameRules(username);
+                    if (!validation.isValid) throw new Error(validation.error);
+                }
+                updates.username = username || null;
             }
 
             // 2. Update Supabase
             const { error } = await supabase
                 .from('profiles')
                 .update(updates)
-                .eq('id', currentUser.id);
+                .eq('id', currentUser.id).select('id').single();
 
             if (error) throw error;
 
             // 3. Update Local Context (camelCase only — never leak snake_case DB keys into UserProfile)
             updateProfile({
+                id: currentUser.id,
                 realName: updates.real_name,
                 gender: updates.gender,
                 university: updates.university,
                 branch: updates.branch,
                 year: updates.year,
                 bio: updates.bio,
-                dob: updates.dob,
+                ...('age' in updates ? { age: updates.age } : {}),
                 avatar: updates.avatar,
                 interests: updates.interests,
                 lookingFor: updates.looking_for,
-                ...(updates.username ? { username: updates.username } : {})
+                ...('username' in updates ? { username: updates.username || undefined } : {})
             });
             setIsEditing(false);
 
@@ -299,6 +320,8 @@ export const Profile: React.FC = () => {
             <button onClick={() => navigate.back()} className="mt-4 text-neon hover:underline">Go Back</button>
         </div>
     );
+
+    const { missing, percent: completion } = profileCompletion(profileUser);
 
     return (
         <div className="h-full w-full overflow-y-auto custom-scrollbar bg-[#000000] text-white relative">
@@ -376,13 +399,24 @@ export const Profile: React.FC = () => {
                                         <span className="bg-zinc-850 px-3 py-1 rounded-full text-xs border border-white/5 text-zinc-300 font-medium uppercase">
                                             {profileUser.gender}
                                         </span>
-                                        {profileUser.dob && calculateAge(profileUser.dob) !== null && (
+                                        {profileAge(profileUser) !== null && (
                                             <span className="bg-zinc-850 px-3 py-1 rounded-full text-xs border border-white/5 text-zinc-300 font-medium">
-                                                {calculateAge(profileUser.dob)} Years Old
+                                                {profileAge(profileUser)} years old
                                             </span>
                                         )}
                                     </div>
 
+                                    {isSelf && !isEditing && completion < 100 && (
+                                        <div className="pt-2 max-w-sm mx-auto md:mx-0 text-left">
+                                            <div className="flex justify-between gap-3 text-sm font-semibold">
+                                                <span>Complete your profile</span><span>{completion}%</span>
+                                            </div>
+                                            <progress aria-label="Profile completion" value={completion} max="100" className="w-full h-1.5 accent-neon" />
+                                            <p className="text-sm text-zinc-400">
+                                                Still to add — {missing.join(', ')}.
+                                            </p>
+                                        </div>
+                                    )}
                                     {/* Action Buttons */}
                                     {!isEditing && (
                                         <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center md:justify-start">
@@ -392,7 +426,7 @@ export const Profile: React.FC = () => {
                                                         onClick={startEdit}
                                                         className="px-6 py-3 rounded-xl bg-white text-black hover:bg-neon hover:text-white transition-all font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_10px_20px_rgba(255,255,255,0.05)] hover:shadow-[0_10px_20px_rgba(255,0,127,0.3)] hover:-translate-y-0.5 active:translate-y-0"
                                                     >
-                                                        <Edit2 className="w-3.5 h-3.5" /> Edit Profile Details
+                                                        <Edit2 className="w-3.5 h-3.5" /> Edit Profile Details {missing.length > 0 && <ProfileDot />}
                                                     </button>
                                                     {!currentUser?.isVerified && (
                                                         <button
@@ -428,8 +462,8 @@ export const Profile: React.FC = () => {
                         {isEditing ? (
                             <div className="bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-6 md:p-8 animate-fade-in shadow-2xl">
                                 <div className="flex items-center justify-between mb-8 border-b border-white/5 pb-4">
-                                    <h3 className="text-xl font-black text-white flex items-center gap-2 uppercase tracking-wide">
-                                        <Settings className="w-5 h-5 text-neon" /> Edit Profile Details
+                                    <h3 id="profile-editor" tabIndex={-1} className="text-xl font-black text-white flex items-center gap-2 uppercase tracking-wide scroll-mt-6">
+                                        <Settings className="w-5 h-5 text-neon" /> Edit Profile Details {missing.length > 0 && <ProfileDot />}
                                     </h3>
                                     <button onClick={handleCloseEdit} className="text-zinc-500 hover:text-white transition-colors">
                                         <X className="w-5 h-5" />
@@ -437,6 +471,9 @@ export const Profile: React.FC = () => {
                                 </div>
 
                                 <div className="space-y-6">
+                                    {missing.length > 0 && (
+                                        <p className="text-sm text-zinc-300">Still to add — {missing.join(', ')}.</p>
+                                    )}
                                     {/* Avatar and file upload */}
                                     <div className="flex flex-col sm:flex-row items-center gap-6 p-4 bg-white/5 rounded-2xl border border-white/5">
                                         <div className="relative group/edit-avatar">
@@ -475,11 +512,33 @@ export const Profile: React.FC = () => {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div>
-                                            <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Real Name</label>
+                                            <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Display name</label>
                                             <NeonInput value={editForm.realName || ''} onChange={e => setEditForm({ ...editForm, realName: e.target.value })} />
                                             <p className="text-[9px] text-zinc-500 mt-1.5 flex items-center gap-1">
-                                                <Lock className="w-3 h-3 text-neon" /> Revealed only after mutual match.
+                                                <Lock className="w-3 h-3 text-neon" /> Your first name appears on your card.
                                             </p>
+                                        </div>
+                                        <div>
+                                            <label htmlFor="profile-age" className="text-[10px] text-zinc-400 font-bold block mb-2 uppercase">Age</label>
+                                            <NeonInput id="profile-age" inputMode="numeric" maxLength={3}
+                                                value={ageInput} onChange={e => {
+                                                    if (/^\d{0,3}$/.test(e.target.value)) setAgeInput(e.target.value);
+                                                }} />
+                                        </div>
+                                        {!currentUser?.gender?.trim() && (
+                                            <div>
+                                                <label htmlFor="profile-gender" className="text-xs text-zinc-400">Gender</label>
+                                                <select id="profile-gender" className="w-full bg-zinc-900 p-3 rounded-xl" value={editForm.gender || ''}
+                                                    onChange={e => setEditForm({ ...editForm, gender: e.target.value })}>
+                                                    <option value="">Choose gender</option>
+                                                    {['Male', 'Female', 'Other'].map(value => <option key={value}>{value}</option>)}
+                                                </select>
+                                            </div>
+                                        )}
+                                        <div>
+                                            <label htmlFor="profile-username" className="text-[10px] text-zinc-400 font-bold block mb-2 uppercase">Username (optional)</label>
+                                            <NeonInput id="profile-username" maxLength={30} autoCapitalize="none" value={editForm.username || ''}
+                                                onChange={e => setEditForm({ ...editForm, username: sanitizeUsername(e.target.value) })} />
                                         </div>
                                         <div>
                                             <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Branch / Major</label>
@@ -698,12 +757,20 @@ export const Profile: React.FC = () => {
                                                 <Settings className="w-5 h-5" />
                                             </div>
                                             <div>
-                                                <h3 className="font-black text-white uppercase tracking-widest text-sm">Account Settings</h3>
+                                                <h3 className="font-black text-white uppercase tracking-widest text-sm flex items-center gap-2">Account Settings {missing.length > 0 && <ProfileDot />}</h3>
                                                 <p className="text-[10px] text-zinc-500 font-medium">Manage your account & app settings</p>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                            {missing.length > 0 && (
+                                                <button onClick={startEdit} className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 text-left flex items-center gap-3">
+                                                    <Edit2 className="w-4 h-4 shrink-0 text-pink-300" />
+                                                    <span className="text-xs font-semibold text-white">Finish your profile
+                                                        <span className="block mt-1 text-zinc-400 font-normal">{missing.join(', ')}</span>
+                                                    </span>
+                                                </button>
+                                            )}
                                             {/* Contact Support */}
                                             <button
                                                 onClick={() => navigate.push('/contact')}

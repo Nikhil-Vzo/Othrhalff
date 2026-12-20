@@ -1,63 +1,67 @@
-import { Metadata } from 'next';
-import { ViralArchetypeQuiz } from '../../src/components/ViralArchetypeQuiz';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, Sparkles, Flame } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { ViralArchetypeQuiz } from '../../src/components/ViralArchetypeQuiz';
+import { personalityTypes } from '../../src/seo/data/personalityTypes';
+import { blogPosts } from '../../src/data/blogPosts';
+import css from './vibe.module.css';
 
+const title = 'Free College Personality Quiz – Find Your Campus Archetype';
+const description = 'Answer four campus questions to find your personality type. Explore all 16 archetypes, friendship ideas and study habits. No sign-in required.';
+const url = 'https://www.othrhalff.in/vibe';
+const images = ['/vibe-art/quiz.png'];
 export const metadata: Metadata = {
-  title: 'Campus Archetype & Synergy Radar | Othrhalff',
-  description: 'Discover your campus personality archetype, collaboration traits, and highest-synergy peers. 60-second campus radar.',
-  alternates: {
-    canonical: 'https://www.othrhalff.in/vibe',
-  },
-  openGraph: {
-    title: 'Discover Your Campus Archetype | Othrhalff',
-    description: 'Find out your campus personality compatibility matrix and connect with like-minded peers on campus.',
-    url: 'https://www.othrhalff.in/vibe',
-    type: 'website',
-  },
+  title, description, alternates: { canonical: url },
+  openGraph: { title, description, url, type: 'website', images },
+  twitter: { card: 'summary_large_image', title, description, images }
 };
 
 export default function VibePage() {
+  const guides = blogPosts.filter(post => post.category === 'Personality');
+  const list = {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Campus personality types',
+    itemListElement: personalityTypes.map((type, i) => ({
+      '@type': 'ListItem', position: i + 1, url: url + '/' + type.code.toLowerCase(), name: type.code + ' ' + type.name
+    }))
+  };
   return (
-    <main className="relative min-h-[100dvh] w-full overflow-hidden bg-[#07030d] px-4 py-12 sm:px-8 sm:py-20 text-white flex flex-col items-center justify-center">
-      {/* ── Aesthetic vibe-bg Backdrop Asset ── */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src="/assets/vibe/vibe-bg.png"
-          alt="Othrhalff Vibe Background"
-          className="h-full w-full object-cover object-center opacity-40 mix-blend-screen filter saturate-150"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07030d]/80 via-transparent to-[#07030d]/95" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-3xl mx-auto space-y-6">
-        {/* ── Header Intro with Geraldine Script Font ── */}
-        <div className="text-center space-y-3">
-          <div className="flex items-center justify-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white/70 backdrop-blur-md transition-all hover:bg-white/10 hover:text-white"
-            >
-              <ArrowLeft className="h-3 w-3" /> Back
-            </Link>
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F45D9B]/30 bg-[#F45D9B]/10 px-3 py-1 font-mono text-[10px] font-bold text-[#F45D9B]">
-              <Sparkles className="h-3 w-3" /> 60s Radar
-            </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
+      <section className={css.hero}>
+        <div className={css.intro}>
+          <div className={css.blooms} aria-hidden="true">
+            {['infp','istp','enfp'].map(code => <img key={code} width="58" height="58" alt="" src={'/vibe-art/' + code + '.svg'}/>)}
           </div>
-
-          <h1 className="text-4xl sm:text-6xl font-normal text-white leading-none tracking-wide">
-            Discover Your <span className="font-geraldine text-5xl sm:text-7xl text-[#F45D9B] tracking-normal inline-block ml-1">Campus Archetype</span>
-          </h1>
-
-          <p className="text-xs sm:text-sm text-white/70 max-w-sm mx-auto font-medium leading-relaxed">
-            Take the 60-second radar test to unlock your campus personality blueprint and find your study & project peers.
-          </p>
+          <h1>Find your <em>campus type.</em></h1>
+          <p>Four choices about life at college. Discover how you recharge, make friends and work with others.</p>
+          <a href="#types">Explore all 16 personalities <ArrowUpRight size={16}/></a>
         </div>
-
-        {/* ── The Clean Skeuomorphic Quiz Component ── */}
         <ViralArchetypeQuiz />
-      </div>
-    </main>
+      </section>
+      <p className={css.note}>Free to play, no sign-in. Each choice gives you one letter. This informal quiz is independent of the official MBTI assessment.</p>
+      <section id="types" className={css.section}>
+        <h2>16 campus archetypes</h2>
+        <div className={css.directory}>
+          {personalityTypes.map(type => (
+            <Link key={type.code} href={'/vibe/' + type.code.toLowerCase()} prefetch={false}>
+              <img src={'/vibe-art/' + type.code.toLowerCase() + '.svg'} alt="" width="56" height="56" />
+              <span><strong>{type.code}</strong><small>{type.name}</small></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section id="guides" className={css.section}>
+        <h2>Personality guides for college life</h2>
+        <div className={css.guides}>
+          {guides.map(post => (
+            <Link key={post.slug} href={'/blog/' + post.slug} prefetch={false}>
+              <img width="90" height="68" loading="lazy" src={post.featuredImage} alt=""/>
+              <span><strong>{post.title}</strong><small>{post.readTime}</small></span>
+              <ArrowUpRight size={18} />
+            </Link>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

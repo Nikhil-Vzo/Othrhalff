@@ -2,6 +2,17 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
+  // Legacy shared quiz links used uppercase codes in the query string.
+  if (request.nextUrl.pathname === '/vibe') {
+    const code = request.nextUrl.searchParams.get('type')?.toLowerCase();
+    if (code && /^[ie][ns][tf][jp]$/.test(code)) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/vibe/' + code;
+      url.searchParams.delete('type');
+      return NextResponse.redirect(url, 308);
+    }
+  }
+
   // Never enforce maintenance mode on local development
   const isLocalhost = request.nextUrl.hostname === 'localhost' || request.nextUrl.hostname === '127.0.0.1';
   if (isLocalhost) {

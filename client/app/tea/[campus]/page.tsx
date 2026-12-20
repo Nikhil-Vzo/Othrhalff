@@ -16,13 +16,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const campus = getCampusBySlug(params.campus);
   if (!campus) {
     return {
-      title: 'Campus Not Found | Othrhalff',
+      title: 'Campus Not Found',
       description: 'The requested campus confession tea hub could not be found.',
     };
   }
 
-  const title = `${campus.name} Anonymous Campus Confessions & Tea | Othrhalff`;
-  const description = `Read the latest unfiltered confessions, crushes, campus gossip, and student tea from verified ${campus.name} students in ${campus.location}. Join the discussion on Othrhalff.`;
+  const title = `${campus.name} Anonymous Campus Confessions & Tea`;
+  const description = `Read the latest unfiltered confessions, crushes, campus gossip, and student tea from ${campus.name} students in ${campus.location}. Join the discussion on Othrhalff.`;
 
   return {
     title,
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: `https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&students=${encodeURIComponent(`${campus.studentsCount} Students`)}&type=tea`,
+          url: `https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&type=tea`,
           width: 1200,
           height: 630,
           alt: `${campus.name} Campus Tea`,
@@ -57,9 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${campus.name} Campus Tea & Confessions | Othrhalff`,
-      description: `What students at ${campus.name} are actually saying right now. Read verified confessions, campus lore, and student tea.`,
-      images: [`https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&students=${encodeURIComponent(`${campus.studentsCount} Students`)}&type=tea`],
+      title: `${campus.name} Campus Tea & Confessions`,
+      description: `What students at ${campus.name} are actually saying right now. Read anonymous confessions, campus lore, and student tea.`,
+      images: [`https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&type=tea`],
     },
   };
 }
@@ -121,7 +121,7 @@ export default function Page({ params }: Props) {
             '@type': 'ListItem',
             position: 2,
             name: 'Campus Confessions',
-            item: 'https://www.othrhalff.in/confessions',
+            item: 'https://www.othrhalff.in/tea',
           },
           {
             '@type': 'ListItem',

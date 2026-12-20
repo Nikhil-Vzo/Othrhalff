@@ -10,8 +10,6 @@ export const viewport: Viewport = {
   themeColor: '#000000',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
 };
 
@@ -110,76 +108,89 @@ export default function RootLayout({
 }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID || 'G-1SMGFPR49Z';
 
+  const appSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Othrhalff',
+    url: 'https://www.othrhalff.in',
+    applicationCategory: 'SocialNetworkingApplication',
+    operatingSystem: 'Web, Android, iOS',
+    description:
+      'Campus-verified student connection platform. Meet verified peers between classes for study sessions, gym partners, real friendships, anonymous confessions, 24h Sparx, and authentic campus belonging.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'INR',
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'Othrhalff',
+      url: 'https://www.othrhalff.in',
+    },
+    inLanguage: 'en-IN',
+    audience: {
+      '@type': 'Audience',
+      audienceType: 'College Students',
+      geographicArea: {
+        '@type': 'Country',
+        name: 'India',
+      },
+    },
+  };
+
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Othrhalff',
+    url: 'https://www.othrhalff.in',
+    logo: 'https://www.othrhalff.in/favicon.png',
+    description:
+      'Campus-verified student community platform connecting university students for study partnerships, genuine friendships, anonymous confessions, and real campus life.',
+    founder: {
+      '@type': 'Person',
+      name: 'Nikhil Yadav',
+    },
+    sameAs: [
+      'https://www.instagram.com/othrhalff/',
+      'https://github.com/Nikhil-Vzo',
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'Customer Support',
+      url: 'https://www.othrhalff.in/contact',
+    },
+  };
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    url: 'https://www.othrhalff.in',
+    name: 'Othrhalff',
+  };
+
   return (
     <html lang="en">
       <head>
         {/* JSON-LD: SoftwareApplication schema */}
-        <Script id="schema-app" type="application/ld+json" strategy="beforeInteractive">
-          {`{
-            "@context": "https://schema.org",
-            "@type": "SoftwareApplication",
-            "name": "Othrhalff",
-            "url": "https://www.othrhalff.in",
-            "applicationCategory": "SocialNetworkingApplication",
-            "operatingSystem": "Web, Android, iOS",
-            "description": "Campus-verified student connection platform. Meet verified peers between classes for study sessions, gym partners, real friendships, anonymous confessions, 24h Sparx, and authentic campus belonging.",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "INR"
-            },
-            "author": {
-              "@type": "Organization",
-              "name": "Othrhalff",
-              "url": "https://www.othrhalff.in"
-            },
-            "inLanguage": "en-IN",
-            "audience": {
-              "@type": "Audience",
-              "audienceType": "College Students",
-              "geographicArea": {
-                "@type": "Country",
-                "name": "India"
-              }
-            }
-          }`}
-        </Script>
+        <script
+          id="schema-app"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
+        />
 
         {/* JSON-LD: Organization schema */}
-        <Script id="schema-org" type="application/ld+json" strategy="beforeInteractive">
-          {`{
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            "name": "Othrhalff",
-            "url": "https://www.othrhalff.in",
-            "logo": "https://www.othrhalff.in/favicon.png",
-            "description": "Campus-verified student community platform connecting university students for study partnerships, genuine friendships, anonymous confessions, and real campus life.",
-            "sameAs": [
-              "https://www.instagram.com/othrhalff",
-              "https://twitter.com/othrhalff"
-            ],
-            "contactPoint": {
-              "@type": "ContactPoint",
-              "contactType": "Customer Support",
-              "url": "https://www.othrhalff.in/contact"
-            }
-          }`}
-        </Script>
+        <script
+          id="schema-org"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+        />
 
-        {/* JSON-LD: WebSite with SearchAction */}
-        <Script id="schema-website" type="application/ld+json" strategy="beforeInteractive">
-          {`{
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "url": "https://www.othrhalff.in",
-            "name": "Othrhalff",
-            "potentialAction": {
-              "@type": "SearchAction",
-              "target": "https://www.othrhalff.in/campus/{search_term_string}",
-              "query-input": "required name=search_term_string"
-            }
-          }`}
-        </Script>
+        {/* JSON-LD: WebSite schema */}
+        <script
+          id="schema-website"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
 
         {/* Google Analytics (GA4) Tag */}
         <Script

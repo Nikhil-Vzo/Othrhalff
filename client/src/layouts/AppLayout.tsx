@@ -2,16 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { ProfileDot } from '../components/ProfileReminder';
+import { profileCompletion } from '../lib/profileCompletion';
 import { useAuth } from '../context/AuthContext';
 import { useCall } from '../context/CallContext';
 import { useNotifications } from '../context/NotificationContext';
-import { Ghost, Search, MessageCircle, Bell, CalendarHeart, User, MessageSquarePlus, Sparkles, MoreHorizontal, Zap, Gamepad2, Home, Lock, Menu } from 'lucide-react';
+import { Ghost, MessageCircle, User, MessageSquarePlus, Sparkles, Zap, Gamepad2, Home, Menu } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { StarField } from '../components/StarField';
 import { supabase } from '../lib/supabase';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
 import { PLAYGROUND_CONFIG } from '../constants';
+import { SearchIcon, BellIcon, LockIcon } from './NavIcons';
 import motion from './SidebarMotion.module.css';
 
 const VideoCall = dynamic(() => import('../components/VideoCall').then(mod => mod.VideoCall), {
@@ -99,14 +102,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   useEffect(() => {
     if (!mounted || isLoading) return;
 
-    const PUBLIC_ROUTES = ['/', '/login', '/confessions', '/about', '/privacy', '/terms', '/guidelines', '/contact', '/safety', '/maintenance', '/blog', '/vs-omegle', '/careers', '/reddit', '/developers'];
+    const PUBLIC_ROUTES = ['/', '/login', '/confessions', '/about', '/privacy', '/terms', '/guidelines', '/contact', '/safety', '/maintenance', '/blog', '/vs-omegle', '/careers', '/reddit', '/developers', '/vibe', '/campus', '/tea', '/vs', '/compatibility'];
     // SEO-01: blog article URLs (/blog/<slug>) are public, same as the /blog
     // index. PUBLIC_ROUTES only exact-matches, so without this prefix check
     // guests were redirected to /login even though the sitemap lists the posts.
     // SEO-02: same for compatibility pages (/compatibility/<type>-and-<type>).
     // They are generic, precomputed pair results; the only login-gated action
     // is the "find your match" CTA, which stays a link to /login.
-    const isPublicSEOPath = pathname.startsWith('/vs/') || pathname.startsWith('/campus/') || pathname.startsWith('/tea/') || pathname.startsWith('/blog/') || pathname.startsWith('/compatibility/');
+    const isPublicSEOPath = pathname.startsWith('/vibe/') || pathname.startsWith('/vs/') || pathname.startsWith('/campus/') || pathname.startsWith('/tea/') || pathname.startsWith('/blog/') || pathname.startsWith('/compatibility/');
 
     // If unauthenticated and accessing a protected view, send to login
     if (!currentUser && !PUBLIC_ROUTES.includes(pathname) && !isPublicSEOPath && pathname !== '/onboarding') {
@@ -174,16 +177,18 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     }
   };
 
+  const incomplete = !!currentUser && !needsOnboarding && profileCompletion(currentUser).missing.length > 0;
+  const profileLabel = incomplete ? 'Profile, details incomplete' : 'Profile';
   const navItems = [
     { path: '/home', icon: Home, label: 'Home' },
-    { path: '/discover', icon: Search, label: 'Discover' },
+    { path: '/discover', icon: SearchIcon, label: 'Discover' },
     { 
       path: '/playground', 
-      icon: PLAYGROUND_CONFIG.isLocked ? Lock : Gamepad2, 
+      icon: PLAYGROUND_CONFIG.isLocked ? LockIcon : Gamepad2,
       label: 'Playground' 
     },
     { path: '/matches', icon: MessageCircle, label: 'Messages', badge: unreadMessageCount > 0 ? unreadMessageCount : undefined },
-    { path: '/notifications', icon: Bell, label: 'Notifications', isPulse: unreadCount > 0 },
+    { path: '/notifications', icon: BellIcon, label: 'Notifications', isPulse: unreadCount > 0 },
     { path: '/confessions', icon: MessageSquarePlus, label: 'Confessions' },
     { path: '/sparx', icon: Zap, label: 'Sparx' },
     { path: '/profile', icon: User, label: 'Profile', isProfile: true },
@@ -236,6 +241,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               return (
                 <button
                   key={item.path}
+                  aria-label={item.isProfile ? profileLabel : undefined}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => handleNavClick(item.path)}
                   className={`w-full h-12 px-3.5 my-0.5 rounded-xl flex items-center gap-4 text-[15px] transition-all duration-150 select-none group active:scale-[0.98] ${
@@ -270,6 +276,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                       </item.icon>
                     )}
 
+                    {item.isProfile && incomplete && <span className="absolute -top-1 -right-1 flex"><ProfileDot /></span>}
                     {/* Instagram-style badge directly on the icon */}
                     {item.badge ? (
                       <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-[#ff007f] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md">
@@ -312,7 +319,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             <button 
               onClick={() => handleNavClick('/profile')} 
               className="relative block rounded-full shadow-lg"
-              aria-label="Go to your profile"
+              aria-label={incomplete ? profileLabel : "Go to your profile"}
             >
               <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-700 active:scale-95 transition-transform duration-200 bg-gray-900">
                 {currentUser?.avatar ? (
@@ -323,7 +330,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                   </div>
                 )}
               </div>
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-black rounded-full shadow-md"></div>
+              {incomplete ? <span className="absolute top-0 right-0 flex"><ProfileDot /></span> :
+                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-black rounded-full shadow-md" />}
             </button>
           </div>
         )}
@@ -356,10 +364,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             <button
               onClick={() => handleNavClick('/discover')}
               aria-current={isActive('/discover') ? 'page' : undefined}
-              className="flex items-center justify-center p-2 text-white motion-safe:active:scale-90 motion-safe:transition-transform"
+              className="flex items-center justify-center p-2 text-white"
               aria-label="Discover"
             >
-              <Search className={`w-6 h-6 ${isActive('/discover') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+              <SearchIcon className={`w-6 h-6 ${isActive('/discover') ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
             </button>
 
             {/* 3. Confessions (Create) */}
@@ -394,8 +402,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               onClick={() => handleNavClick('/profile')}
               aria-current={isActive('/profile') ? 'page' : undefined}
               className="flex items-center justify-center p-2 motion-safe:active:scale-90 motion-safe:transition-transform"
-              aria-label="Profile"
+              aria-label={profileLabel}
+              style={{ position: 'relative' }}
             >
+              {incomplete && <span className="absolute top-1 right-1 flex"><ProfileDot /></span>}
               <div className={`${motion.avatar} w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
                 isActive('/profile') ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : 'border border-neutral-700'
               }`}>

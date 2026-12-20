@@ -2,42 +2,120 @@ import type { Metadata } from 'next';
 import { campusList } from '../../../../src/seo/data/campuses';
 import TeaPageClient from './client';
 
+export const revalidate = 300;
+
 interface Props {
   params: { campus: string; id: string };
 }
 
-// Generate a deterministic "confession preview" for metadata (won't use DB for now)
-function getConfessionPreview(id: string, campusShortName: string): string {
-  // In production this would fetch from DB. For static SEO, we use a templated preview.
-  const previews = [
-    `An anonymous ${campusShortName} student shared something everyone was thinking...`,
-    `A confession from ${campusShortName} that hit different at 2am...`,
-    `The ${campusShortName} campus has secrets. This one got 200+ reactions.`,
-    `Someone at ${campusShortName} said the quiet part out loud.`,
-    `This anonymous ${campusShortName} confession started a whole conversation.`,
-  ];
-  // Deterministic based on ID so it's stable for crawlers
-  const idx = parseInt(id, 10) % previews.length;
-  return previews[isNaN(idx) ? 0 : idx];
+interface ConfessionMetaRow {
+  id: string;
+  text: string | null;
+  university: string | null;
+  type: string | null;
+}
+
+function truncateText(text: string, maxLength: number): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLength) return cleaned;
+  return `${cleaned.slice(0, maxLength - 3).trimEnd()}...`;
+}
+
+async function fetchConfessionForMetadata(id: string): Promise<ConfessionMetaRow | null> {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const supabaseKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+  if (!supabaseUrl || !supabaseKey || !id) {
+    return null;
+  }
+
+  try {
+    const queryUrl = `${supabaseUrl}/rest/v1/confessions?select=id,text,university,type&id=eq.${encodeURIComponent(id)}&limit=1`;
+    const response = await fetch(queryUrl, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+      },
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(4000),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const rows = (await response.json()) as ConfessionMetaRow[];
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return null;
+    }
+
+    return rows[0];
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const campus = campusList.find(c => c.slug === params.campus) || campusList[0];
-  const preview = getConfessionPreview(params.id, campus.shortName);
+  const campus = campusList.find(c => c.slug.toLowerCase() === params.campus.toLowerCase());
+  const campusName =
+    campus?.name ||
+    params.campus.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
+  const campusShortName = campus?.shortName || campusName;
 
-  const title = `Anonymous Confession at ${campus.name} #${params.id} | Othrhalff`;
-  const description = `${preview} Read campus confessions, react, and connect anonymously with verified ${campus.shortName} students on Othrhalff.`;
+  const confession = await fetchConfessionForMetadata(params.id);
+  const url = `https://www.othrhalff.in/tea/${params.campus}/${params.id}`;
+
+  if (!confession) {
+    const title = `Anonymous Confession at ${campusShortName}`;
+    const description = `Read anonymous student confessions from ${campusName} on Othrhalff. This post could not be found or is no longer available.`;
+
+    return {
+      title,
+      description,
+      robots: {
+        index: false,
+        follow: true,
+      },
+      alternates: {
+        canonical: url,
+      },
+      openGraph: {
+        title,
+        description,
+        url,
+        type: 'article',
+        images: [{ url: 'https://www.othrhalff.in/og-image.webp', width: 1200, height: 630 }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: ['https://www.othrhalff.in/og-image.webp'],
+      },
+    };
+  }
+
+  const rawText = (confession.text || '').trim();
+  const title = rawText
+    ? `${campusShortName} Confession: ${truncateText(rawText, 55)}`
+    : `Anonymous Confession at ${campusName}`;
+  const description = rawText
+    ? truncateText(rawText, 155)
+    : `An anonymous campus confession shared by a student at ${campusName}. View it on Othrhalff.`;
 
   return {
     title,
     description,
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
-      canonical: `https://www.othrhalff.in/tea/${params.campus}/${params.id}`,
+      canonical: url,
     },
     openGraph: {
       title,
       description,
-      url: `https://www.othrhalff.in/tea/${params.campus}/${params.id}`,
+      url,
       type: 'article',
       images: [{ url: 'https://www.othrhalff.in/og-image.webp', width: 1200, height: 630 }],
     },
@@ -45,6 +123,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description,
+      images: ['https://www.othrhalff.in/og-image.webp'],
     },
   };
 }

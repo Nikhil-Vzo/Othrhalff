@@ -4,63 +4,27 @@ import { supabase } from '../lib/supabase';
 const LOCAL_STORAGE_KEY = 'otherhalf_session';
 
 export const authService = {
-  login: async (user: UserProfile) => {
-    // 1. Save to Local Storage (Client-side immediate cache)
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(user));
-
-    // 2. Sync to Supabase (Backend persistence)
-    if (supabase) {
-      // Get the authenticated user ID (fallback to user.id)
-      const authUserResult = await supabase.auth.getUser().catch(() => null);
-      const authUserId = authUserResult?.data?.user?.id || user.id;
-
-      if (authUserId) {
-        // Prepare data for Supabase (mapping camelCase to snake_case DB columns)
-        // Exclude server-managed columns (is_verified, is_premium, is_admin) to comply
-        // with column-level permissions. CRITICAL: 'id' must NOT be sent on the UPDATE
-        // path — the hardening migration granted UPDATE only on specific columns and
-        // 'id' is not one of them, so including it makes EVERY save fail with a
-        // permission error even when the value is unchanged.
-        const baseProfileData: any = {
-          anonymous_id: user.anonymousId || `User#${authUserId.replace(/-/g, '').slice(0, 8).toUpperCase()}`,
-          real_name: user.realName?.trim() || null,
-          gender: user.gender || 'Other',
-          university: user.university || null,
-          university_email: user.universityEmail?.trim() || '',
-          branch: user.branch || null,
-          year: user.year || '1st Year',
-          interests: user.interests || [],
-          bio: user.bio || '',
-          dob: user.dob || null,
-          looking_for: user.lookingFor || [],
-          avatar: user.avatar || '/auth-mascot.webp',
-          updated_at: new Date().toISOString(),
-        };
-
-        const usernameField = user.username?.trim() ? { username: user.username.trim() } : {};
-
-        // Try updating the existing profile record first (NO id column)
-        const { data: updatedRows, error: updateError } = await supabase
-          .from('profiles')
-          .update({ ...baseProfileData, ...usernameField })
-          .eq('id', authUserId)
-          .select('id');
-
-        if (updateError || !updatedRows || updatedRows.length === 0) {
-          // Fallback upsert for when the row does not exist yet.
-          // INSERT path may include id (INSERT privilege is unrestricted;
-          // only UPDATE was column-restricted by the hardening migration).
-          const { error: upsertError } = await supabase
-            .from('profiles')
-            .upsert({ ...baseProfileData, ...usernameField, id: authUserId }, { onConflict: 'id' });
-
-          if (upsertError) {
-            console.error('[authService.login] Supabase profile sync error (upsert):', upsertError);
-            throw upsertError;
-          }
-        }
-      }
+  // Persist only fields owned by the form. Never write a local draft to another account.
+  saveOnboarding: async (id: string, fields: {
+    real_name: string; age: number; gender: string; university: string;
+    branch: string; year: string; looking_for: string[]; avatar: string;
+  }) => {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user?.email || user.id !== id) {
+      throw new Error('Your session changed. Sign in again before saving.');
     }
+    const updates = { ...fields, updated_at: new Date().toISOString() };
+    const result = await supabase.from('profiles').update(updates).eq('id', id).select('*').maybeSingle();
+    if (result.error) throw result.error;
+    if (result.data) return result.data;
+
+    // Normally the signup trigger creates the row. Never overwrite a concurrent insert.
+    const inserted = await supabase.from('profiles').insert({
+      ...updates, id, university_email: user.email,
+      anonymous_id: 'User#' + id.replace(/-/g, '').slice(0, 8).toUpperCase()
+    }).select('*').single();
+    if (inserted.error || !inserted.data) throw inserted.error || new Error('Missing profile');
+    return inserted.data;
   },
 
   getCurrentUser: (): UserProfile | null => {

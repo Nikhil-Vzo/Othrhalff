@@ -62,24 +62,10 @@ export default function CampusTeaClient({ campusSlug }: Props) {
           .order('created_at', { ascending: false })
           .limit(15);
 
-        if (error || !data || data.length === 0) {
-          // Fallback query: load recent trending confessions if campus has few posts
-          const { data: fallbackData } = await supabase
-            .from('confessions')
-            .select(`
-              id, text, image_url, university, type, created_at,
-              poll_options (id, text, vote_count),
-              confession_reactions (emoji),
-              confession_comments (id)
-            `)
-            .order('created_at', { ascending: false })
-            .limit(10);
-
-          if (fallbackData) {
-            formatAndSetConfessions(fallbackData);
-          }
-        } else {
+        if (!error && data && data.length > 0) {
           formatAndSetConfessions(data);
+        } else {
+          setConfessions([]);
         }
       } catch (err) {
         console.error('Failed to load campus confessions:', err);
@@ -136,7 +122,7 @@ export default function CampusTeaClient({ campusSlug }: Props) {
       } catch (e) {}
     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(shareUrl);
-      showToast('Link copied to clipboard! 🔗');
+      showToast('Link copied to clipboard!');
     }
   };
 
@@ -162,14 +148,22 @@ export default function CampusTeaClient({ campusSlug }: Props) {
 
       <div className="relative z-10 max-w-2xl mx-auto w-full px-4 pt-10 pb-28">
         {/* Navigation Breadcrumb */}
-        <div className="mb-6 flex items-center justify-between">
-          <Link
-            href="/confessions"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 text-neon" />
-            <span>GLOBAL CONFESSIONS</span>
-          </Link>
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/tea"
+              className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 text-neon" />
+              <span>ALL BOARDS</span>
+            </Link>
+            <Link
+              href="/confessions"
+              className="text-xs font-bold text-gray-500 hover:text-white transition-colors"
+            >
+              GLOBAL FEED
+            </Link>
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">
@@ -191,9 +185,9 @@ export default function CampusTeaClient({ campusSlug }: Props) {
           </h1>
 
           <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6">
-            Real, uncensored campus tea, relationship gossip, and anonymous drama from verified{' '}
+            Anonymous campus tea, relationship gossip, and student discussions from{' '}
             <strong className="text-white">{campus.shortName}</strong> students in{' '}
-            <strong className="text-white">{campus.location}</strong>.
+            <strong className="text-white">{campus.location}</strong> — posted without revealing your identity.
           </p>
 
           {/* Popular Topics Badges */}
@@ -252,14 +246,24 @@ export default function CampusTeaClient({ campusSlug }: Props) {
             <div className="bg-gray-900/30 border border-gray-800/50 rounded-2xl p-8 text-center">
               <Ghost className="w-10 h-10 text-gray-600 mx-auto mb-3" />
               <h3 className="text-sm font-bold text-white mb-1">No Tea Yet for {campus.shortName}</h3>
-              <p className="text-xs text-gray-400 mb-4">Be the first to drop anonymous campus tea!</p>
-              <Link
-                href="/confessions"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-neon text-white font-bold text-xs rounded-full uppercase tracking-wider shadow-lg"
-              >
-                <MessageSquarePlus className="w-4 h-4" />
-                Drop First Confession
-              </Link>
+              <p className="text-xs text-gray-400 mb-5 max-w-sm mx-auto">
+                There are no confessions tagged for {campus.name} yet. Be the first to post anonymously or browse the global campus feed.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/confessions"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-neon text-white font-bold text-xs rounded-full uppercase tracking-wider shadow-lg"
+                >
+                  <MessageSquarePlus className="w-4 h-4" />
+                  Browse Global Confessions
+                </Link>
+                <Link
+                  href="/tea"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs rounded-full uppercase tracking-wider transition-colors"
+                >
+                  Explore Other Boards
+                </Link>
+              </div>
             </div>
           )}
 
@@ -352,7 +356,7 @@ export default function CampusTeaClient({ campusSlug }: Props) {
             Have secrets to spill about {campus.name}?
           </h3>
           <p className="text-xs text-gray-400 mb-4 max-w-md mx-auto">
-            Share what everyone is whispering about. 100% anonymous, untraceable, and protected by end-to-end encryption.
+            Share what everyone is whispering about with anonymous posting without revealing your identity, supported by community moderation and reporting tools.
           </p>
           <Link
             href="/confessions"
