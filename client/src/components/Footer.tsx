@@ -83,7 +83,7 @@ export const Footer: React.FC = () => (
             </li>
             <li>
               <Link href="/reddit" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
-                Reddit Hub
+                Student Q&amp;A
               </Link>
             </li>
             <li>

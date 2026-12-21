@@ -131,5 +131,29 @@ export const readingLinks: Record<string, ReadingLinks> = {
   },
   'isfj-istj-esfj-estj-campus-friendships': {
     related: ["introvert-vs-extrovert-making-friends-in-college", "how-to-make-friends-in-college-without-feeling-awkward", "mbti-personality-types-explained-for-students"]
+  },
+  'signs-someone-likes-you-in-college-without-making-it-weird': {
+    related: ["how-to-text-your-college-crush-first-message-ideas", "why-personality-matching-beats-random-swiping", "how-to-make-friends-in-college-without-feeling-awkward"]
+  },
+  'how-to-text-your-college-crush-first-message-ideas': {
+    related: ["signs-someone-likes-you-in-college-without-making-it-weird", "how-to-make-friends-in-college-without-feeling-awkward", "introvert-vs-extrovert-making-friends-in-college"]
+  },
+  'late-night-exam-prep-tips-for-hostel-students': {
+    related: ["dealing-with-hostel-loneliness-and-exam-burnout", "how-to-find-study-partners-in-college", "best-study-partner-by-personality-type"]
+  },
+  'things-every-college-freshman-wishes-they-knew': {
+    related: ["how-to-survive-freshers-week-and-find-your-circle", "how-to-make-friends-in-college-without-feeling-awkward", "dealing-with-hostel-loneliness-and-exam-burnout"]
+  },
+  'best-free-apps-every-college-student-india-needs': {
+    related: ["best-apps-to-make-friends-in-college-india", "how-to-find-study-partners-in-college", "digital-detox-and-screen-time-tips-for-university-students"]
+  },
+  'why-gen-z-prefers-small-group-chats-over-social-media': {
+    related: ["zero-clout-anxiety-disappearing-stories", "gen-z-wants-2026-beyond-algorithm", "digital-detox-and-screen-time-tips-for-university-students"]
+  },
+  'how-to-find-a-gym-partner-or-workout-buddy-in-college': {
+    related: ["how-to-make-friends-in-college-without-feeling-awkward", "things-every-college-freshman-wishes-they-knew", "introvert-vs-extrovert-making-friends-in-college"]
+  },
+  'digital-detox-and-screen-time-tips-for-university-students': {
+    related: ["why-gen-z-prefers-small-group-chats-over-social-media", "dealing-with-hostel-loneliness-and-exam-burnout", "late-night-exam-prep-tips-for-hostel-students"]
   }
 };

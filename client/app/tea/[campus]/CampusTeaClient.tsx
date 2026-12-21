@@ -1,17 +1,28 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Ghost,
+  MapPin,
+  MessageCircle,
+  MessageSquarePlus,
+  Share2,
+  ShieldCheck,
+  SmilePlus,
+  Sparkles,
+} from 'lucide-react';
 import { campusList } from '../../../src/seo/data/campuses';
 import { supabase } from '../../../src/lib/supabase';
 import { Confession } from '../../../src/types';
 import { VideoPlayer } from '../../../src/components/VideoPlayer';
 import { AuthPromptModal } from '../../../src/components/AuthPromptModal';
 import { useAuth } from '../../../src/context/AuthContext';
-import { 
-  Flame, MessageSquarePlus, Sparkles, ArrowLeft, 
-  Share2, MessageCircle, SmilePlus, Ghost, Users
-} from 'lucide-react';
+import { Footer } from '../../../src/components/Footer';
 
 interface Props {
   campusSlug: string;
@@ -19,14 +30,15 @@ interface Props {
 
 export default function CampusTeaClient({ campusSlug }: Props) {
   const { currentUser } = useAuth();
-  const campus = campusList.find(c => c.slug === campusSlug) || {
-    name: campusSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+  const campus = campusList.find((c) => c.slug === campusSlug) || {
+    name: campusSlug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
     shortName: campusSlug.toUpperCase(),
     slug: campusSlug,
     location: 'India',
-    popularTopics: ['CampusLife', 'Confessions', 'Crushes', 'Exams'],
+    country: 'India' as const,
+    popularTopics: ['Campus Life', 'Confessions', 'Crushes', 'Exams'],
     studentsCount: '10,000+',
-    type: 'University'
+    type: 'University',
   };
 
   const [confessions, setConfessions] = useState<Confession[]>([]);
@@ -49,7 +61,6 @@ export default function CampusTeaClient({ campusSlug }: Props) {
 
       try {
         setLoading(true);
-        // Query confessions matching campus name or short name
         const { data, error } = await supabase
           .from('confessions')
           .select(`
@@ -81,7 +92,8 @@ export default function CampusTeaClient({ campusSlug }: Props) {
           reactionCounts[r.emoji] = (reactionCounts[r.emoji] || 0) + 1;
         });
 
-        const isVideo = p.type === 'video' || (p.image_url && /\.(mp4|webm|mov)(\?.*)?$/i.test(p.image_url));
+        const isVideo =
+          p.type === 'video' || (p.image_url && /\.(mp4|webm|mov)(\?.*)?$/i.test(p.image_url));
 
         return {
           id: p.id,
@@ -99,8 +111,8 @@ export default function CampusTeaClient({ campusSlug }: Props) {
           pollOptions: p.poll_options?.map((opt: any) => ({
             id: opt.id,
             text: opt.text,
-            votes: opt.vote_count || 0
-          }))
+            votes: opt.vote_count || 0,
+          })),
         };
       });
 
@@ -117,254 +129,343 @@ export default function CampusTeaClient({ campusSlug }: Props) {
         await navigator.share({
           title: `${campus.shortName} Campus Tea`,
           text: confText.substring(0, 100) + '...',
-          url: shareUrl
+          url: shareUrl,
         });
-      } catch (e) {}
+      } catch {
+        // User cancelled share sheet
+      }
     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(shareUrl);
-      showToast('Link copied to clipboard!');
+      showToast('Link copied to clipboard');
     }
   };
 
   const handleActionIntercept = (action: string) => {
     if (!currentUser) {
-      setCustomAuthMessage(`Signup to ${action} on ${campus.shortName} confessions`);
+      setCustomAuthMessage(`Sign up to ${action} on ${campus.shortName} confessions`);
       setShowAuthModal(true);
     }
   };
 
   return (
-    <main className="min-h-screen bg-black text-white font-sans selection:bg-neon selection:text-white relative overflow-x-hidden">
-      {/* Ambient background glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#2a0845,transparent_55%)] pointer-events-none" />
+    <div className="relative min-h-screen overflow-x-clip bg-[#0c0c10] font-sans text-[#faf9fc] selection:bg-[#ffbbd7] selection:text-[#151017]">
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `.font-geist { font-family: Geist, Inter, system-ui, sans-serif; } .tea-serif { font-family: Georgia, serif; font-style: italic; font-weight: 400; }`,
+        }}
+      />
+
+      {/* Soft organic ambient light pools */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div
+          className="absolute -right-28 -top-24 h-[34rem] w-[36rem] rounded-full blur-[150px]"
+          style={{ background: 'rgba(244, 93, 155, 0.11)' }}
+        />
+        <div
+          className="absolute -left-32 top-44 h-[28rem] w-[30rem] rounded-full blur-[155px]"
+          style={{ background: 'rgba(124, 58, 237, 0.08)' }}
+        />
+      </div>
 
       {/* Floating Toast */}
       {toastMessage && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#0d0714]/95 backdrop-blur-2xl border border-white/20 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-top-3 duration-200 flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-neon" />
+        <div className="fixed top-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/[0.14] bg-[#16161c]/95 px-4 py-2 text-xs font-medium text-white shadow-xl backdrop-blur-2xl">
+          <Sparkles size={13} className="text-[#ff94bc]" aria-hidden="true" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      <div className="relative z-10 max-w-2xl mx-auto w-full px-4 pt-10 pb-28">
-        {/* Navigation Breadcrumb */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+      {/* Minimal Sticky Header */}
+      <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#0c0c10]/75 backdrop-blur-2xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link href="/" className="group flex shrink-0 items-center gap-2">
+              <Ghost className="h-5 w-5 text-[#ff94bc] transition-transform duration-300 group-hover:scale-105" />
+              <span className="font-geist text-[15px] font-bold tracking-tight text-white">
+                Othr<span className="text-zinc-400">Halff</span>
+              </span>
+            </Link>
+            <span className="hidden text-zinc-700 sm:inline">/</span>
             <Link
               href="/tea"
-              className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-white transition-colors"
+              className="hidden items-center gap-1.5 truncate text-[13px] font-medium text-zinc-400 transition-colors hover:text-white sm:inline-flex"
             >
-              <ArrowLeft className="w-4 h-4 text-neon" />
-              <span>ALL BOARDS</span>
-            </Link>
-            <Link
-              href="/confessions"
-              className="text-xs font-bold text-gray-500 hover:text-white transition-colors"
-            >
-              GLOBAL FEED
+              <ArrowLeft size={13} aria-hidden="true" />
+              <span>All boards</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">
-              LIVE CAMPUS TEA
-            </span>
-          </div>
-        </div>
 
-        {/* Hero Header */}
-        <div className="bg-gradient-to-b from-neutral-900/90 to-neutral-950/90 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-2xl mb-8 shadow-[0_10px_40px_rgba(255,0,127,0.1)]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon/10 border border-neon/30 text-neon text-[10px] font-bold uppercase tracking-wider mb-4">
-            <Flame className="w-3.5 h-3.5" />
-            <span>{campus.shortName} Confidential</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase leading-tight mb-3">
-            {campus.name}<br />
-            <span className="text-neon">Anonymous Confessions</span>
-          </h1>
-
-          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6">
-            Anonymous campus tea, relationship gossip, and student discussions from{' '}
-            <strong className="text-white">{campus.shortName}</strong> students in{' '}
-            <strong className="text-white">{campus.location}</strong> — posted without revealing your identity.
-          </p>
-
-          {/* Popular Topics Badges */}
-          {campus.popularTopics && campus.popularTopics.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {campus.popularTopics.map((topic) => (
-                <span
-                  key={topic}
-                  className="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-[11px] font-semibold px-3 py-1 rounded-full transition-colors"
-                >
-                  #{topic}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-            <Link
-              href="/confessions"
-              className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 py-3 px-5 bg-neon text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-[0_0_20px_rgba(255,0,127,0.4)] hover:shadow-[0_0_30px_rgba(255,0,127,0.6)] transition-all hover:scale-[1.02]"
-            >
-              <MessageSquarePlus className="w-4 h-4" />
-              <span>Post Anonymous Tea</span>
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-6 text-[13px] font-medium text-zinc-400 md:flex"
+          >
+            <Link href={`/campus/${campus.slug}`} className="transition-colors hover:text-white">
+              {campus.shortName} Hub
             </Link>
-            <Link
-              href={`/campus/${campus.slug}`}
-              className="inline-flex items-center justify-center gap-2 py-3 px-5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider rounded-full transition-all"
-            >
-              <Users className="w-4 h-4 text-neon" />
-              <span>{campus.shortName} Campus Hub</span>
+            <Link href="/confessions" className="transition-colors hover:text-white">
+              Global feed
             </Link>
-          </div>
-        </div>
+            <Link href="/vibe" className="transition-colors hover:text-white">
+              Personality quiz
+            </Link>
+          </nav>
 
-        {/* Confession Feed Stream */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between px-1 mb-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-neon" />
-              Latest {campus.shortName} Drops
-            </h2>
-            <span className="text-[10px] font-mono text-gray-600">
-              {confessions.length} confessions
-            </span>
-          </div>
-
-          {loading && (
-            <div className="bg-gray-900/30 border border-gray-800/50 rounded-2xl p-8 text-center animate-pulse">
-              <Ghost className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-              <p className="text-xs text-gray-400">Brewing fresh campus tea...</p>
-            </div>
-          )}
-
-          {!loading && confessions.length === 0 && (
-            <div className="bg-gray-900/30 border border-gray-800/50 rounded-2xl p-8 text-center">
-              <Ghost className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-white mb-1">No Tea Yet for {campus.shortName}</h3>
-              <p className="text-xs text-gray-400 mb-5 max-w-sm mx-auto">
-                There are no confessions tagged for {campus.name} yet. Be the first to post anonymously or browse the global campus feed.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href="/confessions"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-neon text-white font-bold text-xs rounded-full uppercase tracking-wider shadow-lg"
-                >
-                  <MessageSquarePlus className="w-4 h-4" />
-                  Browse Global Confessions
-                </Link>
-                <Link
-                  href="/tea"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs rounded-full uppercase tracking-wider transition-colors"
-                >
-                  Explore Other Boards
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {!loading && confessions.map((conf) => (
-            <div 
-              key={conf.id} 
-              className="bg-neutral-950/70 border border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-xl shadow-xl hover:border-white/20 transition-all"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center text-xs font-bold text-gray-400">
-                    ?
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-gray-200">Anonymous</span>
-                      <span className="bg-[#ff007f]/10 text-neon text-[9px] font-extrabold px-2 py-0.5 rounded-full border border-[#ff007f]/20">
-                        {campus.shortName}
-                      </span>
-                    </div>
-                    <span className="text-[9px] text-gray-500 font-mono">
-                      {new Date(conf.timestamp).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-
-                <Link
-                  href={`/tea/${campus.slug}/${conf.id}`}
-                  className="text-[10px] font-bold text-neon hover:underline"
-                >
-                  View Thread →
-                </Link>
-              </div>
-
-              {/* Text */}
-              <p className="text-xs sm:text-sm text-gray-200 leading-relaxed mb-4 whitespace-pre-wrap">
-                {conf.text}
-              </p>
-
-              {/* Image Media */}
-              {conf.imageUrl && !conf.imageUrl.match(/\.(mp4|webm|mov)(\?.*)?$/i) && conf.type !== 'video' && (
-                <div className="mb-4 rounded-xl overflow-hidden border border-gray-900 bg-black aspect-video">
-                  <img src={conf.imageUrl} className="w-full h-full object-cover" alt="Campus confession media" />
-                </div>
-              )}
-
-              {/* Video Media */}
-              {(conf.type === 'video' || conf.videoUrl || conf.imageUrl?.match(/\.(mp4|webm|mov)(\?.*)?$/i)) && (
-                <div className="mb-4">
-                  <VideoPlayer src={conf.videoUrl || conf.imageUrl!} />
-                </div>
-              )}
-
-              {/* Actions Footer */}
-              <div className="flex items-center justify-between pt-3 border-t border-white/5">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => handleActionIntercept('react with emojis')}
-                    className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white px-2 py-1 rounded-md hover:bg-white/5 transition-colors"
-                  >
-                    <SmilePlus className="w-3.5 h-3.5" />
-                    <span>React ({conf.likes})</span>
-                  </button>
-
-                  <Link
-                    href={`/tea/${campus.slug}/${conf.id}`}
-                    className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-blue-400 px-2 py-1 rounded-md hover:bg-white/5 transition-colors"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>{conf.commentCount || 0} comments</span>
-                  </Link>
-                </div>
-
-                <button
-                  onClick={() => handleShare(conf.id, conf.text)}
-                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Share</span>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom CTA Card */}
-        <div className="mt-10 bg-neutral-950 border border-white/10 rounded-2xl p-6 text-center">
-          <h3 className="text-sm font-bold text-white uppercase mb-2">
-            Have secrets to spill about {campus.name}?
-          </h3>
-          <p className="text-xs text-gray-400 mb-4 max-w-md mx-auto">
-            Share what everyone is whispering about with anonymous posting without revealing your identity, supported by community moderation and reporting tools.
-          </p>
           <Link
             href="/confessions"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-neon text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-[0_0_20px_rgba(255,0,127,0.4)] hover:scale-105 transition-transform"
+            className="inline-flex shrink-0 items-center rounded-full bg-[#fff2f7] px-4 py-2 text-xs font-semibold text-[#151017] transition-colors hover:bg-[#ffbbd7]"
           >
-            <MessageSquarePlus className="w-4 h-4" />
-            <span>Open Confessions Feed</span>
+            Post tea
           </Link>
+        </div>
+      </header>
+
+      <main className="relative z-10 mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500"
+        >
+          <Link href="/" className="transition-colors hover:text-zinc-300">
+            Home
+          </Link>
+          <span>/</span>
+          <Link href="/tea" className="transition-colors hover:text-zinc-300">
+            Campus Tea
+          </Link>
+          <span>/</span>
+          <span className="text-[#ffbbd7]">{campus.shortName}</span>
+        </nav>
+
+        {/* 2-Column Editorial Layout: Feed Left, Sticky Sidebar Right */}
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+          {/* Left Main Column */}
+          <div className="min-w-0 space-y-8">
+            <header>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1 text-[11px] font-medium text-zinc-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff94bc]" aria-hidden="true" />
+                {campus.shortName} Confession Board
+              </p>
+
+              <h1 className="font-geist mt-5 text-[clamp(36px,5vw,58px)] font-semibold leading-[1.04] tracking-[-0.05em] text-white">
+                {campus.name}{' '}
+                <span className="tea-serif block text-[#ffbbd7]">anonymous tea.</span>
+              </h1>
+
+              <p className="mt-4 max-w-xl text-[15.5px] leading-[1.72] text-[#c3bfc9]">
+                Candid campus stories, exam vents, and local threads from {campus.shortName} in{' '}
+                {campus.location} — posted without revealing your public profile name.
+              </p>
+            </header>
+
+            {/* Feed Section */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+                <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                  Latest {campus.shortName} drops
+                </h2>
+                <span className="font-mono text-[11px] text-zinc-500">
+                  {loading ? 'Loading...' : `${confessions.length} ${confessions.length === 1 ? 'post' : 'posts'}`}
+                </span>
+              </div>
+
+              {loading && (
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-10 text-center">
+                  <Ghost size={28} className="mx-auto mb-3 text-zinc-600" aria-hidden="true" />
+                  <p className="text-sm text-zinc-400">Loading {campus.shortName} board...</p>
+                </div>
+              )}
+
+              {!loading && confessions.length === 0 && (
+                <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] px-6 py-12 text-center">
+                  <Ghost size={32} className="mx-auto mb-3 text-zinc-500" aria-hidden="true" />
+                  <h3 className="font-geist text-lg font-semibold text-white">
+                    No tea yet for {campus.shortName}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
+                    There are no confessions tagged for {campus.name} yet. Be the first to post
+                    anonymously or browse what other campuses are talking about.
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <Link
+                      href="/confessions"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#fff2f7] px-5 py-2.5 text-xs font-semibold text-[#151017] transition-colors hover:bg-[#ffbbd7]"
+                    >
+                      <MessageSquarePlus size={14} aria-hidden="true" />
+                      <span>Browse global confessions</span>
+                    </Link>
+                    <Link
+                      href="/tea"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                    >
+                      Explore other boards
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {!loading &&
+                confessions.map((conf) => (
+                  <article
+                    key={conf.id}
+                    className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition-colors hover:border-white/[0.15] hover:bg-white/[0.04]"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.05] text-zinc-400">
+                          <Ghost size={16} aria-hidden="true" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-white">Anonymous</span>
+                            <span className="rounded-full border border-[#ff94bc]/25 bg-[#ff94bc]/10 px-2 py-0.5 text-[10px] font-medium text-[#ffbbd7]">
+                              {campus.shortName}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[11px] text-zinc-500">
+                            {new Date(conf.timestamp).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+
+                      <Link
+                        href={`/tea/${campus.slug}/${conf.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#ffbbd7] transition-colors hover:text-white"
+                      >
+                        <span>Thread</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
+
+                    <p className="mb-4 whitespace-pre-wrap text-[15px] leading-[1.7] text-zinc-200">
+                      {conf.text}
+                    </p>
+
+                    {conf.imageUrl &&
+                      !conf.imageUrl.match(/\.(mp4|webm|mov)(\?.*)?$/i) &&
+                      conf.type !== 'video' && (
+                        <div className="mb-4 overflow-hidden rounded-xl border border-white/[0.07] bg-black/40">
+                          <img
+                            src={conf.imageUrl}
+                            className="max-h-[420px] w-full object-contain"
+                            alt="Campus confession media"
+                          />
+                        </div>
+                      )}
+
+                    {(conf.type === 'video' ||
+                      conf.videoUrl ||
+                      conf.imageUrl?.match(/\.(mp4|webm|mov)(\?.*)?$/i)) && (
+                      <div className="mb-4">
+                        <VideoPlayer src={conf.videoUrl || conf.imageUrl!} />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between border-t border-white/[0.06] pt-3">
+                      <div className="flex items-center gap-4">
+                        <button
+                          onClick={() => handleActionIntercept('react with emojis')}
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                        >
+                          <SmilePlus size={14} aria-hidden="true" />
+                          <span>{conf.likes}</span>
+                        </button>
+
+                        <Link
+                          href={`/tea/${campus.slug}/${conf.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                        >
+                          <MessageCircle size={14} aria-hidden="true" />
+                          <span>{conf.commentCount || 0} comments</span>
+                        </Link>
+                      </div>
+
+                      <button
+                        onClick={() => handleShare(conf.id, conf.text)}
+                        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                      >
+                        <Share2 size={14} aria-hidden="true" />
+                        <span>Share</span>
+                      </button>
+                    </div>
+                  </article>
+                ))}
+            </section>
+          </div>
+
+          {/* Right Sticky Sidebar */}
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-3xl border border-white/[0.1] bg-gradient-to-b from-white/[0.05] to-white/[0.02] p-6 backdrop-blur-2xl">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                Board details
+              </p>
+              <div className="mt-4 divide-y divide-white/[0.07] text-sm">
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <span className="flex items-center gap-2 text-zinc-400">
+                    <MapPin size={14} aria-hidden="true" /> City
+                  </span>
+                  <span className="text-right font-medium text-white">
+                    {campus.location.split(',')[0]}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <span className="flex items-center gap-2 text-zinc-400">
+                    <ShieldCheck size={14} aria-hidden="true" /> Identity
+                  </span>
+                  <span className="font-medium text-white">Hidden on feed</span>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-2.5">
+                <Link
+                  href="/confessions"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#fff2f7] px-5 py-3 text-sm font-semibold text-[#151017] transition-colors hover:bg-[#ffbbd7]"
+                >
+                  <MessageSquarePlus size={15} aria-hidden="true" />
+                  <span>Post anonymous tea</span>
+                </Link>
+                <Link
+                  href={`/campus/${campus.slug}`}
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-5 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.07] hover:text-white"
+                >
+                  <Compass size={14} aria-hidden="true" />
+                  <span>Open {campus.shortName} hub</span>
+                </Link>
+              </div>
+            </div>
+
+            {campus.popularTopics && campus.popularTopics.length > 0 && (
+              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                  Popular topics
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {campus.popularTopics.map((topic) => (
+                    <span
+                      key={topic}
+                      className="rounded-full border border-white/[0.09] bg-white/[0.035] px-3 py-1 text-xs text-zinc-300"
+                    >
+                      {topic}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-xs leading-relaxed text-zinc-400">
+              <p className="font-medium text-white">Keep it kind, keep it safe</p>
+              <p className="mt-1.5">
+                Anonymous posting without revealing your identity, backed by community moderation
+                and reporting tools. Avoid sharing private names or contact details.
+              </p>
+              <Link
+                href="/guidelines"
+                className="mt-3 inline-flex items-center gap-1 font-medium text-[#ffbbd7] transition-colors hover:text-white"
+              >
+                <span>Read guidelines</span>
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
         </div>
 
         <AuthPromptModal
@@ -375,7 +476,9 @@ export default function CampusTeaClient({ campusSlug }: Props) {
           }}
           message={customAuthMessage}
         />
-      </div>
-    </main>
+      </main>
+
+      <Footer />
+    </div>
   );
 }

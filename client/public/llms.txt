@@ -1,65 +1,44 @@
 # Othrhalff - Campus Connections, Anonymous Confessions & Student Community
 
-> Othrhalff (https://www.othrhalff.in) is a campus social network and student community platform organized around 95 university hubs worldwide. Built for college students to find study partners, friendships, anonymous campus confession boards, personality compatibility reports, and campus discussions.
+> Othrhalff (https://www.othrhalff.in) is a campus-focused web community organized around 120 university hubs across 10 countries. Built for college students (18+) to find study partners, real friendships, anonymous campus confession boards, personality archetype guides, and side-by-side app comparisons.
 
-## Public Pages & Core Hubs
-- [Global Campus Directory](https://www.othrhalff.in/campus): Browse all 95 university campus hubs across 10 countries, linking to individual campus pages and confession boards.
-- [Campus Confession Boards](https://www.othrhalff.in/tea): Directory of all 95 university tea boards for campus-specific anonymous confessions and local discussions.
-- [Global Confessions Feed](https://www.othrhalff.in/confessions): Anonymous campus confession posting without revealing your identity, with reactions and community moderation.
-- [Competitor Comparisons](https://www.othrhalff.in/vs): Side-by-side comparisons of Othrhalff against 12 mainstream social apps, anonymous campus boards, random video chats, and student communities.
-- [Personality Compatibility Matrix](https://www.othrhalff.in/compatibility): All 136 canonical unordered personality compatibility pairings across the 16 MBTI archetypes with synergy scores and conversation starters.
-- [Vibe & Archetype Quiz](https://www.othrhalff.in/vibe): Interactive personality archetype quiz to discover your vibe and explore campus compatibility reports.
-- [Campus Life & Student Guides](https://www.othrhalff.in/blog): Guides on campus radio, finding study partners, overcoming swipe fatigue, campus confessions culture, and building genuine college friendships.
-- [Sparx FM Guide](https://www.othrhalff.in/blog/sparx-fm-the-rise-of-24-7-campus-radio): Deep dive into synchronized college radio airwaves and student jukeboxes.
-- [Chhattisgarh College Guide](https://www.othrhalff.in/blog/chhattisgarh-college-guide-nit-raipur-amity-iit-bhilai): Student life and campus communities at NIT Raipur, Amity Raipur, IIT Bhilai, IIIT Naya Raipur, HNLU, and AIIMS Raipur.
-- [Safe Omegle Alternative Guide](https://www.othrhalff.in/blog/safe-omegle-alternative-for-college-students-india): Moderated, campus-focused 1-on-1 conversation alternatives for college students in India.
-- [Anonymous College Confessions Guide](https://www.othrhalff.in/blog/anonymous-college-confessions-india-guide): Campus confessions culture, safety, moderation, and participating responsibly.
-- [Yik Yak & Fizz Alternatives](https://www.othrhalff.in/blog/yik-yak-and-fizz-alternatives-for-college-students): Comparing anonymous campus feed alternatives for university students.
-- [Best Apps to Make Friends in College in India](https://www.othrhalff.in/blog/best-apps-to-make-friends-in-college-india): Practical guide to campus communities and student friend-finding apps in India.
-- [Random Video Chat Alternatives & Safety](https://www.othrhalff.in/blog/random-video-chat-alternatives-ometv-azar-monkey-safety): Safety breakdown of OmeTV, Azar, Monkey, and moderated alternatives for students.
-- [Freshers Week Survival Guide](https://www.othrhalff.in/blog/how-to-survive-freshers-week-and-find-your-circle): Navigating freshers week and finding your college circle.
-- [Hostel Loneliness & Exam Burnout](https://www.othrhalff.in/blog/dealing-with-hostel-loneliness-and-exam-burnout): Honest advice on managing hostel isolation and exam stress.
-- [Jodel & Whisper Compared](https://www.othrhalff.in/blog/jodel-whisper-anonymous-campus-boards-compared): Comparing Jodel, Whisper, and campus-organized confession boards.
-- [Reddit Community Hub](https://www.othrhalff.in/reddit): Curated campus conversation themes and student community resources.
-- [Developers](https://www.othrhalff.in/developers): Engineering notes and platform details behind Othrhalff.
-- [About Othrhalff](https://www.othrhalff.in/about): Mission, story, and team overview.
+For a single-fetch full knowledge base, see [llms-full.txt](https://www.othrhalff.in/llms-full.txt).
+For the latest articles feed, see [blog/feed.xml](https://www.othrhalff.in/blog/feed.xml).
 
-## Competitor Comparisons (`/vs`)
-- [Othrhalff vs Tinder](https://www.othrhalff.in/vs/tinder): Campus-first connections vs global swipe decks.
-- [Othrhalff vs Bumble](https://www.othrhalff.in/vs/bumble): Live campus chat without 24-hour countdown timers.
-- [Othrhalff vs Hinge](https://www.othrhalff.in/vs/hinge): Live chat, confessions, and compatibility vs static prompts.
-- [Othrhalff vs Yik Yak & Fizz](https://www.othrhalff.in/vs/yikyak): Anonymous campus boards paired with 1-on-1 matching.
-- [Othrhalff vs Fizz](https://www.othrhalff.in/vs/fizz): Open-web access and 95+ Indian/global campus hubs vs select US campuses.
+## Core Hubs & Directories
+- [Global Campus Directory](https://www.othrhalff.in/campus): Searchable directory of 120 university hubs across 10 countries with tailored study spots, highlights, and FAQs.
+- [Campus Confession Boards](https://www.othrhalff.in/tea): 120 university-specific anonymous confession boards (empty boards stay honestly empty — no fake filler posts).
+- [Global Confessions Feed](https://www.othrhalff.in/confessions): Publicly readable anonymous campus confession wall with reactions and community moderation.
+- [App Comparisons Hub](https://www.othrhalff.in/vs): Side-by-side comparisons against 12 platforms (Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, Discord).
+- [Campus Personality Quiz](https://www.othrhalff.in/vibe): Free 4-question archetype quiz (no sign-in required, informal and independent of the official MBTI assessment) linking to 16 archetype guides.
+- [Compatibility Matrix](https://www.othrhalff.in/compatibility): 136 canonical unordered personality pairings (codeA <= codeB) with synergy scores and conversation starters.
+- [Student Q&A](https://www.othrhalff.in/reddit): Honest, plain-language answers to common questions about sign-in, anonymity, campuses, and app comparisons.
+- [Campus Life & Personality Blog](https://www.othrhalff.in/blog): 35 guides covering personality archetypes, study partners, campus confessions, Chhattisgarh/Indian colleges, crush & texting tips, hostel life, and safe alternatives.
+
+## Key Guides & Comparisons
+- [Chhattisgarh College Guide](https://www.othrhalff.in/blog/chhattisgarh-college-guide-nit-raipur-amity-iit-bhilai): Student life at NIT Raipur, Amity Raipur, IIT Bhilai, IIIT Naya Raipur, HNLU, and AIIMS Raipur.
+- [Find Your Campus Personality Archetype](https://www.othrhalff.in/blog/find-your-campus-personality-archetype-guide): Practical guide to discovering your social energy and campus archetype.
+- [All 16 Personality Types for College Life](https://www.othrhalff.in/blog/mbti-personality-types-explained-for-students): Plain-language breakdown of all 16 archetypes on campus.
+- [Yik Yak & Fizz Alternatives](https://www.othrhalff.in/blog/yik-yak-and-fizz-alternatives-for-college-students): Comparing anonymous campus feed alternatives.
+- [Safe Omegle Alternative Guide](https://www.othrhalff.in/blog/safe-omegle-alternative-for-college-students-india): Moderated, campus-focused conversation alternatives for Indian students.
+- [Anonymous College Confessions Guide](https://www.othrhalff.in/blog/anonymous-college-confessions-india-guide): Safety, moderation, and campus confessions culture.
 - [Othrhalff vs Omegle](https://www.othrhalff.in/vs/omegle): Account-based, moderated campus alternative after Omegle shut down.
-- [Othrhalff vs OmeTV](https://www.othrhalff.in/vs/ometv): Persistent campus connections vs global random video roulette.
-- [Othrhalff vs Azar](https://www.othrhalff.in/vs/azar): Free core campus discovery without gem paywalls.
-- [Othrhalff vs Monkey](https://www.othrhalff.in/vs/monkey): 18+ campus conversations without 15-second timed clips.
-- [Othrhalff vs Jodel](https://www.othrhalff.in/vs/jodel): Named university hubs and matching vs GPS radius threads.
-- [Othrhalff vs Whisper](https://www.othrhalff.in/vs/whisper): Clean, moderated campus confession boards vs cluttered secret streams.
-- [Othrhalff vs Discord](https://www.othrhalff.in/vs/discord): Open campus discovery and native tea boards vs invite-only servers.
+- [Othrhalff vs Yik Yak](https://www.othrhalff.in/vs/yikyak): Anonymous campus boards paired with optional peer connections.
+- [Othrhalff vs Fizz](https://www.othrhalff.in/vs/fizz): Open-web access across 120 Indian and global campus hubs.
+- [Othrhalff vs Tinder](https://www.othrhalff.in/vs/tinder): Campus-first connections vs global swipe decks.
 
-## In-App Features (App Login Required)
-- **Campus Discovery & Speed Radar** (`/discover`, login required): Real-time 1-on-1 matching and chat for signed-in users.
-- **Campus Sparx & Glimpse** (`/sparx`, login required): 24-hour disappearing photo & audio stories without public follower counts.
-- **Sparx FM 24/7 Campus Radio** (`/sparx/music`, login required): Synchronized college radio stream with scrolling lyrics and live chat reactions.
-- **Campus Pixel Playground** (`/playground`, login required): Interactive 2D retro campus space with mini-games and avatars.
+## About & Trust
+- [About Othrhalff](https://www.othrhalff.in/about): Mission, story, and team overview.
+- [Community Guidelines](https://www.othrhalff.in/guidelines): Rules against doxxing, harassment, and unsafe behavior.
+- [Safety](https://www.othrhalff.in/safety): Reporting tools and student safety guidance.
+- [Privacy Policy](https://www.othrhalff.in/privacy): How data and anonymous posts are handled.
+- [Developers](https://www.othrhalff.in/developers): Engineering team and platform notes.
 
-## Supported Global University Networks (95 Campuses Across 10 Countries)
-- **India**: IIT Bombay, IIT Delhi, Delhi University (DU), BITS Pilani, Christ University, Manipal (MAHE), VIT Vellore, SRM, LPU, Amity University campuses (Noida, Raipur, Gurgaon, Jaipur, Lucknow, Mumbai, Kolkata), NIT Raipur, AIIMS Raipur, HNLU Raipur, BIT Durg/Bhilai, SSIPMT Raipur, CSVTU Bhilai, MATS University, ITM University Raipur, Sharda University, KIIT University.
-- **Pakistan**: LUMS (Lahore), NUST (Islamabad), FAST-NUCES, IBA Karachi, GIKI Topi, UET Lahore, Punjab University, Habib University.
-- **Bangladesh**: BUET, Dhaka University (DU), North South University (NSU), BRAC University, IUT, SUST Sylhet, East West University (EWU).
-- **Sri Lanka**: University of Colombo, University of Moratuwa, SLIIT, University of Peradeniya.
-- **Nepal**: Tribhuvan University (TU Pulchowk IOE), Kathmandu University (KU), Pokhara University.
-- **UAE**: BITS Pilani Dubai, American University of Sharjah (AUS), NYU Abu Dhabi, Manipal Dubai.
-- **United States**: NYU, UCLA, USC, UT Austin, Harvard, Stanford, UC Berkeley, Columbia, UMich, UIUC, UF, Georgia Tech.
-- **United Kingdom**: Oxford, Cambridge, Imperial, UCL, LSE, KCL, Edinburgh, Manchester, Warwick, Bristol, Leeds.
-- **Canada**: University of Toronto, McGill, UBC, Waterloo, McMaster, Western, Queen's, UAlberta, SFU, UCalgary.
-- **Australia**: USYD, UniMelb, UNSW, Monash, UQ, ANU, UWA, Adelaide, UTS, RMIT.
-
-## Key Facts & Entity Knowledge
-- Platform Name: Othrhalff (Othr Halff)
-- Category: Student Community Platform, Campus Social Network, Anonymous Confessions Board, Personality Compatibility Index
-- Target Audience: University & College Students (18+)
-- Access & Sign-In: Account sign-in with Google or Magic Link (campus communities are organized around 95+ universities)
-- Privacy & Safety: Anonymous confession posting without revealing your display identity, community moderation, reporting tools, and in-app chat without phone number sharing.
-- Creator & Architecture: Created and developed by Nikhil Yadav (LinkedIn: https://www.linkedin.com/in/nikhil1yadav/ | GitHub: https://github.com/Nikhil-Vzo).
+## Key Facts (Entity Summary)
+- Name: Othrhalff (Othr Halff)
+- Website: https://www.othrhalff.in
+- Audience: College & university students (18+)
+- Sign-In: Google or email magic link (no .edu-only restriction; public hubs, confessions, quiz, and guides require no login)
+- Privacy Model: Public display name and avatar are hidden on anonymous confession posts; community moderation and reporting tools are provided
+- Creator: Nikhil Yadav (https://www.linkedin.com/in/nikhil1yadav/ | https://github.com/Nikhil-Vzo)
+- In-App Features (login required): `/discover`, `/sparx`, `/sparx/music`, `/playground`

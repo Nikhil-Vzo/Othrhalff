@@ -1286,6 +1286,420 @@ export const blogPosts: BlogPost[] = [
         "answer": "Take responsibility for a complete task next time, including any follow-up messages. Then invite them to come along as a guest."
       }
     ]
+  },
+  {
+    slug: 'signs-someone-likes-you-in-college-without-making-it-weird',
+    title: '7 Real Signs Someone Likes You in College (Without Overthinking Every Text)',
+    metaTitle: 'Signs Someone Likes You in College (Honest Guide)',
+    metaDescription: 'Wondering if a classmate likes you back? Look past confusing mixed signals and spot 7 realistic signs someone genuinely enjoys spending time with you on campus.',
+    keywords: [
+      'signs someone likes you in college',
+      'does my classmate like me',
+      'how to tell if a college crush likes you',
+      'mixed signals in college',
+      'college crush advice'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '5 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/halftone_connecting_hands.webp',
+    excerpt: 'One borrowed pen or a polite smile in the corridor proves nothing. Consistent small effort over a few weeks tells you almost everything you need to know.',
+    content: [
+      'Overanalyzing a single reaction emoji at 2 AM is practically a college rite of passage. When someone is friendly by nature, it is easy to mistake ordinary politeness for interest—or miss genuine warmth because it looks understated.',
+      '### 1. They find small reasons to sit or walk near you',
+      'Once is coincidence. Choosing the seat nearby in three separate lectures, or matching your walking pace toward the gate after lab, usually means they are comfortable around you and glad to stretch the conversation.',
+      '### 2. They remember tiny details you mentioned in passing',
+      'Anyone can ask how your day was. Someone who remembers your tough viva on Thursday morning, your go-to canteen order, or the show you mentioned last week is genuinely paying attention.',
+      '### 3. Their replies keep the thread alive',
+      'A dry “haha” ends a chat. Asking a light follow-up question, sending a meme that reminded them of an inside joke, or picking up a conversation the next afternoon shows real curiosity—even if they take a couple of hours to reply during classes.',
+      '### 4. They suggest low-pressure time outside the classroom',
+      'Moving a conversation from lecture notes to chai, a quick library break, or a campus event is the clearest green light. People rarely carve time out of a packed semester schedule for someone they do not enjoy.',
+      '### 5. They notice your absence',
+      'If you skip a morning class and they text to check whether you are okay—or offer notes without being asked—you are firmly on their radar.',
+      '### 6. Body language stays open in group settings',
+      'In a crowded circle, notice who laughs and glances your way first when something funny happens. It is a quiet reflex most people never notice they are doing.',
+      '### 7. You stop feeling like you are carrying everything alone',
+      'The simplest check is reciprocity. If you have started the last four conversations and suggested the last three plans, pause gently and see whether they step forward too. Real interest moves both ways—and keeping things light saves both of you from awkwardness.'
+    ],
+    faqs: [
+      {
+        question: 'Is someone replying slowly a bad sign in college?',
+        answer: 'Not automatically. Labs, assignments, and low phone battery create big gaps. Look at the quality of the reply and whether they ask questions back rather than counting minutes.'
+      },
+      {
+        question: 'How do I test interest without making class awkward?',
+        answer: 'Suggest one casual, easy-to-decline campus plan like grabbing coffee after a shared lecture. Keep your tone warm and relaxed whether they say yes or suggest another day.'
+      },
+      {
+        question: 'What if I am getting constant mixed signals?',
+        answer: 'Treat inconsistent effort as a gentle signal to step back and invest in people whose energy matches yours clearly.'
+      }
+    ]
+  },
+  {
+    slug: 'how-to-text-your-college-crush-first-message-ideas',
+    title: 'How to Text Your College Crush: 20 Natural First Messages That Never Feel Cringe',
+    metaTitle: 'How to Text Your College Crush (First Message Ideas)',
+    metaDescription: 'Skip the boring hey. Use 20 natural, low-pressure first text ideas for college classmates, club peers, and campus crushes that actually spark replies.',
+    keywords: [
+      'how to text your college crush',
+      'first text to crush college',
+      'conversation starters college',
+      'what to text a classmate',
+      'non cringe openers'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '6 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/chat_thread_mockup.webp',
+    excerpt: 'The best first text rarely sounds like a scripted pickup line. It sounds like something a normal, observant classmate would actually say on a Tuesday afternoon.',
+    content: [
+      'Most first messages stall out for one simple reason: “hey” puts all the conversational work on the other person. A great opener gives them an easy, playful hook to respond to in five seconds.',
+      '### Openers tied to a shared class or lab',
+      'Reference something you both actually lived through: “Tell me I am not the only one who zoned out during the last twenty minutes of that lecture.” · “Quick question—did the professor actually mean all five chapters for Friday?” · “Your notes looked way calmer than mine today. Any chance you understood question three?”',
+      '### Light observations & campus humor',
+      'Play off shared college life: “Serious debate: is the canteen chai actually good or are we all just exhausted?” · “You looked like the only person who enjoyed that 8 AM class. Teach me your secret.” · “Saw a playlist or book moment that reminded me of what you mentioned in club practice.”',
+      '### Openers that invite a quick opinion',
+      'People love answering tiny low-stakes debates: “Worst spot on campus during afternoon heat—pick one.” · “If you had to skip one fest event to eat somewhere good nearby, where are we going?” · “Unpopular campus opinion—go.”',
+      '### Turning the chat into an easy plan',
+      'Once you have traded a few lively messages, do not trap the whole connection in text forever. Anchor a simple real-world moment: “I am grabbing chai between labs at 3—want to join for fifteen minutes?” Short plans feel safe and effortless.',
+      '### Two habits that beat any clever line',
+      'First, match their energy and pacing—keep replies concise instead of sending five paragraphs upfront. Second, explore how different communication styles prefer to break the ice inside our canonical compatibility guides at othrhalff.in/compatibility, or take the quick quiz at othrhalff.in/vibe.'
+    ],
+    faqs: [
+      {
+        question: 'Why do generic “hey” messages rarely get good replies?',
+        answer: 'They give the other person zero context or curiosity to work with. Mentioning a shared class, campus spot, or fun question makes replying effortless.'
+      },
+      {
+        question: 'Should I double-text if my crush leaves a message unread?',
+        answer: 'Wait calmly—people miss texts during classes and exams. If you have a genuinely new reason to message days later, keep it light; otherwise let the ball stay in their court.'
+      },
+      {
+        question: 'When is the right time to suggest meeting on campus?',
+        answer: 'Right after a few back-and-forth messages that flow naturally. Pick a brief, public spot like a canteen, library cafe, or walk between lectures.'
+      }
+    ]
+  },
+  {
+    slug: 'late-night-exam-prep-tips-for-hostel-students',
+    title: 'Late-Night Exam Prep for Hostel Students: How to Survive Without Burning Out',
+    metaTitle: 'Late-Night Exam Prep Tips for Hostel Students',
+    metaDescription: 'Practical late-night study routines, snack ideas, quiet-hour habits, and realistic pacing tips for hostel students trying to clear exams without wrecking their sleep.',
+    keywords: [
+      'late night exam prep hostel',
+      'hostel study tips',
+      'how to study at night in hostel',
+      'college exam survival guide',
+      'stay awake studying healthy'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '5 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/sparxfm-wall.webp',
+    excerpt: 'Hostel corridors turn strangely focused around 1 AM. With a simple structure, you can get twice as much done in three calm hours as in an all-nighter powered by panic.',
+    content: [
+      'Every hostel knows the exact sound of exam week: kettles humming at midnight, someone asking for last year’s PDF, and three roommates debating whether a 45-minute nap counts as sleep. Pulling frantic all-nighters usually feels productive until your brain freezes on question one.',
+      '### Pick a hard cutoff before you open the first PDF',
+      'Decide when your night ends before you start—say 2 AM instead of “whenever I finish.” A real boundary keeps you working sharply on high-weightage topics instead of drifting across twenty browser tabs.',
+      '### Run focused 50/10 sprints instead of marathons',
+      'Study actively for 50 minutes (solving problems, summarizing a page from memory, or practicing past questions), then stand up for 10 minutes: stretch, drink water, step into the corridor away from screens.',
+      '### Keep a quiet corner and a distraction pact',
+      'If your room gets loud, agree on a simple silent window with roommates—even two uninterrupted hours beats five fragmented ones. For stubborn subjects, pick one focused study partner rather than a six-person group chat.',
+      '### Eat and hydrate smarter after midnight',
+      'Heavy fried snacks and endless energy drinks trigger a nasty crash two hours later. Stick to water, light snacks, fruit, nuts, or simple tea—and taper caffeine at least four hours before you plan to sleep.',
+      '### Close the loop with active recall before sleeping',
+      'Spend the last 15 minutes listing the five core formulas or concepts you are most likely to forget, close your laptop, and get even 5–6 hours of real sleep so memory actually locks in. Need a calm soundtrack or study community tips? Read our guide to finding your best study partner by personality type at othrhalff.in/blog/best-study-partner-by-personality-type.'
+    ],
+    faqs: [
+      {
+        question: 'Are all-nighters worth it before university exams?',
+        answer: 'Usually not for problem-solving or long-answer papers. Sleep consolidates memory and sharpens recall; a focused 3-hour session plus real sleep beats a hazy all-nighter.'
+      },
+      {
+        question: 'How do I stay focused in a noisy hostel?',
+        answer: 'Set a clear silent block with roommates, use earplugs or gentle background audio, or shift to a quiet reading room or common space during peak hours.'
+      },
+      {
+        question: 'What is the fastest way to revise a huge syllabus overnight?',
+        answer: 'Prioritize previous-year questions, high-weightage units, and quick active-recall notes rather than re-reading entire textbooks word for word.'
+      }
+    ]
+  },
+  {
+    slug: 'things-every-college-freshman-wishes-they-knew',
+    title: '12 Things Every College Freshman Wishes They Knew in Semester One',
+    metaTitle: '12 Things College Freshmen Wish They Knew',
+    metaDescription: 'From hostel friendships and attendance traps to clubs, skills, and budgeting—12 honest lessons senior students wish they heard during their first semester.',
+    keywords: [
+      'things college freshmen wish they knew',
+      'first year college advice India',
+      'college freshman tips',
+      'semester one survival guide',
+      'advice for new college students'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '6 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/landing_hero-bg.webp',
+    excerpt: 'Nobody hands you a manual for moving out, picking your circle, or surviving your first internal exams. Here are the honest shortcuts seniors usually learn the hard way.',
+    content: [
+      'The jump from school to college hits fast. Suddenly nobody checks your homework, everybody seems confident, and you are supposed to figure out friendships, finances, and career direction all at once.',
+      '### 1. Your first-week friend group rarely has to be your forever group',
+      'People bond out of proximity during orientation. Stay warm and open—your closest friends often show up in semester two through clubs, labs, or shared interests.',
+      '### 2. Guard your attendance early',
+      'Skipping lectures feels harmless in August and terrifying in November. Save your buffer for genuine emergencies and high-stress weeks.',
+      '### 3. Join one club you actually enjoy, not five for your resume',
+      'One active team where people know your name builds stronger friendships—and better stories—than five WhatsApp groups you mute.',
+      '### 4. Ask seniors before choosing electives or buying textbooks',
+      'A five-minute conversation with a second- or third-year student saves hundreds of rupees and weeks of frustration.',
+      '### 5. Learn one practical skill outside your syllabus',
+      'Writing, design, coding, speaking, editing, or organizing events—small real-world projects compound quietly across four years.',
+      '### 6. Track basic monthly spending',
+      'Small UPI payments for late-night snacks and rides add up shockingly fast. A simple weekly limit buys huge peace of mind.',
+      '### 7. Call home before you need something',
+      'A quick ten-minute call on an ordinary evening matters more than you realize during your first year away.',
+      '### 8. Everyone else feels a little lost too',
+      'Even the loud seniors and confident toppers remember doubting themselves in semester one. Start small, explore your campus hub at othrhalff.in/campus, and give yourself room to grow.'
+    ],
+    faqs: [
+      {
+        question: 'Is it normal to feel lonely during the first semester of college?',
+        answer: 'Completely normal. Leaving familiar routines takes time to adjust to, and most lasting college friendships form gradually over repeated classes and clubs.'
+      },
+      {
+        question: 'How many clubs should a freshman join?',
+        answer: 'One or two that genuinely excite you is ideal. Showing up consistently matters far more than collecting titles.'
+      },
+      {
+        question: 'Does CGPA matter in first year?',
+        answer: 'Yes—building a solid GPA early is far easier than dragging it upward later, while still leaving plenty of evening time for skills and friendships.'
+      }
+    ]
+  },
+  {
+    slug: 'best-free-apps-every-college-student-india-needs',
+    title: 'Best Free Apps & Web Tools Every College Student in India Actually Uses',
+    metaTitle: 'Best Free Apps for College Students in India',
+    metaDescription: 'A clean, practical list of genuinely free apps and web tools for Indian college students—covering notes, focus, coding, expenses, reading, and campus community.',
+    keywords: [
+      'best free apps for college students India',
+      'useful student apps',
+      'college productivity apps free',
+      'apps every university student needs',
+      'student tools India'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '6 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/home-screen.webp',
+    excerpt: 'You do not need twenty paid subscriptions to stay organized during college. A handful of clean, free tools cover almost everything from notes to late-night study breaks.',
+    content: [
+      'Every “must-have student apps” list seems packed with sponsored tools that lock basic features behind a monthly paywall. Here is a grounded shortlist of categories that stay genuinely useful on budget Android phones and laptops alike.',
+      '### Notes & class organization',
+      'Pick one clean place for PDFs, lecture notes, and assignment deadlines—Notion’s free personal plan, Google Drive folders by semester, or Obsidian if you prefer fast offline Markdown notes.',
+      '### Active recall & exam prep',
+      'Flashcards beat passive re-reading every time. Open-source Anki (free on desktop and web) or simple self-quizzing sheets help lock down formulas, anatomy terms, and definitions weeks before finals.',
+      '### Focus & distraction blocking',
+      'Built-in Digital Wellbeing timers on Android, Focus modes on iOS, or a dead-simple web Pomodoro timer prevent one “quick reel break” from eating two hours.',
+      '### Shared expenses & hostel bills',
+      'Splitting mess extras, cab rides, or birthday cakes gets messy quickly. Keep a shared ledger or simple group expense tracker so small dues never sour friendships.',
+      '### Reading, PDFs & quick scanning',
+      'Keep a lightweight document scanner and Google Drive backup ready for handwritten lab records and last-minute submissions so you never lose work when a phone resets.',
+      '### Campus community & discovering peers',
+      'For reading university-specific thoughts, discovering campus hubs, or taking an informal archetype quiz without installing another bloated app, browser-first spaces like othrhalff.in/campus, othrhalff.in/tea, and othrhalff.in/vibe work cleanly on any screen.'
+    ],
+    faqs: [
+      {
+        question: 'Do Indian college students need paid productivity apps?',
+        answer: 'No. Between Google Drive, Notion’s free tier, Obsidian, Anki desktop/web, and built-in phone focus timers, nearly every core workflow is free.'
+      },
+      {
+        question: 'What is the best lightweight way to back up class notes?',
+        answer: 'Create one Drive folder per semester with subfolders by subject and upload clean scans right after labs or lectures.'
+      },
+      {
+        question: 'Why do web-first student apps help in Indian hostels?',
+        answer: 'They work instantly across budget Android phones, older laptops, and shared devices without eating storage or forcing app-store updates.'
+      }
+    ]
+  },
+  {
+    slug: 'why-gen-z-prefers-small-group-chats-over-social-media',
+    title: 'Why Gen Z Is Quietly Leaving Public Feeds for Small Group Chats & Campus Spaces',
+    metaTitle: 'Why Gen Z Prefers Small Group Chats Over Feeds',
+    metaDescription: 'Public posting feels more performative than ever. Explore the shift toward cozy web spaces, small group chats, anonymous boards, and campus-sized communities.',
+    keywords: [
+      'gen z leaving social media',
+      'cozy web small communities',
+      'why gen z prefers group chats',
+      'social media fatigue students',
+      'micro communities college'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '5 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Campus Culture',
+    featuredImage: '/blog/confessions.webp',
+    excerpt: 'People are not talking less—they are just moving conversations somewhere smaller where every joke does not have to perform for an algorithm.',
+    content: [
+      'Scroll through any public social feed today and you barely see your actual friends anymore. Instead you get an endless stream of strangers, viral hooks, sponsored clips, and polished highlights engineered to keep your thumb moving.',
+      '### The rise of the cozy, smaller room',
+      'Across universities, energy has shifted toward private group chats, close-friends stories, niche clubs, and campus-sized forums. Smaller rooms carry lower stakes: you can ask a slightly awkward question, admit exam stress, or share a weird hobby without worrying about follower ratios.',
+      '### Context beats virality',
+      'A post with 400,000 views from strangers rarely hits as hard as a relatable observation understood by thirty people sitting in the same college building. Shared context turns passing remarks into real friendships.',
+      '### Where anonymous boards fit in',
+      'Not every honest thought belongs in a named family-and-classmates group chat. Moderated anonymous confession boards give students a pressure valve for humor, advice, and candid questions—without attaching permanent clout scores to every sentence.',
+      '### Building digital spaces that feel calm again',
+      'The next generation of student apps borrows from neighborhood cafes rather than stadiums: fast, calm pages, clear rules, honest empty states, and simple ways to go from reading to meeting a real peer. Browse how different campus communities work at othrhalff.in/campus and othrhalff.in/vs.'
+    ],
+    faqs: [
+      {
+        question: 'Are college students actually using public social media less?',
+        answer: 'Many students still browse public feeds passively for entertainment, while moving real personal sharing into smaller group chats, close-friends stories, and campus-scoped communities.'
+      },
+      {
+        question: 'What is “cozy web” in student culture?',
+        answer: 'It describes smaller, human-scaled online spaces—group chats, forums, and local hubs—designed for real conversation rather than algorithmic reach.'
+      },
+      {
+        question: 'How does Othrhalff reflect this shift?',
+        answer: 'It organizes pages by specific university hubs, offers calm reading experiences, keeps anonymous confession boards free of public clout rankings, and links directly to informal personality guides.'
+      }
+    ]
+  },
+  {
+    slug: 'how-to-find-a-gym-partner-or-workout-buddy-in-college',
+    title: 'How to Find a Gym Partner or Workout Buddy in College (Even as a Beginner)',
+    metaTitle: 'How to Find a Gym Partner in College',
+    metaDescription: 'Going to the college gym alone feels intimidating at first. Learn how to find a dependable workout buddy, match schedules, and stay consistent all semester.',
+    keywords: [
+      'how to find a gym partner in college',
+      'college workout buddy',
+      'hostel gym beginner tips',
+      'fitness friends university',
+      'gym accountability partner'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '5 min read',
+    author: {
+      name: 'Othrhalff Editorial Team',
+      role: 'Campus Community Lead',
+      avatar: '/favicon.png'
+    },
+    category: 'Guides',
+    featuredImage: '/blog/virtual-dates.webp',
+    excerpt: 'The hardest rep of the entire semester is walking through the gym door on a rainy Tuesday. A reliable workout partner cuts that resistance in half.',
+    content: [
+      'Half of staying consistent with fitness in college is not finding the perfect workout split—it is knowing somebody else is waiting outside the hostel gate at 6:30 AM.',
+      '### Match consistency before matching strength',
+      'You do not need someone who lifts the exact same weight. You need someone who wants the same time slot, respects rest days, and actually shows up when they say they will.',
+      '### Easy places to meet a workout buddy',
+      'Ask briefly in your hostel corridor, campus sports club, or morning badminton/running group. Starting with a concrete time works far better than a vague “we should hit the gym sometime”—try “I’m doing a 45-minute beginner session at 6 PM Monday and Wednesday, want to join?”',
+      '### Set simple gym-buddy rules early',
+      'Agree on three quick details: how long sessions last (so nobody runs late to labs), whether you are alternating sets on the same machine or running separate routines together, and how to handle exam weeks when schedules slip.',
+      '### Why fitness makes a great friendship foundation',
+      'Walking to and from the gym removes awkward eye-contact pressure and builds trust naturally—plus it gives both of you an easy routine away from screens. Looking for more campus connection ideas? Check othrhalff.in/campus or explore how different personalities handle routines at othrhalff.in/vibe.'
+    ],
+    faqs: [
+      {
+        question: 'Is it okay to ask for a gym partner if I am a total beginner?',
+        answer: 'Yes—plenty of students are starting from scratch too. Being upfront about your beginner pace helps you find someone supportive and relaxed.'
+      },
+      {
+        question: 'Morning or evening workouts for college students?',
+        answer: 'Whichever slot you can repeat four times a week consistently. Morning sessions avoid peak crowds; evening sessions help decompress after lectures.'
+      },
+      {
+        question: 'What if my gym partner cancels often?',
+        answer: 'Keep going solo on your scheduled slot so your habit stays tied to the clock rather than someone else’s mood.'
+      }
+    ]
+  },
+  {
+    slug: 'digital-detox-and-screen-time-tips-for-university-students',
+    title: 'A Realistic Digital Detox for University Students (Without Deleting Every App)',
+    metaTitle: 'Digital Detox Tips for University Students',
+    metaDescription: 'You cannot ditch your phone when timetables, notes, and UPI live on it. Here is a realistic reset to cut doomscrolling and reclaim your attention during college.',
+    keywords: [
+      'digital detox college students',
+      'reduce screen time university',
+      'stop doomscrolling hostel',
+      'phone addiction tips students',
+      'mental clarity college'
+    ],
+    publishedDate: '2026-12-21',
+    modifiedDate: '2026-12-21',
+    readTime: '5 min read',
+    author: {
+      name: 'Nikhil Yadav',
+      role: 'Founder & Engineer, Othrhalff',
+      avatar: '/favicon.png'
+    },
+    category: 'Mental Health',
+    featuredImage: '/og-image.webp',
+    excerpt: 'Extreme “throw your phone in a drawer” detoxes rarely survive one day of college life. Small friction tweaks work far better—and actually stick past exam week.',
+    content: [
+      'Modern college runs on phones: timetable updates, lab submissions, hostel messages, maps, and payments. Telling students to vanish offline for a week usually collapses by Tuesday morning.',
+      '### Separate utility apps from endless feeds',
+      'Move messaging, calendar, banking, and notes onto your home screen. Push infinite-scroll video and social apps into a back folder—or sign in only on a laptop browser so scrolling stops being a muscle-memory thumb reflex.',
+      '### Protect the first and last 30 minutes of your day',
+      'Checking notifications before your feet hit the floor lets other people hijack your nervous system before breakfast. Charging your phone a few steps away from your pillow cuts midnight scrolling dramatically.',
+      '### Turn off non-human notifications',
+      'Keep alerts on for real humans—family, roommates, lab partners, project teams. Mute algorithmically generated reminders, streak nudges, and promotional pings that just pull you back into loops.',
+      '### Replace passive scrolling with one active break',
+      'Whenever boredom hits between classes, try a tiny active swap: a ten-minute walk, tea with a friend, stretching, reading five pages, or checking a calm, finite page instead of an endless feed. If you are also dealing with hostel fatigue, read our honest guide at othrhalff.in/blog/dealing-with-hostel-loneliness-and-exam-burnout.'
+    ],
+    faqs: [
+      {
+        question: 'Can I do a digital detox while still keeping WhatsApp and college groups?',
+        answer: 'Yes. Mute noisy non-urgent groups, disable non-human promotional alerts, and set strict daily limits only on infinite-scroll entertainment apps.'
+      },
+      {
+        question: 'How long does it take to break automatic doomscrolling?',
+        answer: 'Even one week of moving distracting apps off your home screen and charging your phone away from your bed noticeably lowers mindless checking.'
+      },
+      {
+        question: 'What is a healthy replacement for late-night scrolling in a hostel?',
+        answer: 'Low-stimulation wind-downs like soft music, a short paperback chapter, stretching, or writing tomorrow’s top three tasks on paper.'
+      }
+    ]
   }
 ];
 

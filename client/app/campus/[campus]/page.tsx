@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { campusList } from '../../../src/seo/data/campuses';
+import { getCampusEditorialCopy } from '../../../src/seo/data/campusCopy';
 import CampusPageClient from './client';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 
 function getCampusBySlug(slug: string) {
   const normalized = (slug || '').toLowerCase().trim();
-  return campusList.find(c => c.slug.toLowerCase() === normalized);
+  return campusList.find((c) => c.slug.toLowerCase() === normalized);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,22 +22,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `Othrhalff ${campus.name} – Campus Community & Anonymous Confessions`;
-  const ogSubtitle = `Find people from your own college in ${campus.location}`;
-  const ogImageUrl = `https://www.othrhalff.in/api/og?title=${encodeURIComponent(campus.name)}&subtitle=${encodeURIComponent(ogSubtitle)}&type=campus`;
-  const ogDescription = `Find people from your own college in ${campus.location} — study partners, gym buddies, anonymous confessions, and real friendships on Othrhalff.`;
-  const description = ogDescription;
+  const copy = getCampusEditorialCopy(campus);
+  const url = `https://www.othrhalff.in/campus/${campus.slug}`;
+  const ogSubtitle = copy.tagline;
+  const ogImageUrl = `https://www.othrhalff.in/api/og?title=${encodeURIComponent(
+    campus.shortName
+  )}&subtitle=${encodeURIComponent(ogSubtitle)}&category=${encodeURIComponent(
+    copy.eyebrow.toUpperCase()
+  )}&type=campus`;
 
   return {
-    title,
-    description,
+    title: copy.seoTitle,
+    description: copy.seoDescription,
+    keywords: copy.keywords,
     alternates: {
-      canonical: `https://www.othrhalff.in/campus/${campus.slug}`,
+      canonical: url,
     },
     openGraph: {
-      title,
-      description: ogDescription,
-      url: `https://www.othrhalff.in/campus/${campus.slug}`,
+      title: copy.seoTitle,
+      description: copy.seoDescription,
+      url,
       type: 'website',
       images: [
         {
@@ -49,15 +54,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${campus.name} Community, Confessions & Campus Chat`,
-      description: `Anonymous confessions, campus-only matching, and student chat for ${campus.name} students on Othrhalff.`,
+      title: copy.seoTitle,
+      description: copy.seoDescription,
       images: [ogImageUrl],
     },
   };
 }
 
 export async function generateStaticParams() {
-  return campusList.map(campus => ({ campus: campus.slug }));
+  return campusList.map((campus) => ({ campus: campus.slug }));
 }
 
 export default function Page({ params }: Props) {
@@ -66,17 +71,21 @@ export default function Page({ params }: Props) {
     notFound();
   }
 
+  const copy = getCampusEditorialCopy(campus);
+  const url = `https://www.othrhalff.in/campus/${campus.slug}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
-        name: `Othrhalff ${campus.name} Campus Hub`,
-        description: `Campus connections, 1-on-1 video chats, and anonymous confessions for ${campus.name} students.`,
-        url: `https://www.othrhalff.in/campus/${campus.slug}`,
+        name: copy.seoTitle,
+        description: copy.seoDescription,
+        url,
         about: {
           '@type': 'CollegeOrUniversity',
           name: campus.name,
+          alternateName: campus.shortName,
           address: {
             '@type': 'PostalAddress',
             addressLocality: campus.location,
@@ -102,10 +111,21 @@ export default function Page({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 3,
-            name: campus.name,
-            item: `https://www.othrhalff.in/campus/${campus.slug}`,
+            name: campus.shortName,
+            item: url,
           },
         ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: copy.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
       },
     ],
   };

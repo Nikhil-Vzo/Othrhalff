@@ -96,11 +96,11 @@ export default function Page({ params }: Props) {
       {
         '@type': 'DiscussionForumPosting',
         headline: `${campus.name} Anonymous Campus Confession Hub`,
-        articleBody: `Real-time anonymous discussions, confessions, and campus polls from verified ${campus.name} students.`,
+        articleBody: `Anonymous campus discussions, confessions, and student topics around ${campus.name} in ${campus.location}.`,
         url: `https://www.othrhalff.in/tea/${campus.slug}`,
         author: {
           '@type': 'Organization',
-          name: 'Othrhalff Verified Campus Community',
+          name: 'Othrhalff Campus Community',
         },
         publisher: {
           '@type': 'Organization',

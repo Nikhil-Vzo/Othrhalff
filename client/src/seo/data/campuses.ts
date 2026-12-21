@@ -998,5 +998,259 @@ export const campusList: CampusData[] = [
     type: 'Private',
     studentsCount: '3,000+',
     popularTopics: ['Academic City Block', 'Manipal Food Court', 'Chrysalis Fest', 'Silicon Oasis Hangouts', 'Sports Arena']
+  },
+
+  // ==============================================================================
+  // INDIA — CHHATTISGARH LAUNCH & TOP NATIONAL CAMPUSES (25 NEW)
+  // ==============================================================================
+  {
+    slug: 'iit-bhilai',
+    name: 'Indian Institute of Technology (IIT) Bhilai',
+    shortName: 'IIT Bhilai',
+    location: 'Kutelabhatta, Bhilai, Chhattisgarh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '1,500+',
+    popularTopics: ['Kutelabhatta Campus', 'Kanhar Hostel', 'Meraz Tech Fest', 'Central Library', 'Bhilai Chai Runs']
+  },
+  {
+    slug: 'iiit-naya-raipur',
+    name: 'International Institute of Information Technology (IIIT) Naya Raipur',
+    shortName: 'IIIT NR',
+    location: 'Naya Raipur, Chhattisgarh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '1,200+',
+    popularTopics: ['Atal Nagar Campus', 'Technovate Fest', 'Hostel Blocks', 'Naya Raipur Lake', 'Night Canteen']
+  },
+  {
+    slug: 'iim-raipur',
+    name: 'Indian Institute of Management (IIM) Raipur',
+    shortName: 'IIM Raipur',
+    location: 'Atal Nagar, Raipur, Chhattisgarh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '1,000+',
+    popularTopics: ['Atal Nagar Campus', 'Equinox Fest', 'Case Comp Squads', 'Hostel Lawns', 'Late Night Chai']
+  },
+  {
+    slug: 'prsu-raipur',
+    name: 'Pt. Ravishankar Shukla University (PRSU)',
+    shortName: 'PRSU',
+    location: 'Raipur, Chhattisgarh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '12,000+',
+    popularTopics: ['GE Road Gate', 'PRSU Library', 'Department Lawns', 'University Canteen', 'Youth Festival']
+  },
+  {
+    slug: 'ggu-bilaspur',
+    name: 'Guru Ghasidas Vishwavidyalaya (GGU)',
+    shortName: 'GGU Bilaspur',
+    location: 'Bilaspur, Chhattisgarh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '10,000+',
+    popularTopics: ['Koni Campus', 'Central Library', 'Equilibrio Fest', 'Bilaspur Food Streets', 'Hostel Adda']
+  },
+  {
+    slug: 'kalinga-university-raipur',
+    name: 'Kalinga University, Raipur',
+    shortName: 'Kalinga Univ',
+    location: 'Naya Raipur, Chhattisgarh',
+    country: 'India',
+    type: 'Private',
+    studentsCount: '8,000+',
+    popularTopics: ['Kotni Campus', 'Kalinga Food Court', 'Annual Fest', 'Sports Ground', 'Naya Raipur Buses']
+  },
+  {
+    slug: 'op-jindal-university-raigarh',
+    name: 'OP Jindal University (OPJU)',
+    shortName: 'OPJU',
+    location: 'Punjipathra, Raigarh, Chhattisgarh',
+    country: 'India',
+    type: 'Private',
+    studentsCount: '3,500+',
+    popularTopics: ['Punjipathra Campus', 'Technorollix Fest', 'Hostel Mess', 'Engineering Labs', 'Sports Complex']
+  },
+  {
+    slug: 'nit-trichy',
+    name: 'National Institute of Technology Tiruchirappalli (NIT Trichy)',
+    shortName: 'NIT Trichy',
+    location: 'Tiruchirappalli, Tamil Nadu',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '6,500+',
+    popularTopics: ['Festember', 'Pragyan', 'Coke Station', 'Barn Hall', 'Buhari Nights']
+  },
+  {
+    slug: 'nit-surathkal',
+    name: 'National Institute of Technology Karnataka (NITK Surathkal)',
+    shortName: 'NITK Surathkal',
+    location: 'Surathkal, Mangaluru, Karnataka',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '6,000+',
+    popularTopics: ['NITK Beach', 'Lighthouse Point', 'Incident Fest', 'Food Court', 'Nandini Parlour']
+  },
+  {
+    slug: 'nit-warangal',
+    name: 'National Institute of Technology Warangal (NITW)',
+    shortName: 'NIT Warangal',
+    location: 'Warangal, Telangana',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '6,200+',
+    popularTopics: ['SpringSpree', 'Technozion', 'Time Square', 'Mega Hostel', 'Canteen Chai']
+  },
+  {
+    slug: 'nit-rourkela',
+    name: 'National Institute of Technology Rourkela (NITR)',
+    shortName: 'NIT Rourkela',
+    location: 'Rourkela, Odisha',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '7,000+',
+    popularTopics: ['NITRutsav', 'SAC Circle', 'Jo’z Canteen', 'Back Post', 'Lake Side']
+  },
+  {
+    slug: 'iiit-hyderabad',
+    name: 'International Institute of Information Technology Hyderabad (IIITH)',
+    shortName: 'IIIT Hyderabad',
+    location: 'Gachibowli, Hyderabad, Telangana',
+    country: 'India',
+    type: 'Deemed',
+    studentsCount: '2,200+',
+    popularTopics: ['Felicity Fest', 'Vindhya Canteen', 'JC Night Chai', 'Bakul Hostel', 'DLF Gachibowli']
+  },
+  {
+    slug: 'dtu-delhi',
+    name: 'Delhi Technological University (DTU)',
+    shortName: 'DTU',
+    location: 'Rohini, New Delhi',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '13,000+',
+    popularTopics: ['Engifest', 'OAT Steps', 'Bawana Road', 'MicMac Canteen', 'Raj Soin Hall']
+  },
+  {
+    slug: 'nsut-delhi',
+    name: 'Netaji Subhas University of Technology (NSUT)',
+    shortName: 'NSUT',
+    location: 'Dwarka, New Delhi',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '8,500+',
+    popularTopics: ['Moksha Fest', 'Fountain Lawn', 'Mini Zayca', 'Vegas Mall', 'Admin Block']
+  },
+  {
+    slug: 'jnu-delhi',
+    name: 'Jawaharlal Nehru University (JNU)',
+    shortName: 'JNU',
+    location: 'New Delhi',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '9,000+',
+    popularTopics: ['Ganga Dhaba', 'Parthasarathy Rocks', 'Central Library', 'Teflas', 'Late Night Debates']
+  },
+  {
+    slug: 'bhu-varanasi',
+    name: 'Banaras Hindu University (BHU)',
+    shortName: 'BHU',
+    location: 'Varanasi, Uttar Pradesh',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '30,000+',
+    popularTopics: ['Lanka Gate', 'VT Temple', 'Hyderabad Gate', 'Central Library', 'Ghat Evenings']
+  },
+  {
+    slug: 'jadavpur-university',
+    name: 'Jadavpur University (JU)',
+    shortName: 'Jadavpur Univ',
+    location: 'Kolkata, West Bengal',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '12,000+',
+    popularTopics: ['AC Canteen', 'Milonda', 'Open Air Theatre', 'Sanskriti Fest', 'Green Zone']
+  },
+  {
+    slug: 'anna-university',
+    name: 'Anna University (CEG Guindy)',
+    shortName: 'Anna Univ',
+    location: 'Guindy, Chennai, Tamil Nadu',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '14,000+',
+    popularTopics: ['Techofes', 'Red Building', 'CEG Canteen', 'Guindy Walk', 'Vivek Audi']
+  },
+  {
+    slug: 'symbiosis-pune',
+    name: 'Symbiosis International University (SIU Pune)',
+    shortName: 'Symbiosis Pune',
+    location: 'Lavale & Viman Nagar, Pune, Maharashtra',
+    country: 'India',
+    type: 'Deemed',
+    studentsCount: '18,000+',
+    popularTopics: ['Lavale Hills', 'Viman Nagar Cafes', 'Symbhav Fest', 'Amphitheatre', 'Campus Chai']
+  },
+  {
+    slug: 'nmims-mumbai',
+    name: 'SVKM’s NMIMS University, Mumbai',
+    shortName: 'NMIMS Mumbai',
+    location: 'Vile Parle, Mumbai, Maharashtra',
+    country: 'India',
+    type: 'Deemed',
+    studentsCount: '14,000+',
+    popularTopics: ['Vile Parle West', 'Glass Building', 'Mithibai Lane', 'Vaikunthlal Road', 'Fest Season']
+  },
+  {
+    slug: 'thapar-university',
+    name: 'Thapar Institute of Engineering & Technology',
+    shortName: 'Thapar',
+    location: 'Patiala, Punjab',
+    country: 'India',
+    type: 'Deemed',
+    studentsCount: '10,500+',
+    popularTopics: ['Saturnalia', 'COS Complex', 'Jaggu Canteen', 'Nava Nalanda Library', 'Skywalk']
+  },
+  {
+    slug: 'rvce-bengaluru',
+    name: 'RV College of Engineering (RVCE)',
+    shortName: 'RVCE',
+    location: 'Mysore Road, Bengaluru, Karnataka',
+    country: 'India',
+    type: 'Private',
+    studentsCount: '6,000+',
+    popularTopics: ['8th Mile Fest', 'Mingos Canteen', 'Mysore Road Metro', 'Coding Clubs', 'Quadrangle']
+  },
+  {
+    slug: 'coep-pune',
+    name: 'COEP Technological University',
+    shortName: 'COEP Pune',
+    location: 'Shivajinagar, Pune, Maharashtra',
+    country: 'India',
+    type: 'Government',
+    studentsCount: '5,500+',
+    popularTopics: ['MindSpark', 'Boat Club', 'Main Building', 'Mula River Side', 'FC Road']
+  },
+  {
+    slug: 'ashoka-university',
+    name: 'Ashoka University',
+    shortName: 'Ashoka Univ',
+    location: 'Sonipat, Haryana (Delhi NCR)',
+    country: 'India',
+    type: 'Private',
+    studentsCount: '2,800+',
+    popularTopics: ['Atrium Steps', 'Dhaba Nights', 'Banjaras Fest', 'Mess Lawn', 'Late Night Discussions']
+  },
+  {
+    slug: 'shiv-nadar-university',
+    name: 'Shiv Nadar Institution of Eminence (SNU)',
+    shortName: 'SNU',
+    location: 'Greater Noida, Uttar Pradesh',
+    country: 'India',
+    type: 'Private',
+    studentsCount: '4,200+',
+    popularTopics: ['D&H Lawn', 'Breeze Fest', 'Atrium Cafe', 'Central Library', 'Hostel Towers']
   }
 ];

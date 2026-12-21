@@ -1,0 +1,224 @@
+# Othrhalff — Full Machine-Readable Reference
+
+> Othrhalff (https://www.othrhalff.in) is a campus-focused web community covering 120 university hubs across 10 countries, 120 anonymous campus confession boards, 12 app comparisons, 16 personality archetypes (136 canonical compatibility pairs), and 35 student guides.
+
+## Platform Facts
+- Audience: University and college students (18+).
+- Sign-in: Google or email magic link (no .edu-only restriction). Public pages require no sign-in.
+- Anonymous confessions: Public display name and avatar are hidden on feed posts; moderation and reporting tools are provided.
+- Disclaimer: The campus archetype quiz and compatibility guides are informal reflection tools, independent of the official MBTI assessment.
+- Sitemap: https://www.othrhalff.in/sitemap.xml
+- RSS Feed: https://www.othrhalff.in/blog/feed.xml
+- Curated Summary: https://www.othrhalff.in/llms.txt
+- Student Q&A: https://www.othrhalff.in/reddit
+
+## App Comparisons (12)
+- [Othrhalff vs Yik Yak](https://www.othrhalff.in/vs/yikyak): Yik Yak uses a verified .edu address for college feeds. OthrHalff lets you choose a campus after Google or email sign-in and offers a separate Global feed.
+- [Othrhalff vs Fizz](https://www.othrhalff.in/vs/fizz): Fizz combines community posts with a marketplace. OthrHalff focuses on college profiles, anonymous confessions and conversations between students.
+- [Othrhalff vs Jodel](https://www.othrhalff.in/vs/jodel): Jodel centres anonymous posts around your location. OthrHalff organises campus conversations by the college you choose and offers a Global view.
+- [Othrhalff vs Whisper](https://www.othrhalff.in/vs/whisper): Compare the original Whisper app’s anonymous posts and interest groups with OthrHalff campus confessions, global posts and student profiles.
+- [Othrhalff vs Omegle](https://www.othrhalff.in/vs/omegle): Omegle stopped operating in November 2023. Compare its random chat format with OthrHalff accounts, campus profiles, confessions and student chat.
+- [Othrhalff vs OmeTV](https://www.othrhalff.in/vs/ometv): OmeTV offers random video conversations and optional account features. OthrHalff gives adult students campus feeds and profile matching before a chat.
+- [Othrhalff vs Azar](https://www.othrhalff.in/vs/azar): Azar offers video discovery with paid options for certain filters. Compare that with OthrHalff campus selection, interests and chat for students.
+- [Othrhalff vs Monkey](https://www.othrhalff.in/vs/monkey): Monkey includes random video and Squad chat with a friend. OthrHalff offers a campus directory, college conversations and individual matches.
+- [Othrhalff vs Tinder](https://www.othrhalff.in/vs/tinder): Tinder U focuses dating discovery on students at eligible schools. OthrHalff adds campus boards, friendship preferences and study partner discovery.
+- [Othrhalff vs Bumble](https://www.othrhalff.in/vs/bumble): Compare Bumble’s opening messages with OthrHalff campus questions, shared interests and student profiles. See examples for a date or a first campus meetup.
+- [Othrhalff vs Hinge](https://www.othrhalff.in/vs/hinge): Hinge lets people like a specific photo or prompt and add a comment. OthrHalff gives students campus profiles, shared interests and public conversations.
+- [Othrhalff vs Discord](https://www.othrhalff.in/vs/discord): Discord organises ongoing discussion into servers and channels. OthrHalff helps students discover campus communities and people before they have a group link.
+
+## Campus Personality Archetypes (16)
+- [INFP — The Idealist Dreamer](https://www.othrhalff.in/vibe/infp): Craves poetic emotional depth, quiet loyalty, and genuine authenticity.
+- [INTJ — The Mastermind Strategist](https://www.othrhalff.in/vibe/intj): Values intellectual banter, direct communication, and ambitious mutual growth.
+- [ENFP — The Spark Visionary](https://www.othrhalff.in/vibe/enfp): Brings infectious curiosity, magnetic warmth, and endless creative exploration.
+- [INFJ — The Soul Guardian](https://www.othrhalff.in/vibe/infj): Perceptive, deeply loyal, seeking rare emotional and spiritual synchronicity.
+- [INTP — The Logic Alchemist](https://www.othrhalff.in/vibe/intp): Fascinated by theories, obscure knowledge, and calm, unpretentious companionship.
+- [ENTP — The Playful Provocateur](https://www.othrhalff.in/vibe/entp): Witty, quick-tongued, and energized by spirited debates and innovative chaos.
+- [ENFJ — The Magnetic Mentor](https://www.othrhalff.in/vibe/enfj): Radiates warmth, empathy, and inspires those around them to reach their highest self.
+- [ENTJ — The Power Architect](https://www.othrhalff.in/vibe/entj): Driven, decisive, and seeking a dynamic collaborator to conquer life’s biggest goals with.
+- [ISFP — The Aesthetic Soul](https://www.othrhalff.in/vibe/isfp): Living in the sensory moment, deeply authentic, with an effortless aesthetic eye.
+- [ISTP — The Quiet Artisan](https://www.othrhalff.in/vibe/istp): Cool-headed, hands-on, and loves practical adventures without unnecessary drama.
+- [ESFP — The Radiance Star](https://www.othrhalff.in/vibe/esfp): Life of the party, bringing spontaneous laughter and vibrant energy to every room.
+- [ESTP — The Dynamic Thrill-Seeker](https://www.othrhalff.in/vibe/estp): Action-oriented, charismatic, and thrives in high-adrenaline moments.
+- [ISFJ — The Quiet Protector](https://www.othrhalff.in/vibe/isfj): Reliable, attentive, and remembers every small detail that makes you smile.
+- [ISTJ — The Rock-Solid Pillar](https://www.othrhalff.in/vibe/istj): Dependable, steady, and stands firmly by their promises through thick and thin.
+- [ESFJ — The Social Luminary](https://www.othrhalff.in/vibe/esfj): Brings people together, creates harmony, and showers partners with heartfelt care.
+- [ESTJ — The Steadfast Captain](https://www.othrhalff.in/vibe/estj): Clear, capable, and builds stable, thriving partnerships with direct communication.
+
+## Student Guides & Blog (35)
+- [Why swiping feels like homework after a week of lectures](https://www.othrhalff.in/blog/why-swipe-apps-failed-college-students) (Campus Culture): If every match starts with “hey” and goes nowhere, try a different profile, a smaller goal and a better reason to send the first message.
+- [How to find a study partner when you know nobody in class](https://www.othrhalff.in/blog/how-to-find-study-partners-in-college) (Guides): Use these three messages to find a study partner after a lecture, in a class chat or on OthrHalff. Includes a simple plan for a first exam circle.
+- [What makes a campus confession worth replying to?](https://www.othrhalff.in/blog/anonymous-campus-confessions-culture) (Campus Culture): Read three fictional college confessions before and after editing. Learn to invite replies without naming classmates or turning uncertainty into gossip.
+- [What happens to a 24-hour story after the day ends?](https://www.othrhalff.in/blog/zero-clout-anxiety-disappearing-stories) (Product): See how the Sparx feed works, what a 24-hour window means and which details to leave out before sharing a campus moment.
+- [How to make friends in college after groups have formed](https://www.othrhalff.in/blog/how-to-make-friends-in-college-without-feeling-awkward) (Guides): Joining college late or switching sections? Try a first conversation, a second meeting and a low-pressure way to join an existing group.
+- [How to meet students outside your department](https://www.othrhalff.in/blog/student-connections-in-2026-reinvented) (Campus Culture): Build a small cross-department project with a message a stranger can answer, a fair split of work and a useful way to stay in touch.
+- [How to write a college bio someone can actually reply to](https://www.othrhalff.in/blog/gen-z-wants-2026-beyond-algorithm) (Campus Culture): Turn three generic profile lines into invitations. See sample bios for a commuter, a music fan and a student looking for a project partner.
+- [How to run a listening night on Sparx FM](https://www.othrhalff.in/blog/sparx-fm-the-rise-of-24-7-campus-radio) (Product): Plan a shared listening night with a three-song theme, a request queue and prompts for classmates who would rather listen than speak.
+- [Your first weekend at college in Raipur or Bhilai](https://www.othrhalff.in/blog/chhattisgarh-college-guide-nit-raipur-amity-iit-bhilai) (Campus Culture): Find a photography club, compare society commitments and plan the journey home. A student guide to NIT Raipur, Amity Raipur and IIT Bhilai.
+- [Looking for an Omegle alternative in India? Start with the kind of chat](https://www.othrhalff.in/blog/safe-omegle-alternative-for-college-students-india) (Guides): Compare text, campus boards and random video after Omegle. Check who can reach you, when the camera starts and how to leave a chat.
+- [How to use a college confession page in India](https://www.othrhalff.in/blog/anonymous-college-confessions-india-guide) (Campus Culture): Choose a campus or global audience, edit identifying details and decide when to report a post. Includes a before-and-after example.
+- [Yik Yak and Fizz alternatives for students in India](https://www.othrhalff.in/blog/yik-yak-and-fizz-alternatives-for-college-students) (Campus Culture): Have an Indian college email? Compare Yik Yak eligibility, Fizz communities, Jodel, Discord and OthrHalff before choosing a campus app.
+- [Which app should you use to make friends in college in India?](https://www.othrhalff.in/blog/best-apps-to-make-friends-in-college-india) (Guides): Choose an app for a study partner, campus event or regular group chat. Compare OthrHalff, Discord and dating apps with a simple one-week test.
+- [OmeTV, Azar or Monkey? What to check before opening your camera](https://www.othrhalff.in/blog/random-video-chat-alternatives-ometv-azar-monkey-safety) (Guides): Compare OmeTV friends, Azar filter costs and Monkey Squad video. Use a short camera and privacy checklist before your first conversation.
+- [Freshers’ week without the pressure to meet everyone](https://www.othrhalff.in/blog/how-to-survive-freshers-week-and-find-your-circle) (Guides): A five-day plan for new students, including campus shortcuts, club trials and a first invitation you can send before the weekend.
+- [Feeling lonely in a hostel during exams? A plan for tonight](https://www.othrhalff.in/blog/dealing-with-hostel-loneliness-and-exam-burnout) (Mental Health): Small ways to ask for company, make revision manageable and find support when exam season feels isolating in a college hostel.
+- [Jodel, Whisper and campus boards through one lost-key story](https://www.othrhalff.in/blog/jodel-whisper-anonymous-campus-boards-compared) (Campus Culture): See how local, interest-based and campus communities reach different people. Learn what happened to Whisper and where to post a college question.
+- [How to find your campus personality archetype](https://www.othrhalff.in/blog/find-your-campus-personality-archetype-guide) (Personality): Think back to your last free hour, a group assignment and a cancelled plan. These three moments can tell you which campus activities to try next.
+- [What can a four-question personality quiz tell you?](https://www.othrhalff.in/blog/personality-test-for-college-students-guide) (Personality): See how the four answers become a personality code, where a quick quiz can mislead you and how to turn your result into a useful conversation.
+- [All 16 personality types in one college festival](https://www.othrhalff.in/blog/mbti-personality-types-explained-for-students) (Personality): Learn what the four letters mean and meet all 16 types through one college festival, from the first idea to the final clean-up.
+- [Making friends in college at your own pace](https://www.othrhalff.in/blog/introvert-vs-extrovert-making-friends-in-college) (Personality): Three ways to turn a brief campus meeting into a second conversation, with invitations for quiet days, busy days and the days in between.
+- [INFP, INTJ, ENFP and INFJ friendships after class](https://www.othrhalff.in/blog/infp-intj-enfp-infj-campus-compatibility-guide) (Personality): Read a group chat four ways and learn how to turn a vague invitation into a plan that works for quieter and more outgoing friends.
+- [How to find a study partner before exam week](https://www.othrhalff.in/blog/best-study-partner-by-personality-type) (Personality): Try a 30-minute study session before committing to a revision schedule. Use a sample invitation, a timed exercise and an easy follow-up.
+- [Does personality matching help you make friends?](https://www.othrhalff.in/blog/why-personality-matching-beats-random-swiping) (Personality): Compare two student profiles, turn a personality label into a better opening message and decide when a match is worth following up.
+- [ENTP, INTP, ENTJ and ENFJ in a group project](https://www.othrhalff.in/blog/entp-intp-entj-enfj-college-dynamics) (Personality): A practical meeting plan for student teams that keep debating ideas, from collecting objections to agreeing who will finish the first draft.
+- [ISFP, ISTP, ESFP and ESTP at your first college club](https://www.othrhalff.in/blog/isfp-istp-esfp-estp-college-life-guide) (Personality): Try a creative, technical, social or hands-on club role in one afternoon. Four small experiments help you decide where to spend your semester.
+- [ISFJ, ISTJ, ESFJ and ESTJ friendships beyond the group chat](https://www.othrhalff.in/blog/isfj-istj-esfj-estj-campus-friendships) (Personality): Share the work of planning birthdays, hostel dinners and weekend trips so the friend who organises everything gets to enjoy the plan too.
+- [7 Real Signs Someone Likes You in College (Without Overthinking Every Text)](https://www.othrhalff.in/blog/signs-someone-likes-you-in-college-without-making-it-weird) (Campus Culture): Wondering if a classmate likes you back? Look past confusing mixed signals and spot 7 realistic signs someone genuinely enjoys spending time with you on campus.
+- [How to Text Your College Crush: 20 Natural First Messages That Never Feel Cringe](https://www.othrhalff.in/blog/how-to-text-your-college-crush-first-message-ideas) (Guides): Skip the boring hey. Use 20 natural, low-pressure first text ideas for college classmates, club peers, and campus crushes that actually spark replies.
+- [Late-Night Exam Prep for Hostel Students: How to Survive Without Burning Out](https://www.othrhalff.in/blog/late-night-exam-prep-tips-for-hostel-students) (Guides): Practical late-night study routines, snack ideas, quiet-hour habits, and realistic pacing tips for hostel students trying to clear exams without wrecking their sleep.
+- [12 Things Every College Freshman Wishes They Knew in Semester One](https://www.othrhalff.in/blog/things-every-college-freshman-wishes-they-knew) (Campus Culture): From hostel friendships and attendance traps to clubs, skills, and budgeting—12 honest lessons senior students wish they heard during their first semester.
+- [Best Free Apps & Web Tools Every College Student in India Actually Uses](https://www.othrhalff.in/blog/best-free-apps-every-college-student-india-needs) (Guides): A clean, practical list of genuinely free apps and web tools for Indian college students—covering notes, focus, coding, expenses, reading, and campus community.
+- [Why Gen Z Is Quietly Leaving Public Feeds for Small Group Chats & Campus Spaces](https://www.othrhalff.in/blog/why-gen-z-prefers-small-group-chats-over-social-media) (Campus Culture): Public posting feels more performative than ever. Explore the shift toward cozy web spaces, small group chats, anonymous boards, and campus-sized communities.
+- [How to Find a Gym Partner or Workout Buddy in College (Even as a Beginner)](https://www.othrhalff.in/blog/how-to-find-a-gym-partner-or-workout-buddy-in-college) (Guides): Going to the college gym alone feels intimidating at first. Learn how to find a dependable workout buddy, match schedules, and stay consistent all semester.
+- [A Realistic Digital Detox for University Students (Without Deleting Every App)](https://www.othrhalff.in/blog/digital-detox-and-screen-time-tips-for-university-students) (Mental Health): You cannot ditch your phone when timetables, notes, and UPI live on it. Here is a realistic reset to cut doomscrolling and reclaim your attention during college.
+
+## University Campus Hubs & Confession Boards (120)
+
+### United States (12)
+- New York University (NYU) (New York City, New York): [Hub](https://www.othrhalff.in/campus/nyu) | [Confessions](https://www.othrhalff.in/tea/nyu)
+- University of California, Los Angeles (UCLA) (Los Angeles, California): [Hub](https://www.othrhalff.in/campus/ucla) | [Confessions](https://www.othrhalff.in/tea/ucla)
+- University of Southern California (USC) (Los Angeles, California): [Hub](https://www.othrhalff.in/campus/usc) | [Confessions](https://www.othrhalff.in/tea/usc)
+- University of Texas at Austin (UT Austin) (Austin, Texas): [Hub](https://www.othrhalff.in/campus/ut-austin) | [Confessions](https://www.othrhalff.in/tea/ut-austin)
+- Harvard University (Cambridge, Massachusetts): [Hub](https://www.othrhalff.in/campus/harvard) | [Confessions](https://www.othrhalff.in/tea/harvard)
+- Stanford University (Stanford, California): [Hub](https://www.othrhalff.in/campus/stanford) | [Confessions](https://www.othrhalff.in/tea/stanford)
+- University of California, Berkeley (UC Berkeley) (Berkeley, California): [Hub](https://www.othrhalff.in/campus/uc-berkeley) | [Confessions](https://www.othrhalff.in/tea/uc-berkeley)
+- Columbia University (New York City, New York): [Hub](https://www.othrhalff.in/campus/columbia) | [Confessions](https://www.othrhalff.in/tea/columbia)
+- University of Michigan (UMich) (Ann Arbor, Michigan): [Hub](https://www.othrhalff.in/campus/umich) | [Confessions](https://www.othrhalff.in/tea/umich)
+- University of Illinois Urbana-Champaign (UIUC) (Urbana-Champaign, Illinois): [Hub](https://www.othrhalff.in/campus/uiuc) | [Confessions](https://www.othrhalff.in/tea/uiuc)
+- University of Florida (UF) (Gainesville, Florida): [Hub](https://www.othrhalff.in/campus/uf) | [Confessions](https://www.othrhalff.in/tea/uf)
+- Georgia Institute of Technology (Georgia Tech) (Atlanta, Georgia): [Hub](https://www.othrhalff.in/campus/gatech) | [Confessions](https://www.othrhalff.in/tea/gatech)
+
+### United Kingdom (11)
+- University of Oxford (Oxford, United Kingdom): [Hub](https://www.othrhalff.in/campus/oxford) | [Confessions](https://www.othrhalff.in/tea/oxford)
+- University of Cambridge (Cambridge, United Kingdom): [Hub](https://www.othrhalff.in/campus/cambridge) | [Confessions](https://www.othrhalff.in/tea/cambridge)
+- Imperial College London (London, United Kingdom): [Hub](https://www.othrhalff.in/campus/imperial) | [Confessions](https://www.othrhalff.in/tea/imperial)
+- University College London (UCL) (London, United Kingdom): [Hub](https://www.othrhalff.in/campus/ucl) | [Confessions](https://www.othrhalff.in/tea/ucl)
+- London School of Economics (LSE) (London, United Kingdom): [Hub](https://www.othrhalff.in/campus/lse) | [Confessions](https://www.othrhalff.in/tea/lse)
+- King’s College London (KCL) (London, United Kingdom): [Hub](https://www.othrhalff.in/campus/kcl) | [Confessions](https://www.othrhalff.in/tea/kcl)
+- University of Edinburgh (Edinburgh, Scotland): [Hub](https://www.othrhalff.in/campus/edinburgh) | [Confessions](https://www.othrhalff.in/tea/edinburgh)
+- University of Manchester (Manchester, United Kingdom): [Hub](https://www.othrhalff.in/campus/manchester) | [Confessions](https://www.othrhalff.in/tea/manchester)
+- University of Warwick (Coventry, United Kingdom): [Hub](https://www.othrhalff.in/campus/warwick) | [Confessions](https://www.othrhalff.in/tea/warwick)
+- University of Bristol (Bristol, United Kingdom): [Hub](https://www.othrhalff.in/campus/bristol) | [Confessions](https://www.othrhalff.in/tea/bristol)
+- University of Leeds (Leeds, United Kingdom): [Hub](https://www.othrhalff.in/campus/leeds) | [Confessions](https://www.othrhalff.in/tea/leeds)
+
+### Canada (10)
+- University of Toronto (U of T) (Toronto, Ontario): [Hub](https://www.othrhalff.in/campus/uoft) | [Confessions](https://www.othrhalff.in/tea/uoft)
+- McGill University (Montreal, Quebec): [Hub](https://www.othrhalff.in/campus/mcgill) | [Confessions](https://www.othrhalff.in/tea/mcgill)
+- University of British Columbia (UBC) (Vancouver, British Columbia): [Hub](https://www.othrhalff.in/campus/ubc) | [Confessions](https://www.othrhalff.in/tea/ubc)
+- University of Waterloo (Waterloo, Ontario): [Hub](https://www.othrhalff.in/campus/waterloo) | [Confessions](https://www.othrhalff.in/tea/waterloo)
+- McMaster University (Hamilton, Ontario): [Hub](https://www.othrhalff.in/campus/mcmaster) | [Confessions](https://www.othrhalff.in/tea/mcmaster)
+- Western University (London, Ontario): [Hub](https://www.othrhalff.in/campus/western) | [Confessions](https://www.othrhalff.in/tea/western)
+- Queen’s University (Kingston, Ontario): [Hub](https://www.othrhalff.in/campus/queens) | [Confessions](https://www.othrhalff.in/tea/queens)
+- University of Alberta (UAlberta) (Edmonton, Alberta): [Hub](https://www.othrhalff.in/campus/ualberta) | [Confessions](https://www.othrhalff.in/tea/ualberta)
+- Simon Fraser University (SFU) (Burnaby, British Columbia): [Hub](https://www.othrhalff.in/campus/sfu) | [Confessions](https://www.othrhalff.in/tea/sfu)
+- University of Calgary (UCalgary) (Calgary, Alberta): [Hub](https://www.othrhalff.in/campus/ucalgary) | [Confessions](https://www.othrhalff.in/tea/ucalgary)
+
+### Australia (10)
+- University of Sydney (USYD) (Sydney, New South Wales): [Hub](https://www.othrhalff.in/campus/usyd) | [Confessions](https://www.othrhalff.in/tea/usyd)
+- University of Melbourne (UniMelb) (Melbourne, Victoria): [Hub](https://www.othrhalff.in/campus/unimelb) | [Confessions](https://www.othrhalff.in/tea/unimelb)
+- UNSW Sydney (University of New South Wales) (Sydney, New South Wales): [Hub](https://www.othrhalff.in/campus/unsw) | [Confessions](https://www.othrhalff.in/tea/unsw)
+- Monash University (Melbourne, Victoria): [Hub](https://www.othrhalff.in/campus/monash) | [Confessions](https://www.othrhalff.in/tea/monash)
+- University of Queensland (UQ) (Brisbane, Queensland): [Hub](https://www.othrhalff.in/campus/uq) | [Confessions](https://www.othrhalff.in/tea/uq)
+- Australian National University (ANU) (Canberra, ACT): [Hub](https://www.othrhalff.in/campus/anu) | [Confessions](https://www.othrhalff.in/tea/anu)
+- University of Western Australia (UWA) (Perth, Western Australia): [Hub](https://www.othrhalff.in/campus/uwa) | [Confessions](https://www.othrhalff.in/tea/uwa)
+- University of Adelaide (Adelaide, South Australia): [Hub](https://www.othrhalff.in/campus/adelaide) | [Confessions](https://www.othrhalff.in/tea/adelaide)
+- University of Technology Sydney (UTS) (Sydney, New South Wales): [Hub](https://www.othrhalff.in/campus/uts) | [Confessions](https://www.othrhalff.in/tea/uts)
+- RMIT University (Melbourne, Victoria): [Hub](https://www.othrhalff.in/campus/rmit) | [Confessions](https://www.othrhalff.in/tea/rmit)
+
+### India (51)
+- Amity University Noida (Noida, Uttar Pradesh): [Hub](https://www.othrhalff.in/campus/amity-noida) | [Confessions](https://www.othrhalff.in/tea/amity-noida)
+- Amity University Raipur (Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/amity-raipur) | [Confessions](https://www.othrhalff.in/tea/amity-raipur)
+- Amity University Gurgaon (Gurgaon, Haryana): [Hub](https://www.othrhalff.in/campus/amity-gurgaon) | [Confessions](https://www.othrhalff.in/tea/amity-gurgaon)
+- Amity University Jaipur (Jaipur, Rajasthan): [Hub](https://www.othrhalff.in/campus/amity-jaipur) | [Confessions](https://www.othrhalff.in/tea/amity-jaipur)
+- Amity University Lucknow (Lucknow, Uttar Pradesh): [Hub](https://www.othrhalff.in/campus/amity-lucknow) | [Confessions](https://www.othrhalff.in/tea/amity-lucknow)
+- Amity University Mumbai (Panvel, Mumbai): [Hub](https://www.othrhalff.in/campus/amity-mumbai) | [Confessions](https://www.othrhalff.in/tea/amity-mumbai)
+- Amity University Kolkata (New Town, Kolkata): [Hub](https://www.othrhalff.in/campus/amity-kolkata) | [Confessions](https://www.othrhalff.in/tea/amity-kolkata)
+- Sharda University (Greater Noida, Uttar Pradesh): [Hub](https://www.othrhalff.in/campus/sharda-university) | [Confessions](https://www.othrhalff.in/tea/sharda-university)
+- KIIT University (Kalinga Institute) (Bhubaneswar, Odisha): [Hub](https://www.othrhalff.in/campus/kiit-university) | [Confessions](https://www.othrhalff.in/tea/kiit-university)
+- NIT Raipur (Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/nit-raipur) | [Confessions](https://www.othrhalff.in/tea/nit-raipur)
+- AIIMS Raipur (Tatibandh, Raipur): [Hub](https://www.othrhalff.in/campus/aiims-raipur) | [Confessions](https://www.othrhalff.in/tea/aiims-raipur)
+- Hidayatullah National Law University (HNLU) (Naya Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/hnlu-raipur) | [Confessions](https://www.othrhalff.in/tea/hnlu-raipur)
+- Bhilai Institute of Technology (BIT Durg/Bhilai) (Durg/Bhilai, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/bit-durg) | [Confessions](https://www.othrhalff.in/tea/bit-durg)
+- SSIPMT Raipur (Mujgahan, Raipur): [Hub](https://www.othrhalff.in/campus/ssipmt-raipur) | [Confessions](https://www.othrhalff.in/tea/ssipmt-raipur)
+- CSVTU Bhilai (Bhilai, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/csvtu-bhilai) | [Confessions](https://www.othrhalff.in/tea/csvtu-bhilai)
+- MATS University Raipur (Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/mats-university) | [Confessions](https://www.othrhalff.in/tea/mats-university)
+- ITM University Raipur (Naya Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/itm-university-raipur) | [Confessions](https://www.othrhalff.in/tea/itm-university-raipur)
+- Delhi University (DU) (New Delhi, India): [Hub](https://www.othrhalff.in/campus/delhi-university) | [Confessions](https://www.othrhalff.in/tea/delhi-university)
+- IIT Delhi (New Delhi, India): [Hub](https://www.othrhalff.in/campus/iit-delhi) | [Confessions](https://www.othrhalff.in/tea/iit-delhi)
+- IIT Bombay (Mumbai, India): [Hub](https://www.othrhalff.in/campus/iit-bombay) | [Confessions](https://www.othrhalff.in/tea/iit-bombay)
+- BITS Pilani (Pilani, Rajasthan): [Hub](https://www.othrhalff.in/campus/bits-pilani) | [Confessions](https://www.othrhalff.in/tea/bits-pilani)
+- Christ University (Bengaluru, India): [Hub](https://www.othrhalff.in/campus/christ-university) | [Confessions](https://www.othrhalff.in/tea/christ-university)
+- Manipal University (MAHE) (Manipal, Karnataka): [Hub](https://www.othrhalff.in/campus/manipal-university) | [Confessions](https://www.othrhalff.in/tea/manipal-university)
+- VIT Vellore (Vellore, Tamil Nadu): [Hub](https://www.othrhalff.in/campus/vit-vellore) | [Confessions](https://www.othrhalff.in/tea/vit-vellore)
+- SRM Institute of Science and Technology (Kattankulathur, Chennai): [Hub](https://www.othrhalff.in/campus/srm-chennai) | [Confessions](https://www.othrhalff.in/tea/srm-chennai)
+- Lovely Professional University (LPU) (Phagwara, Punjab): [Hub](https://www.othrhalff.in/campus/lpu-punjab) | [Confessions](https://www.othrhalff.in/tea/lpu-punjab)
+- Indian Institute of Technology (IIT) Bhilai (Kutelabhatta, Bhilai, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/iit-bhilai) | [Confessions](https://www.othrhalff.in/tea/iit-bhilai)
+- International Institute of Information Technology (IIIT) Naya Raipur (Naya Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/iiit-naya-raipur) | [Confessions](https://www.othrhalff.in/tea/iiit-naya-raipur)
+- Indian Institute of Management (IIM) Raipur (Atal Nagar, Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/iim-raipur) | [Confessions](https://www.othrhalff.in/tea/iim-raipur)
+- Pt. Ravishankar Shukla University (PRSU) (Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/prsu-raipur) | [Confessions](https://www.othrhalff.in/tea/prsu-raipur)
+- Guru Ghasidas Vishwavidyalaya (GGU) (Bilaspur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/ggu-bilaspur) | [Confessions](https://www.othrhalff.in/tea/ggu-bilaspur)
+- Kalinga University, Raipur (Naya Raipur, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/kalinga-university-raipur) | [Confessions](https://www.othrhalff.in/tea/kalinga-university-raipur)
+- OP Jindal University (OPJU) (Punjipathra, Raigarh, Chhattisgarh): [Hub](https://www.othrhalff.in/campus/op-jindal-university-raigarh) | [Confessions](https://www.othrhalff.in/tea/op-jindal-university-raigarh)
+- National Institute of Technology Tiruchirappalli (NIT Trichy) (Tiruchirappalli, Tamil Nadu): [Hub](https://www.othrhalff.in/campus/nit-trichy) | [Confessions](https://www.othrhalff.in/tea/nit-trichy)
+- National Institute of Technology Karnataka (NITK Surathkal) (Surathkal, Mangaluru, Karnataka): [Hub](https://www.othrhalff.in/campus/nit-surathkal) | [Confessions](https://www.othrhalff.in/tea/nit-surathkal)
+- National Institute of Technology Warangal (NITW) (Warangal, Telangana): [Hub](https://www.othrhalff.in/campus/nit-warangal) | [Confessions](https://www.othrhalff.in/tea/nit-warangal)
+- National Institute of Technology Rourkela (NITR) (Rourkela, Odisha): [Hub](https://www.othrhalff.in/campus/nit-rourkela) | [Confessions](https://www.othrhalff.in/tea/nit-rourkela)
+- International Institute of Information Technology Hyderabad (IIITH) (Gachibowli, Hyderabad, Telangana): [Hub](https://www.othrhalff.in/campus/iiit-hyderabad) | [Confessions](https://www.othrhalff.in/tea/iiit-hyderabad)
+- Delhi Technological University (DTU) (Rohini, New Delhi): [Hub](https://www.othrhalff.in/campus/dtu-delhi) | [Confessions](https://www.othrhalff.in/tea/dtu-delhi)
+- Netaji Subhas University of Technology (NSUT) (Dwarka, New Delhi): [Hub](https://www.othrhalff.in/campus/nsut-delhi) | [Confessions](https://www.othrhalff.in/tea/nsut-delhi)
+- Jawaharlal Nehru University (JNU) (New Delhi): [Hub](https://www.othrhalff.in/campus/jnu-delhi) | [Confessions](https://www.othrhalff.in/tea/jnu-delhi)
+- Banaras Hindu University (BHU) (Varanasi, Uttar Pradesh): [Hub](https://www.othrhalff.in/campus/bhu-varanasi) | [Confessions](https://www.othrhalff.in/tea/bhu-varanasi)
+- Jadavpur University (JU) (Kolkata, West Bengal): [Hub](https://www.othrhalff.in/campus/jadavpur-university) | [Confessions](https://www.othrhalff.in/tea/jadavpur-university)
+- Anna University (CEG Guindy) (Guindy, Chennai, Tamil Nadu): [Hub](https://www.othrhalff.in/campus/anna-university) | [Confessions](https://www.othrhalff.in/tea/anna-university)
+- Symbiosis International University (SIU Pune) (Lavale & Viman Nagar, Pune, Maharashtra): [Hub](https://www.othrhalff.in/campus/symbiosis-pune) | [Confessions](https://www.othrhalff.in/tea/symbiosis-pune)
+- SVKM’s NMIMS University, Mumbai (Vile Parle, Mumbai, Maharashtra): [Hub](https://www.othrhalff.in/campus/nmims-mumbai) | [Confessions](https://www.othrhalff.in/tea/nmims-mumbai)
+- Thapar Institute of Engineering & Technology (Patiala, Punjab): [Hub](https://www.othrhalff.in/campus/thapar-university) | [Confessions](https://www.othrhalff.in/tea/thapar-university)
+- RV College of Engineering (RVCE) (Mysore Road, Bengaluru, Karnataka): [Hub](https://www.othrhalff.in/campus/rvce-bengaluru) | [Confessions](https://www.othrhalff.in/tea/rvce-bengaluru)
+- COEP Technological University (Shivajinagar, Pune, Maharashtra): [Hub](https://www.othrhalff.in/campus/coep-pune) | [Confessions](https://www.othrhalff.in/tea/coep-pune)
+- Ashoka University (Sonipat, Haryana (Delhi NCR)): [Hub](https://www.othrhalff.in/campus/ashoka-university) | [Confessions](https://www.othrhalff.in/tea/ashoka-university)
+- Shiv Nadar Institution of Eminence (SNU) (Greater Noida, Uttar Pradesh): [Hub](https://www.othrhalff.in/campus/shiv-nadar-university) | [Confessions](https://www.othrhalff.in/tea/shiv-nadar-university)
+
+### Pakistan (8)
+- Lahore University of Management Sciences (LUMS) (Lahore, Pakistan): [Hub](https://www.othrhalff.in/campus/lums) | [Confessions](https://www.othrhalff.in/tea/lums)
+- National University of Sciences and Technology (NUST) (Islamabad, Pakistan): [Hub](https://www.othrhalff.in/campus/nust-islamabad) | [Confessions](https://www.othrhalff.in/tea/nust-islamabad)
+- FAST National University (FAST-NUCES) (Islamabad / Lahore / Karachi, Pakistan): [Hub](https://www.othrhalff.in/campus/fast-nuces) | [Confessions](https://www.othrhalff.in/tea/fast-nuces)
+- Institute of Business Administration (IBA Karachi) (Karachi, Pakistan): [Hub](https://www.othrhalff.in/campus/iba-karachi) | [Confessions](https://www.othrhalff.in/tea/iba-karachi)
+- Ghulam Ishaq Khan Institute (GIKI) (Topi, Khyber Pakhtunkhwa, Pakistan): [Hub](https://www.othrhalff.in/campus/giki-topi) | [Confessions](https://www.othrhalff.in/tea/giki-topi)
+- University of Engineering and Technology (UET Lahore) (Lahore, Pakistan): [Hub](https://www.othrhalff.in/campus/uet-lahore) | [Confessions](https://www.othrhalff.in/tea/uet-lahore)
+- University of the Punjab (PU) (Lahore, Pakistan): [Hub](https://www.othrhalff.in/campus/punjab-university) | [Confessions](https://www.othrhalff.in/tea/punjab-university)
+- Habib University (Karachi, Pakistan): [Hub](https://www.othrhalff.in/campus/habib-university) | [Confessions](https://www.othrhalff.in/tea/habib-university)
+
+### Bangladesh (7)
+- Bangladesh University of Engineering and Technology (BUET) (Dhaka, Bangladesh): [Hub](https://www.othrhalff.in/campus/buet) | [Confessions](https://www.othrhalff.in/tea/buet)
+- University of Dhaka (DU) (Dhaka, Bangladesh): [Hub](https://www.othrhalff.in/campus/dhaka-university) | [Confessions](https://www.othrhalff.in/tea/dhaka-university)
+- North South University (NSU) (Bashundhara, Dhaka, Bangladesh): [Hub](https://www.othrhalff.in/campus/nsu-dhaka) | [Confessions](https://www.othrhalff.in/tea/nsu-dhaka)
+- BRAC University (BRACU) (Merul Badda, Dhaka, Bangladesh): [Hub](https://www.othrhalff.in/campus/brac-university) | [Confessions](https://www.othrhalff.in/tea/brac-university)
+- Islamic University of Technology (IUT) (Gazipur, Bangladesh): [Hub](https://www.othrhalff.in/campus/iut-gazipur) | [Confessions](https://www.othrhalff.in/tea/iut-gazipur)
+- Shahjalal University of Science and Technology (SUST) (Sylhet, Bangladesh): [Hub](https://www.othrhalff.in/campus/sust-sylhet) | [Confessions](https://www.othrhalff.in/tea/sust-sylhet)
+- East West University (EWU) (Aftabnagar, Dhaka, Bangladesh): [Hub](https://www.othrhalff.in/campus/east-west-university) | [Confessions](https://www.othrhalff.in/tea/east-west-university)
+
+### Sri Lanka (4)
+- University of Colombo (UOC) (Colombo, Sri Lanka): [Hub](https://www.othrhalff.in/campus/university-of-colombo) | [Confessions](https://www.othrhalff.in/tea/university-of-colombo)
+- University of Moratuwa (UoM) (Moratuwa, Sri Lanka): [Hub](https://www.othrhalff.in/campus/university-of-moratuwa) | [Confessions](https://www.othrhalff.in/tea/university-of-moratuwa)
+- Sri Lanka Institute of Information Technology (SLIIT) (Malabe, Sri Lanka): [Hub](https://www.othrhalff.in/campus/sliit-srilanka) | [Confessions](https://www.othrhalff.in/tea/sliit-srilanka)
+- University of Peradeniya (Peradeniya, Kandy, Sri Lanka): [Hub](https://www.othrhalff.in/campus/university-of-peradeniya) | [Confessions](https://www.othrhalff.in/tea/university-of-peradeniya)
+
+### Nepal (3)
+- Tribhuvan University (TU Pulchowk IOE) (Kathmandu / Lalitpur, Nepal): [Hub](https://www.othrhalff.in/campus/tribhuvan-university) | [Confessions](https://www.othrhalff.in/tea/tribhuvan-university)
+- Kathmandu University (KU) (Dhulikhel, Nepal): [Hub](https://www.othrhalff.in/campus/kathmandu-university) | [Confessions](https://www.othrhalff.in/tea/kathmandu-university)
+- Pokhara University (Pokhara, Nepal): [Hub](https://www.othrhalff.in/campus/pokhara-university) | [Confessions](https://www.othrhalff.in/tea/pokhara-university)
+
+### UAE (4)
+- BITS Pilani Dubai Campus (BPDC) (Dubai Academic City, UAE): [Hub](https://www.othrhalff.in/campus/bits-pilani-dubai) | [Confessions](https://www.othrhalff.in/tea/bits-pilani-dubai)
+- American University of Sharjah (AUS) (University City, Sharjah, UAE): [Hub](https://www.othrhalff.in/campus/aus-sharjah) | [Confessions](https://www.othrhalff.in/tea/aus-sharjah)
+- New York University Abu Dhabi (NYUAD) (Saadiyat Island, Abu Dhabi, UAE): [Hub](https://www.othrhalff.in/campus/nyu-abu-dhabi) | [Confessions](https://www.othrhalff.in/tea/nyu-abu-dhabi)
+- Manipal Academy of Higher Education Dubai (Dubai Academic City, UAE): [Hub](https://www.othrhalff.in/campus/manipal-dubai) | [Confessions](https://www.othrhalff.in/tea/manipal-dubai)

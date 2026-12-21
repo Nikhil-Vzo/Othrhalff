@@ -1,5 +1,7 @@
-# Othrhalff - Verified Campus Connections, Real Friendships & Belonging
-# Allow all search engines & AI discovery crawlers
+# Othrhalff - Campus Connections, Anonymous Confessions & Student Community
+# Allow search engines & AI answer/citation crawlers on public pages only.
+# NOTE: In robots.txt, a specific User-agent group overrides User-agent: *,
+# so private/auth Disallow rules are repeated in every group.
 
 User-agent: *
 Allow: /
@@ -14,24 +16,86 @@ Disallow: /onboarding
 Disallow: /sparx/music/admin
 Disallow: /maintenance
 
-# Explicitly Allow AI Search Crawlers (ChatGPT Search, Claude, Perplexity, Google Gemini AI Overviews)
+# Traditional Search Engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
+
+# OpenAI (ChatGPT Search, user fetches, model discovery)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
 
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
+# Anthropic (Claude Search, user fetches, model discovery)
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
 
+# Perplexity AI
 User-agent: PerplexityBot
+User-agent: Perplexity-User
 Allow: /
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
 
-User-agent: Googlebot
+# Google Gemini, Apple Intelligence, Meta AI, Mistral
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: MistralAI-User
 Allow: /
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /home
+Disallow: /matches
+Disallow: /chat/
+Disallow: /profile
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /sparx/music/admin
+Disallow: /maintenance
 
-# Sitemaps
+# Sitemaps & Machine-Readable Guides
 Sitemap: https://www.othrhalff.in/sitemap.xml
