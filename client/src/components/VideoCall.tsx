@@ -494,7 +494,7 @@ export const VideoCall: React.FC<VideoCallProps> = ({
                   )}
                 </>
               ) : (
-                <span className="text-neon animate-pulse font-sans">Connecting encrypted stream...</span>
+                <span className="text-neon animate-pulse font-sans">Connecting secure call...</span>
               )}
             </p>
           </div>

@@ -65,6 +65,8 @@ const staticPages = [
     changefreq: 'weekly',
   })),
   { loc: `https://${host}/blog`, priority: '0.80', changefreq: 'weekly' },
+  { loc: `https://${host}/faq`, priority: '0.75', changefreq: 'monthly' },
+  { loc: `https://${host}/how-verification-works`, priority: '0.70', changefreq: 'monthly' },
   { loc: `https://${host}/about`, priority: '0.70', changefreq: 'monthly' },
   { loc: `https://${host}/contact`, priority: '0.70', changefreq: 'monthly' },
   { loc: `https://${host}/safety`, priority: '0.60', changefreq: 'monthly' },
@@ -72,7 +74,7 @@ const staticPages = [
   { loc: `https://${host}/terms`, priority: '0.50', changefreq: 'monthly' },
   { loc: `https://${host}/privacy`, priority: '0.50', changefreq: 'monthly' },
   { loc: `https://${host}/careers`, priority: '0.50', changefreq: 'monthly' },
-  { loc: `https://${host}/developers`, priority: '0.50', changefreq: 'monthly' },
+  { loc: `https://${host}/team`, priority: '0.50', changefreq: 'monthly' },
 ];
 
 let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;

@@ -56,7 +56,7 @@ export const About: React.FC = () => (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
       <div className="p-4 bg-gray-800/50 rounded-xl border border-gray-700">
         <h3 className="text-neon font-bold mb-2">Authenticity</h3>
-        <p className="text-sm">Real students, signed in with their Google accounts. No bots.</p>
+        <p className="text-sm">Real students signed in with Google or an email magic link. <Link href="/how-verification-works" className="text-neon underline">How sign-in works</Link>.</p>
       </div>
       <div className="p-4 bg-gray-800/50 rounded-xl border border-gray-700">
         <h3 className="text-neon font-bold mb-2">Privacy</h3>
@@ -278,7 +278,7 @@ export const Safety: React.FC = () => (
         <AlertTriangle className="w-6 h-6 text-yellow-500 flex-shrink-0" />
         <div>
           <h3 className="text-white font-bold mb-1">Keep it on the app</h3>
-          <p className="text-sm">Don't move to other messaging platforms until you feel completely comfortable. Our chat and calls are encrypted.</p>
+          <p className="text-sm">Don&apos;t move to other messaging platforms until you feel completely comfortable. Chats are encrypted in transit (not end-to-end encrypted), and calls use Agora&apos;s encrypted transport — see <Link href="/privacy" className="text-neon underline">Privacy</Link> and <Link href="/how-verification-works" className="text-neon underline">How Verification Works</Link>.</p>
         </div>
       </div>
 

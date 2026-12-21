@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     const type = searchParams.get('type') || 'campus';
 
     const isTea = type === 'tea';
-    const badgeText = isTea ? '🍵 ANONYMOUS CAMPUS TEA' : '⚡ VERIFIED CAMPUS NETWORK';
+    const badgeText = isTea ? 'ANONYMOUS CAMPUS TEA' : 'CAMPUS STUDENT COMMUNITY';
 
     return new ImageResponse(
       (

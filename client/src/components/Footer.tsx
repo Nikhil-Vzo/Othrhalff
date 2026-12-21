@@ -87,8 +87,13 @@ export const Footer: React.FC = () => (
               </Link>
             </li>
             <li>
-              <Link href="/developers" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
-                Developers
+              <Link href="/team" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Core Team
+              </Link>
+            </li>
+            <li>
+              <Link href="/faq" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                FAQ
               </Link>
             </li>
           </ul>
@@ -149,6 +154,11 @@ export const Footer: React.FC = () => (
             <li>
               <Link href="/guidelines" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
                 Guidelines
+              </Link>
+            </li>
+            <li>
+              <Link href="/how-verification-works" className="inline-block transition-all duration-200 hover:translate-x-1 hover:text-[#F45D9B]">
+                Verification
               </Link>
             </li>
           </ul>

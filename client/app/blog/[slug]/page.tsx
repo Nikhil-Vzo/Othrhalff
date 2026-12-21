@@ -205,7 +205,7 @@ export default function BlogPostPage({ params }: Props) {
       '@type': 'Person',
       name: post.author.name,
       jobTitle: post.author.role,
-      url: 'https://www.othrhalff.in/developers',
+      url: 'https://www.othrhalff.in/team',
     },
     publisher: {
       '@type': 'Organization',

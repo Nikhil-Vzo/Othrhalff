@@ -96,7 +96,7 @@ describe('Root page metadata (client/app/page.tsx)', () => {
   });
 
   it('has the correct title', () => {
-    expect(rootMetadata.title).toBe('OthrHalff - Where anonymous meets destiny.');
+    expect(rootMetadata.title).toBe('Anonymous College Confessions, Study Partners & Campus Community');
   });
 
   it('has a description', () => {
@@ -351,4 +351,4 @@ describe('Playground layout metadata (client/app/playground/layout.tsx)', () => 
   it('has canonical alternate set to /playground', () => {
     expect((playgroundMetadata.alternates as any)?.canonical).toBe('https://www.othrhalff.in/playground');
   });
-});
+});

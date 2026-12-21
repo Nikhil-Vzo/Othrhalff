@@ -921,7 +921,7 @@ export const Landing: React.FC = () => {
                 transition: 'all .8s ease-out .75s'
               }}
             >
-              Your verified campus network. Meet peers you&apos;ll naturally cross paths with every day.
+              Your campus community. Meet peers you&apos;ll naturally cross paths with every day.
             </p>
             <div
               className="mt-10 flex flex-wrap items-center justify-center gap-4"

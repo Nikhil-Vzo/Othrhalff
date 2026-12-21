@@ -28,10 +28,10 @@ export const metadata: Metadata = {
     telephone: false,
   },
   title: {
-    default: 'Othrhalff – Verified Campus Connections & Community',
+    default: 'Othrhalff – Anonymous College Confessions, Study Partners & Campus Community',
     template: '%s | Othrhalff'
   },
-  description: "Meet verified college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, 24-hour Sparx stories, and authentic campus belonging.",
+  description: "Meet college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, 24-hour Sparx stories, and authentic campus belonging.",
   keywords: [
     'othrhalff',
     'othr halff',
@@ -76,8 +76,8 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: 'https://www.othrhalff.in',
     siteName: 'Othrhalff',
-    title: 'Othrhalff – Verified Campus Connections & Community',
-    description: "Meet verified college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, and authentic campus belonging.",
+    title: 'Othrhalff – Anonymous College Confessions, Study Partners & Campus Community',
+    description: "Meet college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, and authentic campus belonging.",
     images: [
       {
         url: 'https://www.othrhalff.in/og-image.webp',
@@ -89,8 +89,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Othrhalff – Verified Campus Connections & Community',
-    description: 'Meet verified college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, and authentic community.',
+    title: 'Othrhalff – Anonymous College Confessions, Study Partners & Campus Community',
+    description: 'Meet college students on your campus for study sessions, gym partners, real friendships, anonymous confessions, and authentic community.',
     creator: '@othrhalff',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },
@@ -116,7 +116,7 @@ export default function RootLayout({
     applicationCategory: 'SocialNetworkingApplication',
     operatingSystem: 'Web, Android, iOS',
     description:
-      'Campus-verified student connection platform. Meet verified peers between classes for study sessions, gym partners, real friendships, anonymous confessions, 24h Sparx, and authentic campus belonging.',
+      'Campus-focused student connection platform. Meet peers between classes for study sessions, gym partners, real friendships, anonymous confessions, 24h Sparx, and authentic campus belonging.',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -145,7 +145,7 @@ export default function RootLayout({
     url: 'https://www.othrhalff.in',
     logo: 'https://www.othrhalff.in/favicon.png',
     description:
-      'Campus-verified student community platform connecting university students for study partnerships, genuine friendships, anonymous confessions, and real campus life.',
+      'Campus-focused student community platform connecting university students for study partnerships, genuine friendships, anonymous confessions, and real campus life.',
     founder: {
       '@type': 'Person',
       name: 'Nikhil Yadav',

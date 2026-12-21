@@ -28,11 +28,13 @@ For the latest articles feed, see [blog/feed.xml](https://www.othrhalff.in/blog/
 - [Othrhalff vs Tinder](https://www.othrhalff.in/vs/tinder): Campus-first connections vs global swipe decks.
 
 ## About & Trust
+- [FAQ](https://www.othrhalff.in/faq): Direct answers on pricing, spelling (O-T-H-R H-A-L-F-F), sign-in, encryption, confessions, and affiliation.
+- [How Verification Works](https://www.othrhalff.in/how-verification-works): What Google and magic-link sign-in check today, what is not checked, and planned institutional email verification.
 - [About Othrhalff](https://www.othrhalff.in/about): Mission, story, and team overview.
 - [Community Guidelines](https://www.othrhalff.in/guidelines): Rules against doxxing, harassment, and unsafe behavior.
 - [Safety](https://www.othrhalff.in/safety): Reporting tools and student safety guidance.
 - [Privacy Policy](https://www.othrhalff.in/privacy): How data and anonymous posts are handled.
-- [Developers](https://www.othrhalff.in/developers): Engineering team and platform notes.
+- [Core Team](https://www.othrhalff.in/team): The student team building Othrhalff.
 
 ## Key Facts (Entity Summary)
 - Name: Othrhalff (Othr Halff)

@@ -324,7 +324,7 @@ export default function ComparisonsHubPage() {
               Try a calmer, campus-first space
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-              Sign in with Google or Magic Link to browse 95+ university hubs, anonymous confession
+              Sign in with Google or Magic Link to browse 120 university hubs, anonymous confession
               boards, and live 1-on-1 conversations.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

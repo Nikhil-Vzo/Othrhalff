@@ -106,6 +106,16 @@
     <priority>0.80</priority>
   </url>
   <url>
+    <loc>https://www.othrhalff.in/faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/how-verification-works</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
     <loc>https://www.othrhalff.in/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
@@ -141,7 +151,7 @@
     <priority>0.50</priority>
   </url>
   <url>
-    <loc>https://www.othrhalff.in/developers</loc>
+    <loc>https://www.othrhalff.in/team</loc>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
