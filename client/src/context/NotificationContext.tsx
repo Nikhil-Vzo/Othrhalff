@@ -73,47 +73,52 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
             if (error) throw error;
 
-            // Extract all unique fromUserIds
-            const rawUserIds = (data || []).map(n => n.from_user_id || n.data?.from_user_id).filter(Boolean);
-            const userIds = rawUserIds.filter((val, idx, self) => self.indexOf(val) === idx);
-            
-            // Fetch profiles using the caching layer
-            const profilesMap = await getCachedProfilesBulk(userIds);
-
-            const mapped: NotificationItem[] = (data || []).map((n: any) => {
-                const fromUserId = n.from_user_id || n.data?.from_user_id;
-                const fromUser = profilesMap.get(fromUserId);
-                
-                return {
-                    id: n.id,
-                    title: n.title,
-                    message: n.message,
-                    timestamp: new Date(n.created_at).getTime(),
-                    read: n.is_read || n.read,
-                    type: n.type,
-                    fromUserId,
-                    legacySender: !n.from_user_id,
-                    actionUrl: n.action_url || n.data?.action_url || undefined,
-                    fromUser: fromUser ? {
-                        id: fromUser.id,
-                        anonymousId: fromUser.anonymous_id,
-                        avatar: fromUser.avatar || '',
-                        university: fromUser.university || ''
-                    } : undefined
-                };
-            });
-
             if (version !== requestVersion.current) return;
+            const mapped: NotificationItem[] = (data || []).map((n: any) => ({
+                id: n.id,
+                title: n.title,
+                message: n.message,
+                timestamp: new Date(n.created_at).getTime(),
+                read: n.is_read || n.read,
+                type: n.type,
+                fromUserId: n.from_user_id || n.data?.from_user_id,
+                legacySender: !n.from_user_id,
+                actionUrl: n.action_url || n.data?.action_url || undefined
+            }));
+
             setLoadFailed(false);
             // Ordered newest first. Simultaneous matches with different people are distinct.
             const seen = new Set<string>();
-            setNotifications(mapped.filter(n => {
+            const visible = mapped.filter(n => {
                 if (!n.fromUserId || (n.type !== 'like' && n.type !== 'match')) return true;
                 const key = n.type + ':' + n.fromUserId;
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;
-            }));
+            });
+
+            // Show actionable rows immediately. Only visible likes use a profile.
+            setNotifications(previous => {
+                const photos = new Map(previous.map(n => [n.fromUserId, n.fromUser]));
+                return visible.map(n => n.type === 'like' && n.fromUserId
+                    ? { ...n, fromUser: photos.get(n.fromUserId) }
+                    : n);
+            });
+            const ids = visible.flatMap(n => n.type === 'like' && n.fromUserId ? [n.fromUserId] : []);
+            if (ids.length) {
+                void getCachedProfilesBulk(ids).then(profiles => {
+                    if (version !== requestVersion.current || !profiles.size) return;
+                    // Preserve reads and dismissals made while the photos loaded.
+                    setNotifications(current => current.map(n => {
+                        const p = n.type === 'like' && n.fromUserId ? profiles.get(n.fromUserId) : null;
+                        if (!p) return n;
+                        return { ...n, fromUser: {
+                            id: p.id, anonymousId: p.anonymous_id,
+                            avatar: p.avatar || '', university: p.university || ''
+                        } };
+                    }));
+                }).catch(() => { /* The inbox works without profile photos. */ });
+            }
         } catch (err) {
             if (version === requestVersion.current) setLoadFailed(true);
             console.error('Error fetching notifications:', err);
@@ -126,9 +131,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     const debouncedFetch = useCallback(() => {
         if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
         fetchTimeoutRef.current = setTimeout(() => {
-            console.log("⚡ Refreshing Notifications (Debounced)");
             fetchNotifications(true);
-        }, 1000); // Wait 1 second for all updates to settle
+        }, 200);
     }, [fetchNotifications]);
 
     // Realtime Subscription & Mobile App Wakeup
@@ -176,7 +180,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         // Refresh when app wakes from background / tab focus
         const handleWakeup = () => {
             if (document.visibilityState === 'visible') {
-                fetchNotifications(true);
+                debouncedFetch();
             }
         };
 

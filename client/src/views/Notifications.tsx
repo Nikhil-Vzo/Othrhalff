@@ -217,7 +217,7 @@ export const Notifications: React.FC = () => {
                 {notif.type === 'like' ? (
                   <button disabled={!!pending || !notif.fromUserId} onClick={() => respond(notif, 'profile')}
                     aria-label="Preview profile" className="shrink-0 rounded-full border border-pink-400/50 h-12 w-12 overflow-hidden grid place-items-center text-pink-400">
-                    {notif.fromUser?.avatar ? <img src={notif.fromUser.avatar} alt="" className="w-full h-full object-cover" /> : <Heart />}
+                    {notif.fromUser?.avatar ? <img src={notif.fromUser.avatar} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : <Heart />}
                   </button>
                 ) : (
                   <div className={`mt-1 p-3 rounded-xl flex-shrink-0 ${notif.type === 'match' ? 'bg-green-500/10 text-green-400' :

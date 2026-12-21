@@ -98,6 +98,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     }
   }, [pathname]);
 
+  // Warm the bell destination for both the mobile home button and desktop sidebar.
+  useEffect(() => {
+    if (!currentUser?.id || needsOnboarding || isLoading) return;
+    router.prefetch('/notifications');
+  }, [router, currentUser?.id, needsOnboarding, isLoading]);
+
   // Enforce auth & onboarding routing
   useEffect(() => {
     if (!mounted || isLoading) return;

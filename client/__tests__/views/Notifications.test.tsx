@@ -1,13 +1,14 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { NotificationProvider } from '../../src/context/NotificationContext';
+import { getCachedProfilesBulk } from '../../src/services/profileCache';
 import { Notifications } from '../../src/views/Notifications';
 import { supabase } from '../../src/lib/supabase';
 
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('../../src/context/AuthContext', () => ({ useAuth: () => ({ currentUser: { id: 'me' } }) }));
-jest.mock('../../src/services/profileCache', () => ({ getCachedProfilesBulk: async () => new Map() }));
+jest.mock('../../src/services/profileCache', () => ({ getCachedProfilesBulk: jest.fn() }));
 jest.mock('../../src/lib/supabase', () => ({
   supabase: {
     from: jest.fn(), channel: () => ({ on() { return this; }, subscribe() { return this; } }),
@@ -47,6 +48,7 @@ function mount(rows = [like]) {
 
 beforeEach(() => {
   jest.resetAllMocks();
+  (getCachedProfilesBulk as jest.Mock).mockResolvedValue(new Map());
   lookup.mockResolvedValue({ data: [] });
   previous.mockResolvedValue({ data: null });
   swipe.mockResolvedValue({});
@@ -129,4 +131,36 @@ test('a failed load offers retry instead of an empty inbox', async () => {
   expect(screen.queryByText('All caught up!')).not.toBeInTheDocument();
   fireEvent.click(button('Retry'));
   await screen.findByText('Accept');
+});
+
+test.each(['Ignore', 'Accept'])('%s works before profiles arrive and late photos cannot restore a dismissed like', async action => {
+  let resolve!: (profiles: Map<string, unknown>) => void;
+  (getCachedProfilesBulk as jest.Mock).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  lookup.mockResolvedValue({ data: [{ id: 'chat' }] });
+  mount([like, { ...like, id: 'older' }]);
+  fireEvent.click(await screen.findByRole('button', { name: action }));
+  expect(getCachedProfilesBulk).toHaveBeenCalledWith(['sam']);
+  await screen.findByText('All caught up!');
+  if (action === 'Accept') expect(mockPush).toHaveBeenCalledWith('/chat/chat');
+  await act(async () => resolve(new Map([['sam', { id: 'sam', anonymous_id: 'Sam' }]])));
+  expect(screen.getByText('All caught up!')).toBeInTheDocument();
+});
+
+test('a slow profile response preserves a read action and skips message and match senders', async () => {
+  let resolve!: (profiles: Map<string, unknown>) => void;
+  (getCachedProfilesBulk as jest.Mock).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  mount([like, { ...like, id: 'n2', type: 'message', from_user_id: 'someone' },
+    { ...like, id: 'n3', type: 'match', from_user_id: 'other' }]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark all read' }));
+  expect(getCachedProfilesBulk).toHaveBeenCalledWith(['sam']);
+  await act(async () => resolve(new Map([['sam', { id: 'sam', anonymous_id: 'Sam' }]])));
+  expect(screen.getByText('Sam')).toBeInTheDocument();
+  expect(screen.queryByText('Mark all read')).not.toBeInTheDocument();
+});
+
+test('a failed avatar fetch does not show an inbox error', async () => {
+  (getCachedProfilesBulk as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+  mount();
+  expect(await screen.findByRole('button', { name: 'Accept' })).toBeEnabled();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
