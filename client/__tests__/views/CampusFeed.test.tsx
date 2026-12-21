@@ -7,16 +7,16 @@ jest.mock('next/navigation', () => {
   const router = { push: jest.fn(), replace: jest.fn() };
   return { useRouter: () => router, useSearchParams: () => new URLSearchParams() };
 });
-jest.mock('../../src/context/AuthContext', () => {
-  const currentUser = { id: 'test', university: 'Test College', interests: ['Music'] };
-  return { useAuth: () => ({ currentUser, needsOnboarding: true }) };
-});
+const mockViewer = { id: 'test', university: 'Test College', interests: ['Music'], age: null as number | null, dob: '2001-07-09' };
+jest.mock('../../src/context/AuthContext', () => ({
+  useAuth: () => ({ currentUser: mockViewer, needsOnboarding: false })
+}));
 jest.mock('../../src/context/NotificationContext', () => ({
   useNotifications: () => ({ unreadCount: 0 })
 }));
 jest.mock('../../src/lib/supabase', () => ({
   supabase: {
-    auth: { getUser: async () => ({ data: { user: { id: 'test' } } }) },
+    auth: { getUser: async () => ({ data: { user: { id: mockViewer.id } } }) },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
     rpc: jest.fn(() => ({ abortSignal: async () => ({ status: 200, data: [] }) }))
   }
@@ -24,6 +24,7 @@ jest.mock('../../src/lib/supabase', () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  Object.assign(mockViewer, { id: 'test', age: null, dob: '2001-07-09' });
   sessionStorage.clear();
   localStorage.clear();
   localStorage.setItem('hasSeenSwipeTutorial', 'true');
@@ -58,4 +59,28 @@ test('Global shows the college and prioritizes shared interests', async () => {
   await screen.findByText('Music College');
   expect(screen.getByText('21')).toBeInTheDocument();
   expect(screen.getByText(/Jess/)).toBeInTheDocument();
+});
+
+test.each([
+  ['returning', 'new'],
+  ['new', 'new'],
+  ['new', 'returning']
+])('%s viewer sees a %s student after onboarding on Campus', async (viewer, student) => {
+  if (viewer === 'new') Object.assign(mockViewer, { id: 'new-viewer', age: 20, dob: '' });
+  const candidate = {
+    id: 'candidate', real_name: 'Riya', university: mockViewer.university, branch: 'Design',
+    ...(student === 'new' ? { age: 19, dob: null } : { age: null, dob: '2001-07-09' })
+  };
+  const page = { abortSignal: async () => ({ status: 200, data: [
+    { ...candidate, id: 'unfinished', real_name: 'Unfinished', age: null, dob: null },
+    candidate
+  ] }) };
+  (supabase.rpc as jest.Mock).mockReturnValueOnce(page).mockReturnValueOnce(page);
+  render(<Home />);
+  await screen.findByText(/Riya/);
+  expect(screen.queryByText(/Unfinished/)).not.toBeInTheDocument();
+  if (student === 'new') expect(screen.getByText('19')).toBeInTheDocument();
+  expect(supabase.rpc).toHaveBeenCalledWith('get_potential_matches', expect.objectContaining({
+    user_id: mockViewer.id, match_mode: 'campus', user_university: mockViewer.university
+  }));
 });
