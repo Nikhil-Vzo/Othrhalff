@@ -30,6 +30,19 @@ describe('formatMessageSnippet', () => {
     expect(formatMessageSnippet('New Match!')).toBe('Say hi! 👋');
   });
 
+  it.each([
+    [{ text: '  Hello  ', sender_id: 'me' }, 'Hello'],
+    [{ content: 'Legacy preview' }, 'Legacy preview'],
+    [{ text: { invalid: true }, content: 'Fallback' }, 'Fallback'],
+    [{ text: '[IMAGE] photo.jpg' }, '📷 Photo'],
+    [{ text: '[GAME:WYR:v1] {}' }, '🤔 Would You Rather Game'],
+    [{ text: null, id: 'no-preview' }, 'Say hi! 👋'],
+    ['[object Object]', 'Say hi! 👋'],
+    ['[INVITE:v1] {"message":{}}', '🎟️ Invited you to a Date']
+  ])('handles structured or invalid preview %#', (input, expected) => {
+    expect(formatMessageSnippet(input)).toBe(expected);
+  });
+
   it('preserves normal human chat text', () => {
     expect(formatMessageSnippet('Hey, are you free this evening?')).toBe('Hey, are you free this evening?');
   });

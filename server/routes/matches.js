@@ -36,67 +36,30 @@ router.post('/accept-match', verifySupabaseToken, async (req, res) => {
 
     // SECURITY FIX: validate ids as UUIDs — previously arbitrary strings were
     // upserted into swipes, polluting matching data (spam/harassment vector).
-    if (!UUID_RE.test(myId) || !UUID_RE.test(targetId)) {
+    if (typeof myId !== 'string' || typeof targetId !== 'string' || !UUID_RE.test(myId) || !UUID_RE.test(targetId)) {
       return res.status(400).json({ error: 'Invalid user id format' });
     }
 
-    // SECURITY FIX: a user can only "accept" a match that actually exists in
-    // the matches table with them as a participant. Previously this endpoint
-    // fabricated 'like' swipes against ANY target with zero consent flow.
-    const supabase = getSupabaseAdmin();
-
-    // 0. SECURITY FIX: the caller may only "accept" when a real mutual basis
-    // exists — either (a) a match row already exists (trigger-created after
-    // both liked), or (b) the TARGET genuinely liked the caller already
-    // (reciprocal swipe), which is the "someone liked you → accept" flow from
-    // the service-worker notification button. Previously this endpoint
-    // fabricated 'like' swipes against ANY target with zero consent flow.
-    const { data: existingMatch, error: matchErr } = await supabase
-      .from('matches')
-      .select('id')
-      .or(`and(user_a.eq.${myId},user_b.eq.${targetId}),and(user_a.eq.${targetId},user_b.eq.${myId})`)
-      .limit(1)
-      .maybeSingle();
-
-    if (matchErr) {
-      console.error('Error verifying match:', matchErr);
-      return res.status(500).json({ error: 'Internal server error' });
+    if (myId.toLowerCase() === targetId.toLowerCase()) {
+      return res.status(400).json({ error: 'Cannot match with yourself' });
     }
 
-    if (!existingMatch) {
-      const { data: reciprocal, error: recErr } = await supabase
-        .from('swipes')
-        .select('id')
-        .eq('liker_id', targetId)
-        .eq('target_id', myId)
-        .eq('action', 'like')
-        .limit(1)
-        .maybeSingle();
-
-      if (recErr) {
-        console.error('Error verifying reciprocal swipe:', recErr);
-        return res.status(500).json({ error: 'Internal server error' });
+    // The RPC validates reciprocity, saves the swipe and confirms the chat
+    // in one transaction. Never accept an actor ID from an unverified payload.
+    const { data: matchId, error } = await getSupabaseAdmin().rpc('accept_swipe_match', {
+      actor: req.userId, sender: targetId
+    });
+    if (error) {
+      if (error.code === 'P0001') {
+        return res.status(409).json({ error: 'Match not confirmed' });
       }
-
-      if (!reciprocal) {
-        return res.status(403).json({ error: 'No match exists between these users' });
-      }
+      throw error;
     }
-
-    // 1. Insert 'like' swipe
-    const { error: swipeError } = await supabase.from('swipes').upsert({
-      liker_id: myId,
-      target_id: targetId,
-      action: 'like'
-    }, { onConflict: 'liker_id,target_id' });
-
-    if (swipeError) throw swipeError;
-
-    res.json({ success: true, message: 'Match accepted' });
-
+    if (!matchId) return res.status(403).json({ error: 'Match unavailable' });
+    res.json({ success: true, matchId, message: 'Match accepted' });
   } catch (error) {
     console.error('Error accepting match:', error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Could not confirm match' });
   }
 });
 

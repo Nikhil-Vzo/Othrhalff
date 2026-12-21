@@ -102,6 +102,34 @@
 .radar, .target, .waves { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .discoverEntry { animation: hop 480ms ease-out 160ms; }
+  .playEntry { animation: hop 480ms ease-out 320ms; }
+
+  /* Keep the hit area still while the entire glyph moves. */
+  .sidebar :global(.lucide-search),
+  .sidebar :global(.lucide-gamepad2),
+  .tapped :global(.lucide-search) {
+    transform-origin: 50% 60%;
+    overflow: visible;
+  }
+  .tapped :global(.lucide-search),
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-search) {
+    animation: scout 760ms ease-in-out;
+  }
+  .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) {
+    animation: gameJump 680ms ease-out;
+  }
+
+  /* On touch laptops and tablets, :active can end before the first frame. */
+  @media (hover: none) {
+    .sidebar button[aria-current="page"] :global(.lucide-search) {
+      animation: scout 760ms ease-in-out;
+    }
+    .sidebar button[aria-current="page"] :global(.lucide-gamepad2) {
+      animation: gameJump 680ms ease-out;
+    }
+  }
+
   .tapped .radar,
   .sidebar button:is(:hover, :focus-visible, :active) .radar {
     transform-origin: 11px 11px;
@@ -147,12 +175,28 @@
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) line:nth-child(3) { animation-delay: 180ms; }
   .sidebar button:is(:hover, :focus-visible, :active) :global(.lucide-gamepad2) line:nth-child(4) { animation-delay: 330ms; }
 
-  .control:is(:hover, :focus-visible, :active) > img {
-    animation: peek 760ms ease-in-out;
+  .control > img {
     transform-origin: bottom center;
+  }
+  .control:is(:hover, :focus-visible, :active) > img {
+    animation: gameJump 680ms ease-out;
   }
 }
 
+@keyframes scout {
+  12% { transform: translateY(1px) scale(1.09, .85); }
+  32% { transform: translate(-4px, -4px) rotate(-19deg) scale(1.1); }
+  57% { transform: translate(4px, -2px) rotate(14deg) scale(1.14); }
+  74% { transform: translateY(1px) rotate(-5deg) scale(1.1, .9); }
+  88% { transform: translateY(-1px) scale(.98, 1.04); }
+}
+@keyframes gameJump {
+  14% { transform: translateY(2px) scale(1.14, .8); }
+  36% { transform: translateY(-6px) rotate(-16deg) scale(1.06, 1.15); }
+  54% { transform: translateY(-3px) rotate(13deg) scale(1.09); }
+  68% { transform: translateY(1px) rotate(-4deg) scale(1.13, .86); }
+  83% { transform: translateY(-2px) rotate(4deg) scale(.98, 1.06); }
+}
 @keyframes sweep {
   0% { transform: rotate(-30deg); }
   7%, 82% { opacity: 1; }
@@ -189,7 +233,4 @@
 }
 @keyframes pressPad {
   50% { stroke: #ff007f; stroke-width: 3; }
-}
-@keyframes peek {
-  36%, 55% { transform: translate(6px, -5px) rotate(13deg); }
 }

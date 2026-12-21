@@ -20,6 +20,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, LocalMessage } from '../lib/db';
 import Dexie from 'dexie';
 import { getCachedProfile } from '../services/profileCache';
+import { chatVisibility, type MergeInfo } from '../utils/chatVisibility';
 import { useNotifications } from '../context/NotificationContext';
 
 import { getRandomQuote } from '../data/loadingQuotes';
@@ -522,36 +523,17 @@ export const Chat: React.FC = () => {
     [matchId, visibleCount]
   );
 
-  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(`deleted_messages_${matchId}`);
-        return new Set(stored ? JSON.parse(stored) : []);
-      } catch (err) {
-        // CORRUPTION GUARD: unguarded parse here previously threw during the
-        // useState initializer, permanently crashing this chat route.
-        console.warn('[Chat] Corrupted deleted_messages cache — resetting:', err);
-        try { localStorage.removeItem(`deleted_messages_${matchId}`); } catch (_) {}
-        return new Set();
-      }
-    }
-    return new Set();
-  });
-
-  const [clearedAt, setClearedAt] = useState<number>(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(`cleared_chat_${matchId}`);
-      return stored ? parseInt(stored, 10) : 0;
-    }
-    return 0;
-  });
+  const [mergeInfo, setMergeInfo] = useState<MergeInfo>({});
+  const [visibilityVersion, refreshVisibility] = React.useReducer(n => n + 1, 0);
+  const visibility = React.useMemo(() => chatVisibility(matchId, mergeInfo),
+    [matchId, mergeInfo, visibilityVersion]);
 
   const messages: Message[] = React.useMemo(() => {
     if (!liveMessages) return [];
     return liveMessages
       .filter(m => {
         const msgTime = new Date(m.created_at).getTime();
-        return msgTime > clearedAt && !deletedIds.has(m.id);
+        return visibility.visible(m.id, msgTime);
       })
       .map(m => {
         const parsedGame = getParsedGame(m.id, m.text);
@@ -568,7 +550,7 @@ export const Chat: React.FC = () => {
           parsedGame
         };
       });
-  }, [liveMessages, clearedAt, deletedIds]);
+  }, [liveMessages, visibility]);
 
   const activeGame = React.useMemo(() => {
     if (!messages || messages.length === 0) return null;
@@ -739,10 +721,20 @@ export const Chat: React.FC = () => {
         // 1. Check if id is a match UUID
         const { data: directMatch } = await supabase
           .from('matches')
-          .select('id, user_a, user_b')
-          .eq('id', id)
+          .select('*')
+          .eq('id', matchId)
           .maybeSingle();
 
+        // Old bookmarks can outlive a merge. RLS restricts the alias to this pair.
+        if (!directMatch && process.env.NEXT_PUBLIC_MATCH_ALIASES === 'true') {
+          const { data: alias } = await supabase.from('matches').select('id, user_a, user_b')
+            .eq('merged_from_id', matchId).maybeSingle();
+          if (alias && (alias.user_a === currentUser.id || alias.user_b === currentUser.id)) {
+            setResolvedMatchId(alias.id);
+            navigate.replace(`/chat/${alias.id}`);
+            return;
+          }
+        }
         if (directMatch) {
           matchData = directMatch;
         } else {
@@ -791,6 +783,13 @@ export const Chat: React.FC = () => {
 
         if (matchData.id !== resolvedMatchId) {
           setResolvedMatchId(matchData.id);
+          return;
+        }
+        const { merged_from_id, merged_message_ids } = matchData;
+        const merge = { merged_from_id, merged_message_ids };
+        setMergeInfo(merge);
+        if (merged_from_id) {
+          try { localStorage.setItem('otherhalf_merge_' + matchId, JSON.stringify(merge)); } catch {}
         }
 
         let partnerId = initialPartner?.id;
@@ -856,7 +855,8 @@ export const Chat: React.FC = () => {
           const latestLocalMsg = localMessages.length > 0 ? localMessages[localMessages.length - 1] : null;
           
           let messagesQuery;
-          if (latestLocalMsg) {
+          // Older messages from the retired thread can predate the local sync cursor.
+          if (latestLocalMsg && !matchData.merged_from_id) {
             // SCALING FIX: delta query previously had NO limit — a user
             // returning after weeks offline pulled their ENTIRE backlog in a
             // single unbounded response. Cap it (older history still loads
@@ -1013,7 +1013,7 @@ export const Chat: React.FC = () => {
           if (data) {
             await db.transaction('rw', [db.messages, db.outbox], async () => {
               await db.messages.delete(item.id);
-              await db.messages.put(mapSupabaseMessageToLocal(data, item.match_id));
+              await db.messages.put(mapSupabaseMessageToLocal(data, data.match_id || item.match_id));
               await db.outbox.delete(item.id);
             });
           }
@@ -1229,10 +1229,10 @@ export const Chat: React.FC = () => {
   const handleDeleteMessage = async (msgId: string) => {
     try {
       // 1. Hide locally for this device regardless of who sent it
-      const newDeleted = new Set(deletedIds);
+      const newDeleted = new Set(visibility.deletedIds);
       newDeleted.add(msgId);
-      setDeletedIds(newDeleted);
       localStorage.setItem(`deleted_messages_${matchId}`, JSON.stringify(Array.from(newDeleted)));
+      refreshVisibility();
 
       // 2. Also try to delete from Supabase if we sent it (optional, to permanently remove it from server)
       const msg = liveMessages?.find(m => m.id === msgId);
@@ -1255,8 +1255,11 @@ export const Chat: React.FC = () => {
         try {
           // 1. Hide locally for this device by setting a timestamp
           const now = Date.now();
-          setClearedAt(now);
           localStorage.setItem(`cleared_chat_${matchId}`, now.toString());
+          if (mergeInfo.merged_from_id) {
+            localStorage.setItem(`cleared_chat_${mergeInfo.merged_from_id}`, now.toString());
+          }
+          refreshVisibility();
 
           // 2. Clear our own messages from Supabase (if they ran the SQL policy)
           if (currentUser?.id) {

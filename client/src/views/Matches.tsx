@@ -12,7 +12,7 @@ import { getOptimizedUrl, handleImageError } from '../utils/image';
 import { getRandomQuote } from '../data/loadingQuotes';
 import { LoadingState } from '../components/LoadingState';
 import { buildRealtimeIdFilter, chunkIds } from '../utils/realtime';
-import { formatMessageSnippet } from '../utils/messagePreview';
+import { formatMessageSnippet, messagePreviewText } from '../utils/messagePreview';
 
 import { db } from '../lib/db';
 
@@ -38,7 +38,7 @@ const readCache = (): ChatPreview[] => {
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed.map((c: any) => ({
         ...c,
-        lastMessage: c.lastMessage ? (typeof c.lastMessage === 'object' ? (c.lastMessage.text || c.lastMessage.content || '') : c.lastMessage) : null
+        lastMessage: messagePreviewText(c.lastMessage)
       }));
     }
     return [];
@@ -53,7 +53,7 @@ const readDexieMatches = async (): Promise<ChatPreview[]> => {
       return records.map(r => ({
         id: r.id,
         partner: r.partner,
-        lastMessage: r.lastMessage,
+        lastMessage: messagePreviewText(r.lastMessage),
         lastMessageTime: r.lastMessageTime,
         unreadCount: r.unreadCount
       }));
@@ -243,7 +243,7 @@ export const Matches: React.FC = () => {
               matchPercentage: 0,
               distance: 'Connected'
             },
-            lastMessage: row.last_message === 'New Match!' ? null : row.last_message,
+            lastMessage: messagePreviewText(row.last_message),
             lastMessageTime: row.last_message_time ? new Date(row.last_message_time).getTime() : null,
             unreadCount: Number(row.unread_count) || 0
           };
@@ -287,7 +287,7 @@ export const Matches: React.FC = () => {
           (messages || []).forEach((msg: any) => {
             if (!lastMsgMap.has(msg.match_id)) {
               lastMsgMap.set(msg.match_id, {
-                text: msg.text || '',
+                text: messagePreviewText(msg) || '',
                 time: msg.created_at ? new Date(msg.created_at).getTime() : Date.now()
               });
             }
@@ -340,7 +340,9 @@ export const Matches: React.FC = () => {
         if (res.ok) {
           const apiJson = await res.json();
           if (apiJson?.success && Array.isArray(apiJson.matches)) {
-            mappedChats = apiJson.matches;
+            mappedChats = apiJson.matches.map((chat: ChatPreview) => ({
+              ...chat, lastMessage: messagePreviewText(chat.lastMessage)
+            }));
           }
         }
       } catch (apiErr) {
@@ -440,7 +442,7 @@ export const Matches: React.FC = () => {
 
               const updated = [...prev];
               const chat = { ...updated[chatIndex] };
-              chat.lastMessage = msg.content || msg.text || '';
+              chat.lastMessage = messagePreviewText(msg);
               chat.lastMessageTime = msg.created_at ? new Date(msg.created_at).getTime() : Date.now();
               if (msg.sender_id !== currentUser?.id) {
                 chat.unreadCount = (chat.unreadCount || 0) + 1;

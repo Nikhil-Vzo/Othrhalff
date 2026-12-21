@@ -181,11 +181,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const profileLabel = incomplete ? 'Profile, details incomplete' : 'Profile';
   const navItems = [
     { path: '/home', icon: Home, label: 'Home' },
-    { path: '/discover', icon: SearchIcon, label: 'Discover' },
+    { path: '/discover', icon: SearchIcon, label: 'Discover', entry: motion.discoverEntry },
     { 
       path: '/playground', 
       icon: PLAYGROUND_CONFIG.isLocked ? LockIcon : Gamepad2,
-      label: 'Playground' 
+      label: 'Playground',
+      entry: motion.playEntry
     },
     { path: '/matches', icon: MessageCircle, label: 'Messages', badge: unreadMessageCount > 0 ? unreadMessageCount : undefined },
     { path: '/notifications', icon: BellIcon, label: 'Notifications', isPulse: unreadCount > 0 },
@@ -250,7 +251,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                       : 'text-neutral-200 font-normal hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
-                  <div className="relative shrink-0 flex items-center justify-center">
+                  <div className={`relative shrink-0 flex items-center justify-center ${item.entry || ''}`}>
                     {item.isProfile ? (
                       <div className={`${motion.avatar} w-6 h-6 rounded-full overflow-hidden transition-all duration-150 ${
                         active ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : 'border border-neutral-700'

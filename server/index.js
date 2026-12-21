@@ -74,7 +74,7 @@ app.use('/api/matchmaking', rateLimiter({ limit: 240, windowSeconds: 60, keyPref
 
 // Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date() });
+  res.set('Cache-Control', 'no-store').json({ status: 'ok', timestamp: new Date(), commit: process.env.RENDER_GIT_COMMIT || null });
 });
 
 // Mount modular routers

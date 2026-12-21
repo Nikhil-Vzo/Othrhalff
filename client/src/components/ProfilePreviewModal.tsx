@@ -1,8 +1,8 @@
-import React from 'react';
-import { X, Heart, XCircle, GraduationCap, User, BadgeCheck, MapPin } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { X, Heart, User, BadgeCheck } from 'lucide-react';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
 
-interface ProfileData {
+export interface ProfileData {
     id: string;
     anonymousId: string;
     realName?: string;
@@ -16,37 +16,27 @@ interface ProfileData {
 }
 
 interface ProfilePreviewModalProps {
-    isOpen: boolean;
-    profile: ProfileData | null;
-    notificationId: string;
+    profile: ProfileData;
     onClose: () => void;
-    onLikeBack: (notificationId: string, userId: string) => Promise<void>;
-    onReject: (notificationId: string) => Promise<void>;
-    isProcessing: boolean;
+    children: React.ReactNode;
 }
 
-export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
-    isOpen,
-    profile,
-    notificationId,
-    onClose,
-    onLikeBack,
-    onReject,
-    isProcessing
-}) => {
-    if (!isOpen || !profile) return null;
+export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({ profile, onClose, children }) => {
+    const dialog = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const element = dialog.current!;
+        element.showModal();
+        return () => element.close();
+    }, []);
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl animate-fade-in"
-            onClick={onClose}
-        >
-            <div
-                className="bg-gray-900 w-full max-w-lg rounded-[2rem] border border-gray-800 shadow-2xl overflow-hidden relative animate-scale-in"
-                onClick={(e) => e.stopPropagation()}
-            >
+        <dialog ref={dialog} aria-label="Profile preview" onCancel={onClose}
+            onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+            className="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-[2rem] bg-gray-900 text-white backdrop:bg-black/80">
+            <div className="relative">
                 {/* Close Button */}
                 <button
+                    aria-label="Close profile"
                     onClick={onClose}
                     className="absolute top-6 right-6 z-10 p-2 bg-black/60 backdrop-blur rounded-full text-gray-400 hover:text-white hover:bg-black/80 transition-all border border-gray-700"
                 >
@@ -54,7 +44,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                 </button>
 
                 {/* Header with Image */}
-                <div className="relative h-96 overflow-hidden">
+                <div className="relative h-[min(40dvh,24rem)] overflow-hidden">
                     <img
                         src={getOptimizedUrl(profile.avatar, 600)}
                         alt="Profile"
@@ -81,7 +71,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                 {/* Content */}
                 <div className="p-6 space-y-6">
                     {/* Year & Branch */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <span className="px-4 py-2 bg-gray-800 rounded-full text-sm border border-gray-700 text-gray-300">
                             {profile.year}
                         </span>
@@ -97,7 +87,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                                 <User className="w-4 h-4" />
                                 About
                             </h3>
-                            <p className="text-gray-300 leading-relaxed text-base">
+                            <p className="text-gray-300 break-words leading-relaxed text-base">
                                 "{profile.bio}"
                             </p>
                         </div>
@@ -123,44 +113,11 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                         </div>
                     )}
 
-                    {/* Action Buttons */}
-                    <div className="flex gap-3 pt-4 border-t border-gray-800">
-                        <button
-                            onClick={() => onReject(notificationId)}
-                            disabled={isProcessing}
-                            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-gray-800 text-gray-300 rounded-2xl font-bold text-base hover:bg-gray-700 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            <XCircle className="w-5 h-5" />
-                            Pass
-                        </button>
-                        <button
-                            onClick={() => onLikeBack(notificationId, profile.id)}
-                            disabled={isProcessing}
-                            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-neon to-pink-600 text-white rounded-2xl font-bold text-base shadow-[0_0_20px_rgba(255,0,127,0.3)] hover:shadow-[0_0_30px_rgba(255,0,127,0.5)] hover:scale-105 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            <Heart className="w-5 h-5 fill-current" />
-                            Like Back
-                        </button>
-                    </div>
+                </div>
+                <div className="sticky bottom-0 p-4 bg-gray-900 border-t border-white/10">
+                    {children}
                 </div>
             </div>
-
-            {/* CSS for animations */}
-            <style>{`
-        @keyframes scale-in {
-          from {
-            transform: scale(0.95);
-            opacity: 0;
-          }
-          to {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-        .animate-scale-in {
-          animation: scale-in 0.2s ease-out;
-        }
-      `}</style>
-        </div>
+        </dialog>
     );
 };

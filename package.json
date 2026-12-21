@@ -7,10 +7,17 @@
     "server": "npm run dev --prefix server",
     "install:all": "npm install && npm install --prefix client && npm install --prefix server",
     "build": "npm run build --prefix client",
-    "start": "npm run start --prefix server"
+    "start": "npm run start --prefix server",
+    "check:types": "tsc -p client --noEmit --incremental false",
+    "test:client": "npm test --workspace client -- --runInBand --silent",
+    "test:api": "node --experimental-test-module-mocks --test server/accept-match.test.mjs",
+    "test:feed": "node --test scripts/signup_feed.test.cjs",
+    "test:swipes": "node --test scripts/swipe_outcomes.test.cjs"
   },
   "devDependencies": {
-    "concurrently": "^8.0.0"
+    "@electric-sql/pglite": "0.6.3",
+    "concurrently": "^8.0.0",
+    "pg": "8.23.1"
   },
   "workspaces": [
     "client",

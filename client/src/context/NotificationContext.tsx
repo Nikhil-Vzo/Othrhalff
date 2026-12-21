@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext';
 import { getCachedProfilesBulk } from '../services/profileCache';
 import { buildRealtimeIdFilter, chunkIds, uniqueValidUuids } from '../utils/realtime';
 
-interface NotificationItem {
+export interface NotificationItem {
     id: string;
     title: string;
     message: string;
@@ -12,6 +12,7 @@ interface NotificationItem {
     read: boolean;
     type: 'match' | 'message' | 'system' | 'like';
     fromUserId?: string;
+    legacySender?: boolean;
     actionUrl?: string;
     fromUser?: {
         id: string;
@@ -25,6 +26,7 @@ interface NotificationContextType {
     notifications: NotificationItem[];
     unreadCount: number;
     loading: boolean;
+    loadFailed: boolean;
     fetchNotifications: (bg?: boolean) => Promise<void>;
     markAsRead: (id: string) => Promise<void>;
     markAllAsRead: () => Promise<void>;
@@ -38,15 +40,9 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const { currentUser } = useAuth();
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-    const [unreadCount, setUnreadCountState] = useState(0);
+    const unreadCount = notifications.filter(n => !n.read).length;
+    const requestVersion = useRef(0);
     const [unreadMessageCount, setUnreadMessageCountState] = useState(0);
-
-    const setUnreadCount = useCallback((value: React.SetStateAction<number>) => {
-        setUnreadCountState(prev => {
-            const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
-            return Math.max(0, nextValue);
-        });
-    }, []);
 
     const setUnreadMessageCount = useCallback((value: React.SetStateAction<number>) => {
         setUnreadMessageCountState(prev => {
@@ -55,13 +51,15 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         });
     }, []);
 
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     // Debounce Ref to prevent "Thundering Herd" of fetches
     const fetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const fetchNotifications = useCallback(async (isBackground = false) => {
         if (!currentUser || !supabase) return;
+        const version = ++requestVersion.current;
         if (!isBackground) setLoading(true);
 
         try {
@@ -93,7 +91,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
                     timestamp: new Date(n.created_at).getTime(),
                     read: n.is_read || n.read,
                     type: n.type,
-                    fromUserId: fromUserId,
+                    fromUserId,
+                    legacySender: !n.from_user_id,
                     actionUrl: n.action_url || n.data?.action_url || undefined,
                     fromUser: fromUser ? {
                         id: fromUser.id,
@@ -104,56 +103,22 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
                 };
             });
 
-            // Deduplicate Logic
-            const uniqueNotifications: NotificationItem[] = [];
-            
-            // 1. Separate match notifications from others
-            const matchNotifications = mapped.filter(n => n.type === 'match');
-            const otherNotifications = mapped.filter(n => n.type !== 'match');
-
-            // 2. Deduplicate match notifications that are near-simultaneous (within 10s)
-            const uniqueMatches: NotificationItem[] = [];
-            for (const matchNotif of matchNotifications) {
-                const isDuplicate = uniqueMatches.some(m => 
-                    Math.abs(m.timestamp - matchNotif.timestamp) < 10000
-                );
-
-                if (!isDuplicate) {
-                    uniqueMatches.push(matchNotif);
-                } else {
-                    const existingIndex = uniqueMatches.findIndex(m => 
-                        Math.abs(m.timestamp - matchNotif.timestamp) < 10000
-                    );
-                    if (existingIndex !== -1 && !uniqueMatches[existingIndex].fromUserId && matchNotif.fromUserId) {
-                        uniqueMatches[existingIndex] = matchNotif; // Prefer the one with partner profile details
-                    }
-                }
-            }
-
-            // 3. Re-combine and sort by descending timestamp
-            const combined = [...uniqueMatches, ...otherNotifications];
-            combined.sort((a, b) => b.timestamp - a.timestamp);
-
-            // 4. Run through secondary grouping to map keys
-            const seenMap = new Set<string>();
-            for (const notif of combined) {
-                let uniqueKey = notif.id;
-                if ((notif.type === 'like' || notif.type === 'match') && notif.fromUserId) {
-                    uniqueKey = `${notif.type}-${notif.fromUserId}`;
-                }
-                if (!seenMap.has(uniqueKey)) {
-                    seenMap.add(uniqueKey);
-                    uniqueNotifications.push(notif);
-                }
-            }
-
-            setNotifications(uniqueNotifications);
-            // Count unread items based on the DEDUPLICATED list
-            setUnreadCount(uniqueNotifications.filter(n => !n.read).length);
+            if (version !== requestVersion.current) return;
+            setLoadFailed(false);
+            // Ordered newest first. Simultaneous matches with different people are distinct.
+            const seen = new Set<string>();
+            setNotifications(mapped.filter(n => {
+                if (!n.fromUserId || (n.type !== 'like' && n.type !== 'match')) return true;
+                const key = n.type + ':' + n.fromUserId;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            }));
         } catch (err) {
+            if (version === requestVersion.current) setLoadFailed(true);
             console.error('Error fetching notifications:', err);
         } finally {
-            if (!isBackground) setLoading(false);
+            if (version === requestVersion.current) setLoading(false);
         }
     }, [currentUser?.id]);
 
@@ -168,6 +133,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
     // Realtime Subscription & Mobile App Wakeup
     useEffect(() => {
+        setNotifications([]);
         if (!currentUser?.id) return;
 
         fetchNotifications();
@@ -218,6 +184,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         window.addEventListener('focus', handleWakeup);
 
         return () => {
+            requestVersion.current++;
             supabase.removeChannel(channel);
             if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
             document.removeEventListener('visibilitychange', handleWakeup);
@@ -346,28 +313,18 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         // 1. Optimistic Update (mark all in group as read)
         setNotifications(prev => prev.map(n => {
             if (n.id === id) return { ...n, read: true };
-            if (notif?.fromUserId && (notif.type === 'like' || notif.type === 'match') && n.fromUserId === notif.fromUserId && n.type === notif.type) {
+            if (notif?.fromUserId && !notif.legacySender && (notif.type === 'like' || notif.type === 'match') && n.fromUserId === notif.fromUserId && n.type === notif.type) {
                 return { ...n, read: true };
             }
             return n;
         }));
-
-        const unreadInGroup = notifications.filter(n => {
-            if (n.id === id) return !n.read;
-            if (notif?.fromUserId && (notif.type === 'like' || notif.type === 'match') && n.fromUserId === notif.fromUserId && n.type === notif.type) {
-                return !n.read;
-            }
-            return false;
-        }).length;
-
-        setUnreadCount(prev => Math.max(0, prev - unreadInGroup));
 
         if (!currentUser || !supabase) return;
 
         // 2. Database Update
         let query = supabase.from('notifications').update({ read: true });
 
-        if (notif?.fromUserId && (notif.type === 'like' || notif.type === 'match')) {
+        if (notif?.fromUserId && !notif.legacySender && (notif.type === 'like' || notif.type === 'match')) {
             query = query.eq('user_id', currentUser.id).eq('from_user_id', notif.fromUserId).eq('type', notif.type);
         } else {
             query = query.eq('user_id', currentUser.id).eq('id', id);
@@ -387,7 +344,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         // 1. Optimistic Update
         const updated = notifications.map(n => ({ ...n, read: true }));
         setNotifications(updated);
-        setUnreadCount(0);
+
 
         // 2. Database Update
         const { error } = await supabase
@@ -402,40 +359,33 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     };
 
     const deleteNotification = async (id: string) => {
+        if (!currentUser || !supabase) throw new Error('No active session');
         const notif = notifications.find(n => n.id === id);
-
-        // 1. Optimistic Update
-        setNotifications(prev => prev.filter(n => n.id !== id));
-        if (notif && !notif.read) {
-            setUnreadCount(prev => Math.max(0, prev - 1));
-        }
-
-        if (!currentUser || !supabase) return;
-
-        // 2. Database Update
-        // If this is a grouped notification, we want to delete ALL from that user
-        let query = supabase.from('notifications').delete();
-
-        if (notif?.fromUserId && (notif.type === 'like' || notif.type === 'match')) {
-            // Delete ALL notifications from this specific user of this type
-            // This prevents the "Stack" effect where deleting one reveals another
+        let query = supabase.from('notifications').delete().eq('user_id', currentUser.id);
+        if (notif?.fromUserId && !notif.legacySender && (notif.type === 'like' || notif.type === 'match')) {
             query = query.eq('from_user_id', notif.fromUserId).eq('type', notif.type);
         } else {
             query = query.eq('id', id);
         }
-
-        const { error } = await query;
-
-        if (error) {
-            console.error('Error deleting:', error);
+        const { data, error } = await query.select('id');
+        if (error) throw error;
+        if (!data?.some(row => row.id === id)) {
             debouncedFetch();
+            throw new Error('Dismissal not confirmed');
         }
+        // A slower fetch started before the delete must not restore the old card.
+        requestVersion.current++;
+        setLoading(false);
+        const removed = new Set(data.map(row => row.id));
+        setNotifications(prev => prev.filter(n => !removed.has(n.id)));
+        debouncedFetch();
     };
 
     const providerValue = React.useMemo(() => ({
         notifications,
         unreadCount,
         loading,
+        loadFailed,
         fetchNotifications,
         markAsRead,
         markAllAsRead,
@@ -446,6 +396,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         notifications,
         unreadCount,
         loading,
+        loadFailed,
         fetchNotifications,
         markAsRead,
         markAllAsRead,

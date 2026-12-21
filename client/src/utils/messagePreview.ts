@@ -1,11 +1,22 @@
+// Supabase returns a full message row. Older clients also cached these rows.
+export function messagePreviewText(value: unknown): string | null {
+  const fields = value && typeof value === 'object' ? value as { text?: unknown; content?: unknown } : null;
+  const candidates = fields ? [fields.text, fields.content] : [value];
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string') continue;
+    const text = candidate.trim();
+    if (text && text !== 'New Match!' && text !== '[object Object]') return text;
+  }
+  return null;
+}
+
 /**
  * Cleans up and formats raw message payloads into human-readable snippet previews
  * for chat lists, notifications, and conversation previews.
  */
-export function formatMessageSnippet(rawText: string | null | undefined): string {
-  if (!rawText) return 'Say hi! 👋';
-  const text = String(rawText).trim();
-  if (!text || text === 'New Match!') return 'Say hi! 👋';
+export function formatMessageSnippet(rawText: unknown): string {
+  const text = messagePreviewText(rawText);
+  if (!text) return 'Say hi! 👋';
 
   // 1. Virtual Date & Activity Invites: [INVITE:v1]
   if (text.includes('[INVITE:v1]')) {
@@ -22,7 +33,7 @@ export function formatMessageSnippet(rawText: string | null | undefined): string
         if (payload.type === 'sparx') {
           return '⚡ Sparx Activity Invite';
         }
-        if (payload.message) {
+        if (typeof payload.message === 'string' && payload.message.trim()) {
           return `🎟️ ${payload.message}`;
         }
       }

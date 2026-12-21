@@ -1278,7 +1278,7 @@ export const Home: React.FC = () => {
                 <div className="fixed bottom-[70px] md:bottom-3.5 left-3.5 md:left-5 z-40 select-none pointer-events-auto">
                     <button
                         onClick={() => navigate.push('/playground')}
-                        className={`${motion.control} relative flex items-center justify-center p-0 bg-transparent border-0 cursor-pointer`}
+                        className={`${motion.control} ${motion.playEntry} relative flex items-center justify-center p-0 bg-transparent border-0 cursor-pointer`}
                         title={PLAYGROUND_CONFIG.isLocked ? "Campus Playground (Locked - Changing map design)" : "Enter Campus Playground"}
                         aria-label="Campus Playground"
                     >

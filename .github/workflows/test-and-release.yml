@@ -1,0 +1,100 @@
+name: Test and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Promote the verified main commit to the staging branch
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: App and database checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: verify-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 127.0.0.1:57463:5432
+        options: >-
+          --health-cmd "pg_isready -U qa -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:5000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:types
+      - run: npm run test:client
+      - run: npm run test:api
+      - run: node --test scripts/check-staging.test.mjs
+      - run: npm run test:feed
+      - name: Test triggers, concurrent requests and history preservation
+        env:
+          SWIPE_TEST_PASSWORD: disposable-ci-only
+          SWIPE_TEST_PORT: '57463'
+        run: |
+          docker exec "${{ job.services.postgres.id }}" psql -U qa -d postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
+          npm run test:swipes
+      - run: npm run build --workspace client
+
+  staging:
+    name: Promote verified commit to staging
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.stage && github.ref == 'refs/heads/main'
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WEB_ORIGIN: ${{ vars.STAGING_WEB_ORIGIN }}
+      API_ORIGIN: ${{ vars.STAGING_API_ORIGIN }}
+    permissions:
+      contents: write
+    concurrency:
+      group: staging-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fast-forward the branch watched by the staging services
+        env:
+          STAGING_ENABLED: ${{ vars.STAGING_ENABLED }}
+        run: |
+          set -euo pipefail
+          if [[ "$STAGING_ENABLED" != true ]]; then
+            echo "::error::Configure isolated staging services first. See scripts/ci.md."
+            exit 1
+          fi
+          node scripts/check-staging.mjs --validate-only
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git push origin "$GITHUB_SHA:refs/heads/staging"
+          test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
+      - name: Confirm both providers serve the tested commit
+        run: node scripts/check-staging.mjs
