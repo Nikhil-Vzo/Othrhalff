@@ -7,7 +7,7 @@ import { MatchProfile } from '../types';
 import { useRouter as useNavigate } from 'next/navigation';
 import { BellIcon, LockIcon } from '../layouts/NavIcons';
 import motion from '../layouts/SidebarMotion.module.css';
-import { Heart, X, Check, Timer, MapPin, GraduationCap, ArrowRight, History, BadgeCheck, School, Globe, Hand } from 'lucide-react';
+import { Heart, X, Check, Timer, MapPin, GraduationCap, Ghost, BadgeCheck, School, Globe, Hand } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { analytics } from '../utils/analytics';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
@@ -1010,32 +1010,31 @@ export const Home: React.FC = () => {
                         aria-labelledby="empty-feed-title"
                         className="z-20 max-h-full w-full max-w-sm overflow-y-auto px-5 py-3 text-center"
                     >
-                        <div className="relative mx-auto mb-4 grid h-14 w-14 place-items-center" aria-hidden="true">
-                            <div className="absolute inset-0 rounded-full bg-neon/20 blur-xl" />
-                            <Globe className="relative h-12 w-12 text-neon" strokeWidth={1.5} />
+                        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-gray-700 bg-gradient-to-br from-gray-900 to-gray-800 shadow-2xl" aria-hidden="true">
+                            <Ghost className="h-10 w-10 text-gray-400" />
                         </div>
-                        <h2 id="empty-feed-title" className="text-2xl font-bold tracking-tight text-white">
-                            {filterMode === 'campus' ? 'Meet students beyond campus' : 'You’re all caught up'}
+                        <h2 id="empty-feed-title" className="mb-3 text-xl font-black uppercase tracking-tight text-white">
+                            {filterMode === 'campus' ? 'Campus Quiet' : 'You’re all caught up'}
                         </h2>
-                        <p className="mx-auto mt-2 max-w-xs break-words text-sm leading-relaxed text-zinc-300">
+                        <p className="mx-auto mb-7 max-w-xs break-words text-sm leading-relaxed text-gray-400">
                             {filterMode === 'campus'
-                                ? <>No new profiles at {currentUser?.university || 'your college'} right now. Explore Global to meet students from other colleges.</>
-                                : 'No new profiles from other colleges right now. Check back later or revisit someone you skipped.'}
+                                ? <>No new profiles at {currentUser?.university || 'your college'}. Try Global to meet students from other colleges.</>
+                                : 'Check back later or revisit someone you skipped.'}
                         </p>
-                        <div className="mx-auto mt-6 flex max-w-[280px] flex-col items-center gap-2">
+                        <div className="mx-auto flex max-w-[280px] flex-col gap-3">
                             {filterMode === 'campus' && (
                                 <button
                                     onClick={() => setFilterMode('global')}
-                                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neon px-5 font-bold text-black hover:bg-pink-400 focus-visible:outline-offset-4"
+                                    className="min-h-11 rounded-full bg-gradient-to-r from-neon to-purple-600 px-6 py-3 text-sm font-bold text-white hover:shadow-[0_0_30px_rgba(255,0,127,0.4)] motion-safe:transition-all motion-safe:hover:scale-105 motion-safe:active:scale-95"
                                 >
-                                    Explore Global <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                                    Explore Global
                                 </button>
                             )}
                             <button
                                 onClick={() => fetchSkippedProfiles(true)}
-                                className="flex min-h-11 items-center justify-center gap-2 px-3 text-sm font-medium text-zinc-300 hover:text-white"
+                                className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-300 hover:border-gray-500 hover:bg-gray-700 hover:text-white motion-safe:transition-all motion-safe:hover:scale-105 motion-safe:active:scale-95"
                             >
-                                <History className="h-4 w-4" aria-hidden="true" /> Review skipped profiles
+                                <Ghost className="h-4 w-4" aria-hidden="true" /> Review skipped profiles
                             </button>
                             {recycleMessage && (
                                 <p role="status" className="text-xs leading-relaxed text-zinc-400">{recycleMessage}</p>
