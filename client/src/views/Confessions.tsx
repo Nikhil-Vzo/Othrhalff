@@ -101,7 +101,7 @@ const getGuestFingerprint = (): string => {
     }
 };
 
-export const Confessions: React.FC<{ ssrIntro?: React.ReactNode }> = ({ ssrIntro }) => {
+export const Confessions: React.FC = () => {
     const { currentUser } = useAuth();
     const navigate = useNavigate();
     const [showAuthModal, setShowAuthModal] = useState(false);
@@ -936,7 +936,6 @@ export const Confessions: React.FC<{ ssrIntro?: React.ReactNode }> = ({ ssrIntro
 
             {/* Feed */}
             <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-48 relative z-10">
-                {ssrIntro}
                 {isLoading && <LoadingOverlay />}
 
                 {!isLoading && (
