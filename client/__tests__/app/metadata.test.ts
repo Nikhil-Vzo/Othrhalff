@@ -96,15 +96,18 @@ describe('Root page metadata (client/app/page.tsx)', () => {
   });
 
   it('has the correct title', () => {
-    expect(rootMetadata.title).toBe('Anonymous College Confessions, Study Partners & Campus Community');
+    const title = 'OthrHalff – College Friends & Anonymous Confessions';
+    expect(rootMetadata.title).toEqual({ absolute: title });
+    expect(rootMetadata.openGraph?.title).toBe(title);
+    expect(rootMetadata.twitter?.title).toBe(title);
   });
 
   it('has a description', () => {
     expect(rootMetadata.description).toBeTruthy();
   });
 
-  it('description mentions university students', () => {
-    expect((rootMetadata.description as string).toLowerCase()).toContain('university');
+  it('description targets college students looking for study partners', () => {
+    expect(rootMetadata.description).toMatch(/college.*study partner/i);
   });
 
   it('description mentions anonymous connection', () => {
