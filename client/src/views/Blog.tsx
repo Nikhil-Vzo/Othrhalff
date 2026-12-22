@@ -76,10 +76,10 @@ function getSortedPosts(posts: Preview[]): Preview[] {
 const PORTRAIT_MOCKUPS = new Set([
   '/blog/home-screen.webp',
   '/blog/confessions.webp',
-  '/mockups/phone-discover.png',
-  '/mockups/phone-confession.png',
-  '/mockups/phone-glimpse-feed.png',
-  '/mockups/phone-chat-messages.png',
+  '/mockups/phone-discover.webp',
+  '/mockups/phone-confession.webp',
+  '/mockups/phone-glimpse-feed.webp',
+  '/mockups/phone-chat-messages.webp',
 ]);
 
 const CONTAIN_NON_PORTRAIT = new Set([

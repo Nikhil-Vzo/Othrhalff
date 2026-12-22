@@ -156,7 +156,7 @@ const ArtDirectedExperience: React.FC = () => {
               transition={{ duration: 0.75, ease: sceneEase }}
               className="relative z-10 w-[15.5rem] sm:w-[19.5rem] lg:w-[21.5rem] drop-shadow-[0_35px_55px_rgba(12,7,16,.22)] transition-transform duration-500 hover:scale-105 hover:rotate-1"
             >
-              <img src="/mockups/phone-discover.png" alt="Othrhalff Discover campus connections" className="h-auto w-full object-contain" />
+              <img src="/mockups/phone-discover.webp" alt="Othrhalff Discover campus connections" className="h-auto w-full object-contain" />
             </motion.div>
 
             {/* Floating Match Card */}
@@ -238,7 +238,7 @@ const ArtDirectedExperience: React.FC = () => {
               transition={{ duration: 0.75, ease: sceneEase }}
               className="relative z-10 w-[15.5rem] sm:w-[19.5rem] lg:w-[21.5rem] drop-shadow-[0_35px_55px_rgba(28,9,24,.28)] transition-transform duration-500 hover:scale-105 hover:-rotate-1"
             >
-              <img src="/mockups/phone-confession.png" alt="Othrhalff's anonymous Confessions feed" className="h-auto w-full object-contain" />
+              <img src="/mockups/phone-confession.webp" alt="Othrhalff's anonymous Confessions feed" className="h-auto w-full object-contain" />
             </motion.div>
             <motion.div
               animate={{ rotate: [-1.5, 1.5, -1.5], y: [0, -6, 0] }}
@@ -279,7 +279,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="absolute -left-2 sm:left-2 z-10 w-[14rem] sm:w-[17.5rem] lg:w-[19rem] drop-shadow-[0_25px_45px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
             >
               <img
-                src="/mockups/phone-glimpse-capture.png"
+                src="/mockups/phone-glimpse-capture.webp"
                 alt="Othrhalff Glimpse instant campus camera capture"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -296,7 +296,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="relative z-20 ml-12 sm:ml-20 w-[15.5rem] sm:w-[19rem] lg:w-[21rem] drop-shadow-[0_35px_60px_rgba(28,9,24,.32)] transition-transform duration-500 hover:scale-105 hover:rotate-1"
             >
               <img
-                src="/mockups/phone-glimpse-feed.png"
+                src="/mockups/phone-glimpse-feed.webp"
                 alt="Othrhalff 24-hour campus Glimpse story feed"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -443,7 +443,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="absolute -right-2 sm:right-2 z-10 w-[14rem] sm:w-[17.5rem] lg:w-[19rem] drop-shadow-[0_25px_45px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
             >
               <img
-                src="/mockups/phone-speed-searching.png"
+                src="/mockups/phone-speed-searching.webp"
                 alt="Othrhalff Speed Discover campus radar searching"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -460,7 +460,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="relative z-20 mr-12 sm:mr-20 w-[15.5rem] sm:w-[19rem] lg:w-[21rem] drop-shadow-[0_35px_60px_rgba(28,9,24,.32)] transition-transform duration-500 hover:scale-105 hover:rotate-0"
             >
               <img
-                src="/mockups/phone-speed-home.png"
+                src="/mockups/phone-speed-home.webp"
                 alt="Othrhalff Speed Discover real-time matching"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -527,7 +527,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="absolute -left-4 sm:left-0 z-10 w-[12rem] sm:w-[15.5rem] lg:w-[17rem] drop-shadow-[0_25px_40px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
             >
               <img
-                src="/mockups/phone-chat-matches.png"
+                src="/mockups/phone-chat-matches.webp"
                 alt="Othrhalff Campus matches and conversation inbox"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -544,7 +544,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="absolute -right-4 sm:right-0 z-10 w-[12rem] sm:w-[15.5rem] lg:w-[17rem] drop-shadow-[0_25px_40px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
             >
               <img
-                src="/mockups/phone-chat-call.png"
+                src="/mockups/phone-chat-call.webp"
                 alt="Othrhalff In-app voice and video calling"
                 className="h-auto w-full object-contain"
                 loading="lazy"
@@ -561,7 +561,7 @@ const ArtDirectedExperience: React.FC = () => {
               className="relative z-20 w-[14rem] sm:w-[17.5rem] lg:w-[19.5rem] drop-shadow-[0_35px_65px_rgba(28,9,24,.35)] transition-transform duration-500 hover:scale-105"
             >
               <img
-                src="/mockups/phone-chat-messages.png"
+                src="/mockups/phone-chat-messages.webp"
                 alt="Othrhalff Real-time private messaging"
                 className="h-auto w-full object-contain"
                 loading="lazy"

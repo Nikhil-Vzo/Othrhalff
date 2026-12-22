@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalSlug = isCanonical ? `${codeA}-and-${codeB}` : `${codeB}-and-${codeA}`;
   const canonicalUrl = `https://www.othrhalff.in/compatibility/${canonicalSlug}`;
   const title = `${typeA.code} and ${typeB.code} Compatibility (${score}% ${chemistryTier})`;
-  const description = `Psychological compatibility analysis for ${typeA.name} (${typeA.code}) and ${typeB.name} (${typeB.code}). Interaction dynamics, communication prompts, and campus student networking.`;
+  const description = `Informal archetype compatibility guide for ${typeA.name} (${typeA.code}) and ${typeB.name} (${typeB.code}). Interaction dynamics, communication prompts, and campus connection ideas.`;
 
   return {
     title,

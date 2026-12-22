@@ -82,9 +82,9 @@ const FAQ_ENTRIES: FaqEntry[] = [
 ];
 
 export const metadata: Metadata = {
-  title: 'FAQ – Common Questions About Campus Confessions & Connections',
+  title: 'FAQ – Campus Confessions & Connections',
   description:
-    'Honest, guest-readable answers to common questions about OthrHalff: pricing, spelling (O-T-H-R H-A-L-F-F), sign-in and verification, encryption, anonymous confessions, and university affiliation.',
+    'Answers on OthrHalff (O-T-H-R H-A-L-F-F): sign-in, encryption, anonymous confessions, campus boards, and university affiliation.',
   alternates: {
     canonical: 'https://www.othrhalff.in/faq',
   },

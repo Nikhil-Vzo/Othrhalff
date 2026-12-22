@@ -74,7 +74,9 @@ export const Developers: React.FC = () => {
         <h1 className="text-4xl md:text-5xl font-black text-white text-center mb-4 uppercase tracking-tighter">
           The <span className="text-transparent bg-clip-text bg-gradient-to-r from-neon to-purple-500">Core Team</span>
         </h1>
-        <p className="text-gray-500 text-center mb-16 font-mono text-sm tracking-widest uppercase">Building the future of connection</p>
+        <p className="text-gray-400 text-center max-w-2xl mx-auto mb-12 text-sm leading-relaxed">
+          OthrHalff is an independent student-built web community connecting college students across 120 campus hubs for study partners, anonymous confession boards, personality archetype guides, and real conversations.
+        </p>
 
         {/* Developers Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 px-4 mb-8">
@@ -88,18 +90,18 @@ export const Developers: React.FC = () => {
                 
                 <div className="flex gap-4 mb-4">
                   {dev.ig && (
-                    <a href={dev.ig} target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1">
-                      <Instagram className="w-5 h-5 text-gray-300 hover:text-white" />
+                    <a href={dev.ig} target="_blank" rel="noopener noreferrer" aria-label={`${dev.name} on Instagram`} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1">
+                      <Instagram className="w-5 h-5 text-gray-300 hover:text-white" aria-hidden="true" />
                     </a>
                   )}
                   {dev.linkedin && (
-                    <a href={dev.linkedin} target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-75">
-                      <Linkedin className="w-5 h-5 text-gray-300 hover:text-white" />
+                    <a href={dev.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${dev.name} on LinkedIn`} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-75">
+                      <Linkedin className="w-5 h-5 text-gray-300 hover:text-white" aria-hidden="true" />
                     </a>
                   )}
                   {dev.github && (
-                    <a href={dev.github} target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-150">
-                      <Github className="w-5 h-5 text-gray-300 hover:text-white" />
+                    <a href={dev.github} target="_blank" rel="noopener noreferrer" aria-label={`${dev.name} on GitHub`} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-150">
+                      <Github className="w-5 h-5 text-gray-300 hover:text-white" aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -120,13 +122,13 @@ export const Developers: React.FC = () => {
                 
                 <div className="flex gap-4 mb-4">
                   {member.ig && (
-                    <a href={member.ig} target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1">
-                      <Instagram className="w-4 h-4 text-gray-300 hover:text-white" />
+                    <a href={member.ig} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on Instagram`} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1">
+                      <Instagram className="w-4 h-4 text-gray-300 hover:text-white" aria-hidden="true" />
                     </a>
                   )}
                   {member.linkedin && (
-                    <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-75">
-                      <Linkedin className="w-4 h-4 text-gray-300 hover:text-white" />
+                    <a href={member.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn`} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-full transition-all group-hover:-translate-y-1 delay-75">
+                      <Linkedin className="w-4 h-4 text-gray-300 hover:text-white" aria-hidden="true" />
                     </a>
                   )}
                    {(!member.ig && !member.linkedin) && (
@@ -140,9 +142,17 @@ export const Developers: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-20 text-center">
-          <p className="text-gray-600 text-xs font-mono">
-            Running v3.0.0-turbo • Built with ❤️ in India By College Students
+        <div className="mt-16 text-center space-y-4">
+          <nav aria-label="Explore OthrHalff" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400">
+            <Link href="/about" className="hover:text-white transition-colors">About</Link>
+            <Link href="/campus" className="hover:text-white transition-colors">Campuses</Link>
+            <Link href="/confessions" className="hover:text-white transition-colors">Confessions</Link>
+            <Link href="/faq" className="hover:text-white transition-colors">FAQ</Link>
+            <Link href="/how-verification-works" className="hover:text-white transition-colors">Verification</Link>
+            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
+          </nav>
+          <p className="text-gray-500 text-xs font-mono">
+            Built in India by college students for campus communities.
           </p>
         </div>
       </div>

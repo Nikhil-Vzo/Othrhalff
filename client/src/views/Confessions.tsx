@@ -101,7 +101,7 @@ const getGuestFingerprint = (): string => {
     }
 };
 
-export const Confessions: React.FC = () => {
+export const Confessions: React.FC<{ ssrIntro?: React.ReactNode }> = ({ ssrIntro }) => {
     const { currentUser } = useAuth();
     const navigate = useNavigate();
     const [showAuthModal, setShowAuthModal] = useState(false);
@@ -936,6 +936,7 @@ export const Confessions: React.FC = () => {
 
             {/* Feed */}
             <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-48 relative z-10">
+                {ssrIntro}
                 {isLoading && <LoadingOverlay />}
 
                 {!isLoading && (
@@ -1136,6 +1137,7 @@ export const Confessions: React.FC = () => {
                                                         }
                                                     }}
                                                     placeholder="Add anonymous comment..." 
+                                                    aria-label="Add anonymous comment"
                                                     className="flex-1 bg-gray-900/60 border border-gray-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700" 
                                                 />
                                                 <button onClick={() => handleCommentSubmit(conf.id)} className="p-1.5 bg-neon rounded-lg text-white hover:bg-neon/80"><Send className="w-3.5 h-3.5" /></button>
@@ -1189,7 +1191,7 @@ export const Confessions: React.FC = () => {
                             </button>
                             
                             {/* Image picker */}
-                            <input id="confession-image-input" type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                            <input id="confession-image-input" type="file" accept="image/*" aria-label="Choose image file" className="hidden" onChange={handleImageUpload} />
                             <button 
                                 onClick={() => document.getElementById('confession-image-input')?.click()} 
                                 disabled={isPollMode || !!uploadedVideoUrl} 
@@ -1200,7 +1202,7 @@ export const Confessions: React.FC = () => {
                             </button>
 
                             {/* Video picker */}
-                            <input id="confession-video-input" type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={handleVideoUpload} />
+                            <input id="confession-video-input" type="file" accept="video/mp4,video/webm,video/quicktime" aria-label="Choose video file" className="hidden" onChange={handleVideoUpload} />
                             <button 
                                 onClick={() => document.getElementById('confession-video-input')?.click()} 
                                 disabled={isPollMode || !!newImage || videoUploading} 
@@ -1240,6 +1242,7 @@ export const Confessions: React.FC = () => {
                                     key={i} 
                                     className="w-full bg-white/5 border border-white/10 text-white text-xs px-3 py-2 rounded-xl mb-2 placeholder-gray-500 outline-none focus:border-neon/50" 
                                     placeholder={`Option ${i + 1}`} 
+                                    aria-label={`Poll option ${i + 1}`}
                                     value={opt} 
                                     onChange={e => { const n = [...pollOptions]; n[i] = e.target.value; setPollOptions(n); }} 
                                 />

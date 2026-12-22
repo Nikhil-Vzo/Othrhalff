@@ -3,21 +3,21 @@ import { blogPosts } from '../../src/data/blogPosts';
 import { Blog } from '../../src/views/Blog';
 
 export const metadata: Metadata = {
-  title: 'College Life Guides, Student Apps and Campus Confessions',
+  title: 'College Life Guides & Campus Confessions',
   description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
   alternates: {
     canonical: '/blog',
     types: { 'application/rss+xml': '/blog/feed.xml' },
   },
   openGraph: {
-    title: 'College Life Guides, Student Apps and Campus Confessions',
+    title: 'College Life Guides & Campus Confessions',
     description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
     url: 'https://www.othrhalff.in/blog',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'College Life Guides, Student Apps and Campus Confessions',
+    title: 'College Life Guides & Campus Confessions',
     description: 'Find a study partner, meet students in India, explore personality types and compare apps including Yik Yak, Fizz, Discord and OthrHalff.',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },

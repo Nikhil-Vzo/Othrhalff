@@ -200,7 +200,7 @@ describe('Blog page metadata (client/app/blog/page.tsx)', () => {
 
   it('blog title describes the college guide directory', () => {
     expect(blogMetadata.title).toContain('College Life Guides');
-    expect(blogMetadata.title).toContain('Student Apps');
+    expect(blogMetadata.title).toContain('Campus Confessions');
   });
 
   it('has a description', () => {

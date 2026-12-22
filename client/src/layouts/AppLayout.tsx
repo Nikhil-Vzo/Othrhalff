@@ -229,10 +229,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 <Sparkles className="w-3 h-3 text-white absolute -top-1 -right-1" />
               </div>
               <div className="flex flex-col overflow-hidden whitespace-nowrap">
-                <h1 className="text-2xl font-bold text-white tracking-tight leading-none flex gap-1">
+                <span className="text-2xl font-bold text-white tracking-tight leading-none flex gap-1">
                   <span>Othr</span>
                   <span className="text-neon">Halff</span>
-                </h1>
+                </span>
                 <span className="text-[8.5px] font-semibold text-neutral-500 tracking-[0.25em] uppercase pt-0.5">
                   Campus Connect
                 </span>

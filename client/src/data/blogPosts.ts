@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'why-swipe-apps-failed-college-students',
     title: 'Why swiping feels like homework after a week of lectures',
-    metaTitle: 'Swipe fatigue in college and three ways to change the routine',
+    metaTitle: 'Swipe Fatigue in College: 3 Ways to Reset',
     metaDescription: 'If every match starts with “hey” and goes nowhere, try a different profile, a smaller goal and a better reason to send the first message.',
     keywords: [
       "Swipe fatigue",

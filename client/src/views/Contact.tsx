@@ -103,9 +103,10 @@ export const Contact: React.FC = () => {
             <div className="px-4 py-3 bg-black/95 backdrop-blur-md border-b border-gray-800 flex items-center gap-3">
                 <button
                     onClick={() => navigate.back()}
+                    aria-label="Go back"
                     className="p-2 -ml-2 text-gray-400 hover:text-white rounded-full hover:bg-gray-800 transition-colors"
                 >
-                    <ArrowLeft className="w-5 h-5" />
+                    <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <h1 className="text-lg font-bold text-white">Contact Support</h1>
             </div>
@@ -216,6 +217,15 @@ export const Contact: React.FC = () => {
                             </a>
                             {' '}— this is also our official Grievance Officer contact for privacy requests.
                         </p>
+                        <nav aria-label="Helpful links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 border-t border-gray-800/60 text-xs text-gray-400">
+                            <a href="/faq" className="hover:text-white transition-colors">FAQ</a>
+                            <a href="/how-verification-works" className="hover:text-white transition-colors">Verification</a>
+                            <a href="/safety" className="hover:text-white transition-colors">Safety</a>
+                            <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
+                            <a href="/guidelines" className="hover:text-white transition-colors">Guidelines</a>
+                            <a href="/campus" className="hover:text-white transition-colors">Campuses</a>
+                            <a href="/confessions" className="hover:text-white transition-colors">Confessions</a>
+                        </nav>
                     </div>
                 </div>
             </div>

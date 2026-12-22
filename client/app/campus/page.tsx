@@ -30,7 +30,7 @@ const FEATURED_SLUGS = [
 
 export const metadata: Metadata = {
   title: `Campus Directory – ${campusList.length} University Communities`,
-  description: `Browse ${campusList.length} university communities across 10 countries. Find study partners, campus friends, and anonymous confession boards tailored to your college on Othrhalff.`,
+  description: `Browse ${campusList.length} university hubs across 10 countries for study partners, friends, and anonymous campus confession boards.`,
   keywords: [
     'college campus communities',
     'university social network directory',
