@@ -916,7 +916,7 @@ export const Landing: React.FC = () => {
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
               <Link href="/vibe#quiz" className="rounded-full px-4 py-3 text-sm font-semibold text-white underline decoration-pink-300 underline-offset-4 hover:text-pink-200">
-                Try the 12-question campus quiz
+                Try the 8-question campus quiz
               </Link>
             </div>
             <div className="mt-6 flex items-center justify-center">

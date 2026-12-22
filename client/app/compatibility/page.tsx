@@ -207,7 +207,7 @@ export default function CompatibilityHubPage() {
             Not sure which type fits you?
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">
-            Answer 12 campus questions with no sign-in required, then come back to explore
+            Answer eight campus questions with no sign-in required, then come back to explore
             your strongest matches.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

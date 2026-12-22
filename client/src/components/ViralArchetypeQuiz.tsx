@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { growthEvent } from '../utils/growth';
-import { Share2, ArrowLeft, ArrowRight, UsersRound } from 'lucide-react';
+import { Check, Share2, ArrowLeft, ArrowRight, UsersRound } from 'lucide-react';
 import { personalityTypes, type PersonalityType } from '../seo/data/personalityTypes';
 import { stories } from '../seo/data/campusStories';
 import { axes, pairing, partnerAdvice, questions, scoreQuiz } from '../data/vibeQuiz';
@@ -14,55 +14,74 @@ function Bloom({ code }: { code: string }) {
 }
 
 function Questionnaire({ answers, change, friend = false }: {
-  answers: string; change: (answers: string) => void; friend?: boolean;
+  answers: string[]; change: (answers: string[]) => void; friend?: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [prompt, a, titleA, detailA, b, titleB, detailB] = questions[answers.length];
-  function choose(next: string) {
+  const timer = useRef<number | null>(null);
+  const [picked, setPicked] = useState('');
+  const { prompt, options } = questions[answers.length];
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+
+  function advance(next: string[]) {
     change(next);
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
+
+  function choose(vote: string) {
+    if (timer.current !== null) return;
+    setPicked(vote);
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      setPicked('');
+      advance([...answers, vote]);
+    }, 300);
+  }
+
   return (
     <div className={css.quiz}>
       <div className={css.quizTop}>
-        <span>{friend && 'Friend · '}Question {answers.length + 1} of {questions.length}</span>
-        {answers && <button onClick={() => choose(answers.slice(0,-1))}><ArrowLeft size={15}/> Back</button>}
+        <span>{friend ? 'Question ' : 'Your turn · '}{answers.length + 1} of {questions.length}</span>
+        {answers.length > 0 && <button disabled={!!picked} onClick={() => advance(answers.slice(0,-1))}><ArrowLeft size={15}/> Back</button>}
       </div>
-      <div className={css.steps} aria-hidden="true">{questions.map(([q], i) =>
-        <i key={q} data-active={i <= answers.length} />)}</div>
-      <h2 tabIndex={-1} ref={heading}>{prompt}</h2>
-      {[[a,titleA,detailA],[b,titleB,detailB]].map(([letter,title,detail], i) => (
-        <button key={letter} className={css.answer} onClick={() => choose(answers + letter)}>
-          <b aria-hidden="true">{i ? 'B' : 'A'}</b>
-          <span><strong>{title}</strong><small>{detail}</small></span>
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
-      ))}
-      <p className={css.hint}>Choose what feels most like you on a typical day.</p>
+      <div className={css.steps} aria-hidden="true">{questions.map(({prompt}, i) =>
+        <i key={prompt} data-active={i <= answers.length} />)}</div>
+      <div key={prompt} className={css.question}>
+        <h2 tabIndex={-1} ref={heading}>{prompt}</h2>
+        {options.map(([vote,title], i) => (
+          <button key={vote} className={css.answer} aria-pressed={picked === vote}
+            disabled={!!picked} onClick={() => choose(vote)}>
+            <b aria-hidden="true">{picked === vote ? <Check size={18}/> : 'ABCD'[i]}</b>
+            <span><strong>{title}</strong></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-type Entry = { code: string; answers?: string };
+type Entry = { code: string; answers?: string[] };
 const empty = { code: '' };
 
 export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: PersonalityType) => void }) {
-  const [answers, setAnswers] = useState('');
+  const [answers, setAnswers] = useState<string[]>([]);
   const [you, setYou] = useState<Entry>(empty);
   const [friend, setFriend] = useState<Entry>(empty);
-  const [round, setRound] = useState<string | null>(null);
+  const [round, setRound] = useState<string[] | null>(null);
   const result = scoreQuiz(answers);
   const quiz = useRef<HTMLElement>(null);
   const comparison = useRef<HTMLElement>(null);
 
-  function moveTo(target: HTMLElement | null) {
+  function moveTo(target: typeof quiz) {
     requestAnimationFrame(() => {
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView?.({ block: 'start' });
+      target.current?.focus({ preventScroll: true });
+      target.current?.scrollIntoView?.({ block: 'start' });
     });
   }
 
-  function choose(next: string) {
+  function choose(next: string[]) {
     setAnswers(next);
     const match = scoreQuiz(next);
     if (!match) return;
@@ -73,35 +92,46 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
     } catch { /* The quiz works without storage. */ }
     growthEvent('quiz_complete');
     onComplete?.(match);
-    moveTo(quiz.current);
+    moveTo(quiz);
   }
 
-  function changeFriend(next: string) {
+  function changeFriend(next: string[]) {
     const match = scoreQuiz(next);
     if (!match) return setRound(next);
     setFriend({ code: match.code, answers: next });
     setRound(null);
-    moveTo(comparison.current);
+    moveTo(comparison);
   }
 
   function restart() {
-    setAnswers('');
+    setAnswers([]);
     setYou(empty);
-    moveTo(quiz.current);
+    setFriend(empty);
+    moveTo(quiz);
+  }
+
+  function passPhone() {
+    if (result) setYou({code: result.code, answers});
+    setRound([]);
+    moveTo(quiz);
   }
 
   const both = you.code && friend.code;
   return <>
     <section id="quiz" aria-label="Campus personality quiz" ref={quiz} tabIndex={-1} className={css.stage}>
-      {!result ? <div className={css.hero}>
-        <div className={css.intro}>
+      {round !== null ? <div id="compare" className={css.handoff}>
+        <h1>Friend’s turn</h1>
+        <p>Answer for yourself.</p>
+        <Questionnaire friend answers={round} change={changeFriend}/>
+        <button className={css.compareLink} onClick={() => setRound(null)}>Cancel</button>
+      </div> : !result ? <div className={css.hero}>
+        <div className={css.intro} data-playing={answers.length > 0}>
           <div className={css.blooms} aria-hidden="true">
             {['infp','istp','enfp'].map(code => <Bloom key={code} code={code}/>)}
           </div>
-          <span className={css.eyebrow}>Free college personality quiz</span>
+          <span className={css.eyebrow}>College personality quiz</span>
           <h1>Find your <em>campus type.</em></h1>
-          <p>Answer 12 questions about college life. Meet your archetype, explore who might suit you and compare results with a friend.</p>
-          <a href="#compare"><UsersRound size={18}/> Compare two types <ArrowRight size={16}/></a>
+          <p>{questions.length} questions. Play solo or with a friend.</p>
         </div>
         <Questionnaire answers={answers} change={choose}/>
       </div> : <div className={css.report}>
@@ -111,10 +141,10 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
           <h1>{result.code} · {result.name}</h1>
           <p>{stories[result.code].scene}</p>
           <div className={css.votes}>{axes.map((axis,i) =>
-            <div key={axis.name}><span>{axis.name}</span><strong>{axis.labels[axis.pair.indexOf(result.code[i])]}</strong>
-              <small>{answers.split(result.code[i]).length - 1} of 3</small></div>
+            <div key={axis.name}><span>{axis.name}</span><strong>{axis.labels[axis.pair.indexOf(result.code[i])]}</strong></div>
           )}</div>
-          <Link className={css.primary} href={'/vibe/' + result.code.toLowerCase()}>Read my guide <ArrowRight size={17}/></Link>
+          <button className={css.primary} onClick={passPhone}><UsersRound size={17}/> Pass to a friend</button>
+          <Link className={css.compareLink} href={'/vibe/' + result.code.toLowerCase()}>Read my guide <ArrowRight size={17}/></Link>
           <InviteFriend />
           <button onClick={restart}>Take it again</button>
         </div>
@@ -122,31 +152,24 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
           <span className={css.eyebrow}>Friendship & dating</span>
           <h2>Who might suit you?</h2>
           <p>{partnerAdvice[result.code]}</p>
-          <h3>Green flags to look for</h3>
-          <ul>{result.greenFlags.map(flag => <li key={flag}>{flag}</li>)}</ul>
+          <details className={css.answers}><summary>Green flags</summary>
+          <ul>{result.greenFlags.map(flag => <li key={flag}>{flag}</li>)}</ul></details>
           <h3>Pairings to explore</h3>
           <div className={css.pairs}>{result.bestMatches.map(code =>
             <Link key={code} href={pairing(result.code,code)}>{code} <ArrowRight size={14}/></Link>)}</div>
-          <p>These are conversation starters. A four-letter type can’t predict a relationship.</p>
-          <a className={css.compareLink} href="#compare" onClick={() => setYou({code:result.code, answers})}>Compare with a friend <ArrowRight size={16}/></a>
           <div className={css.signup}>
-            <h3>Find people who share your interests</h3>
-            <p>Sign up for OthrHalff to explore student profiles at your college and see what you have in common.</p>
+            <p>Sign up to discover shared interests.</p>
             <Link className={css.primary} href="/login">Meet students at my college <ArrowRight size={16}/></Link>
           </div>
         </div>
       </div>}
     </section>
-    <section id="compare" tabIndex={-1} ref={comparison} className={css.compare}>
+    {round === null && <section id="compare" tabIndex={-1} ref={comparison} className={css.compare}>
       <div>
-        <span className={css.eyebrow}>Friend comparison</span>
-        <h2>How do you two click?</h2>
-        <p>Choose both archetypes or take turns on this device. Finish both quizzes to compare individual answers.</p>
+        <h2>Compare types</h2>
+        <p>{both ? 'You’re on the left. Your friend is on the right.' : 'Already know your types? Pick both.'}</p>
       </div>
-      {round !== null ? <div>
-        <Questionnaire friend answers={round} change={changeFriend}/>
-        <button className={css.compareLink} onClick={() => setRound(null)}>Cancel friend’s turn</button>
-      </div> : <div>
+      <div>
         <div className={css.selectors}>
           {[you,friend].map((entry,i) => <div key={i}>
             <label>{i ? 'Friend’s type' : 'Your type'}
@@ -156,17 +179,12 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
               </select>
             </label>
             {entry.code && <small>{personalityTypes.find(t => t.code === entry.code)?.name}</small>}
-            <button className={css.compareLink} onClick={() => {
-              if (i) { setRound(''); moveTo(comparison.current); }
-              else if (result) restart();
-              else moveTo(quiz.current);
-            }}>{i ? 'Friend’s turn' : result ? 'Retake quiz' : answers ? 'Resume quiz' : 'Take quiz'} <ArrowRight size={14}/></button>
           </div>)}
         </div>
         {friend.code && <button className={css.clear} onClick={() => setFriend(empty)}>Clear friend’s result</button>}
-      </div>}
-      {both && round === null && <Comparison you={you} friend={friend}/>}
-    </section>
+      </div>
+      {both && <Comparison you={you} friend={friend}/>}
+    </section>}
   </>;
 }
 
@@ -182,9 +200,9 @@ function Comparison({you, friend}: {you: Entry; friend: Entry}) {
       </div>;
     })}</div>
     {a && b && <details className={css.answers}>
-      <summary>You chose the same answer {Array.from(a).filter((v,i) => v === b[i]).length} out of {questions.length} times. Compare answers</summary>
-      {questions.map(([prompt,letter,first,,,second],i) => <div key={prompt}>
-        <strong>{prompt}</strong><p>You · {a[i] === letter ? first : second}</p><p>Friend · {b[i] === letter ? first : second}</p>
+      <summary>Compare answers · {a.filter((v,i) => v === b[i]).length}/{questions.length} alike</summary>
+      {questions.map(({prompt,options},i) => <div key={prompt}>
+        <strong>{prompt}</strong><p>You · {options.find(([key]) => key === a[i])?.[1]}</p><p>Friend · {options.find(([key]) => key === b[i])?.[1]}</p>
       </div>)}
     </details>}
     <Link className={css.compareLink} href={pairing(you.code, friend.code)}>Read the full pairing guide <ArrowRight size={16}/></Link>
@@ -197,7 +215,7 @@ function InviteFriend() {
   async function invite() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'What’s your campus type?', text: 'I found my campus type in 12 questions. What’s yours?', url });
+        await navigator.share({ title: 'What’s your campus type?', text: 'I found my campus type in eight questions. What’s yours?', url });
         growthEvent('share', 'native');
         return;
       } catch (error) {
@@ -213,7 +231,7 @@ function InviteFriend() {
   return state === 'manual' ?
     <input className={css.invite} aria-label="Copy quiz invite" value={url} readOnly autoFocus onFocus={e => e.currentTarget.select()} /> :
     <button type="button" className={css.invite} onClick={invite} aria-live="polite">
-      {state === 'copied' ? 'Quiz link copied' : 'Challenge a friend'} <Share2 size={16} aria-hidden="true" />
+      {state === 'copied' ? 'Quiz link copied' : 'Share quiz link'} <Share2 size={16} aria-hidden="true" />
     </button>;
 }
 

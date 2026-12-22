@@ -7,7 +7,7 @@ import { blogPosts } from '../../src/data/blogPosts';
 import css from './vibe.module.css';
 
 const title = 'College Personality Quiz & Friend Compatibility';
-const description = 'Find your campus archetype with 12 free questions. Compare personality types with a friend and explore partner compatibility across 16 types. No login needed.';
+const description = 'Find your campus archetype with eight free questions. Compare personality types with a friend and explore partner compatibility across 16 types. No login needed.';
 const url = 'https://www.othrhalff.in/vibe';
 const images = ['/vibe-art/quiz.png'];
 export const metadata: Metadata = {
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 const faqs = [
-  ['How does the college personality quiz work?', 'You answer 12 questions about everyday campus situations. Three questions each explore social energy, attention, decisions and plans. The preference you choose at least twice in each group gives you one letter of your four-letter archetype.'],
-  ['Can I compare my personality type with a friend?', 'Yes. Choose two types in the friend comparison, or answer the quiz in turns on one device. You’ll see where you agree, where you differ and a practical suggestion for each preference.'],
+  ['How does the college personality quiz work?', 'Eight questions cover social energy, attention, decisions and plans. Each preference comes up three times. Two matching answers decide each letter.'],
+  ['Can I compare my personality type with a friend?', 'Choose both types or finish your quiz and tap “Pass to a friend”. Compare your answers on the same phone.'],
   ['What kind of partner suits my archetype?', 'Your result describes communication habits and qualities to look for in a friend or partner. Explore the suggested pairings and talk about what you both need. No type guarantees a good match.'],
   ['Do I need an account?', 'The quiz, comparisons and all 16 guides are free without signing in. This browser can remember your own result. Your friend’s answers are cleared when you reload the page.'],
   ['Is this the official MBTI assessment?', 'No. Vibe is an independent, informal quiz for college students. It uses familiar four-letter labels for self-reflection.']

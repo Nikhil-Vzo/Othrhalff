@@ -10,7 +10,7 @@ For the latest articles feed, see [blog/feed.xml](https://www.othrhalff.in/blog/
 - [Campus Confession Boards](https://www.othrhalff.in/tea): 120 university-specific anonymous confession boards (empty boards stay honestly empty — no fake filler posts).
 - [Global Confessions Feed](https://www.othrhalff.in/confessions): Publicly readable anonymous campus confession wall with reactions and community moderation.
 - [App Comparisons Hub](https://www.othrhalff.in/vs): Side-by-side comparisons against 12 platforms (Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, Discord).
-- [Campus Personality Quiz](https://www.othrhalff.in/vibe): Free 12-question archetype quiz (no sign-in required, informal and independent of the official MBTI assessment) linking to 16 archetype guides.
+- [Campus Personality Quiz](https://www.othrhalff.in/vibe): Free 8-question archetype quiz (no sign-in required, informal and independent of the official MBTI assessment) linking to 16 archetype guides.
 - [Compatibility Matrix](https://www.othrhalff.in/compatibility): 136 canonical unordered personality pairings (codeA <= codeB) with synergy scores and conversation starters.
 - [Student Q&A](https://www.othrhalff.in/reddit): Honest, plain-language answers to common questions about sign-in, anonymity, campuses, and app comparisons.
 - [Campus Life & Personality Blog](https://www.othrhalff.in/blog): 35 guides covering personality archetypes, study partners, campus confessions, Chhattisgarh/Indian colleges, crush & texting tips, hostel life, and safe alternatives.

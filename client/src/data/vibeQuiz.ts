@@ -26,27 +26,45 @@ export const axes = [
   { pair: 'JP', name: 'Plans', labels: ['Structure', 'Flexibility'], bridge: 'Book a time to meet, then leave the rest of the evening open.', same: ['Put a recurring coffee date on the calendar.', 'Leave a free afternoon for a spontaneous outing.'] }
 ] as const;
 
+// Each preference appears in one individual question and two paired scenarios.
 export const questions = [
-  ['A lecture ends early. How do you recharge?', 'I', 'A quiet break', 'Head to my favourite spot with a book.', 'E', 'Find my people', 'See who’s getting chai at the canteen.'],
-  ['Your club gets a small grant. What comes to mind first?', 'S', 'What we can do today', 'Check prices and see what we already have.', 'N', 'What we could invent', 'Imagine an event nobody has tried yet.'],
-  ['Two teammates want the same role. Where do you start?', 'T', 'Agree on criteria', 'Compare what each person brings to the job.', 'F', 'Hear both stories', 'Ask why the role matters to each of them.'],
-  ['A whole Saturday off campus. What’s your plan?', 'J', 'Set the itinerary', 'Pick a route and book a table by Friday.', 'P', 'See where we end up', 'Choose a starting point and follow our curiosity.'],
-  ['You’ve just joined a new society. How do you settle in?', 'E', 'Work the room', 'Introduce myself to a few different groups.', 'I', 'Start small', 'Get to know one person over a shared task.'],
-  ['A friend asks what you loved about a film. What do you tell them?', 'N', 'My theory', 'Explain what I think the ending meant.', 'S', 'A favourite scene', 'Describe the shot and the song I still remember.'],
-  ['A friend asks you to review their presentation. What comes first?', 'F', 'Build their confidence', 'Ask what they’re nervous about and start there.', 'T', 'Test the argument', 'Find the claim that needs stronger evidence.'],
-  ['Your assignment is due in two weeks. How do you begin?', 'P', 'Experiment first', 'Try a couple of angles before committing.', 'J', 'Map it out', 'Set smaller deadlines for research and writing.'],
-  ['You’ve got exciting news between classes. What feels natural?', 'I', 'Let it sink in', 'Take a moment before telling a close friend.', 'E', 'Share the buzz', 'Call the group so we can celebrate together.'],
-  ['You’re learning a new subject. What helps it click?', 'S', 'A worked example', 'Follow a real case from start to finish.', 'N', 'The bigger picture', 'Connect the idea to something from another class.'],
-  ['Your flatmates disagree about exam-week noise. What feels fair?', 'F', 'Make room for individual needs', 'Find out who needs extra rest or rehearsal time.', 'T', 'Use a consistent rule', 'Set quiet hours that apply to everyone.'],
-  ['Someone you like suggests meeting after class. What’s your reply?', 'J', 'Make it definite', '“Four at the library steps?”', 'P', 'Keep it open', '“Text me when you’re free and we’ll decide.”']
+  { prompt: 'Class ends early. How do you recharge?', options: [
+    ['I', 'A quiet break'], ['E', 'Chai with friends']
+  ] },
+  { prompt: 'After a film, what sticks with you?', options: [
+    ['S', 'A vivid scene'], ['N', 'What the ending meant']
+  ] },
+  { prompt: 'A friend is stressed. What’s your first move?', options: [
+    ['T', 'Help solve the problem'], ['F', 'Listen to how they feel']
+  ] },
+  { prompt: 'A free Saturday. What’s your plan?', options: [
+    ['J', 'Book a spot in advance'], ['P', 'Decide on the day']
+  ] },
+  { prompt: 'How would you plan a club event?', options: [
+    ['IS', 'Draft a checklist alone'], ['EN', 'Brainstorm with the group'],
+    ['IN', 'Sketch a theme on my own'], ['ES', 'Sort logistics with the team']
+  ] },
+  { prompt: 'Which part of a project feels like you?', options: [
+    ['NT', 'Test a new theory'], ['SF', 'Help a teammate with a task'],
+    ['ST', 'Check the facts'], ['NF', 'Imagine who it could help']
+  ] },
+  { prompt: 'Your group can’t pick a dinner spot. You…', options: [
+    ['FJ', 'Book everyone’s favourite'], ['TP', 'Compare prices on the way'],
+    ['FP', 'See what people feel like later'], ['TJ', 'Reserve the best deal now']
+  ] },
+  { prompt: 'What’s your ideal study session?', options: [
+    ['EP', 'An impromptu group session'], ['IJ', 'A solo library time slot'],
+    ['EJ', 'A weekly study group'], ['IP', 'Study alone when I feel ready']
+  ] }
 ] as const;
 
-export function scoreQuiz(answers: string) {
-  if (answers.length !== questions.length) return;
+export function scoreQuiz(answers: string[]) {
+  if (answers.length !== questions.length ||
+      answers.some((vote, i) => !questions[i].options.some(([key]) => key === vote))) return;
   const code = axes.map(({ pair }) =>
-    answers.split(pair[0]).length - 1 >= 2 ? pair[0] : pair[1]
+    answers.filter(vote => vote.includes(pair[0])).length >= 2 ? pair[0] : pair[1]
   ).join('');
-  return personalityTypes.find(t => t.code === code);
+  return personalityTypes.find(type => type.code === code);
 }
 
 export function pairing(a: string, b: string) {

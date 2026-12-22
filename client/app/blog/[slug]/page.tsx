@@ -601,7 +601,7 @@ export default function BlogPostPage({ params }: Props) {
                 {personalityGuide ? "Which type sounds like you?" : "Explore OthrHalff"}
               </h2>
               <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-400">
-                {personalityGuide ? 'Twelve questions about college life. No account needed.' : 'Meet peers, find study partners, and post anonymously. Free with Google or magic link.'}
+                {personalityGuide ? 'Eight questions about college life. No account needed.' : 'Meet peers, find study partners, and post anonymously. Free with Google or magic link.'}
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Link
