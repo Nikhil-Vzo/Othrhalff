@@ -6,8 +6,8 @@ import { personalityTypes } from '../../src/seo/data/personalityTypes';
 import { blogPosts } from '../../src/data/blogPosts';
 import css from './vibe.module.css';
 
-const title = 'Free College Personality Quiz – Find Your Campus Archetype';
-const description = 'Answer four campus questions to find your personality type. Explore all 16 archetypes, friendship ideas and study habits. No sign-in required.';
+const title = 'College Personality Quiz & Friend Compatibility';
+const description = 'Find your campus archetype with 12 free questions. Compare personality types with a friend and explore partner compatibility across 16 types. No login needed.';
 const url = 'https://www.othrhalff.in/vibe';
 const images = ['/vibe-art/quiz.png'];
 export const metadata: Metadata = {
@@ -15,6 +15,14 @@ export const metadata: Metadata = {
   openGraph: { title, description, url, type: 'website', images },
   twitter: { card: 'summary_large_image', title, description, images }
 };
+
+const faqs = [
+  ['How does the college personality quiz work?', 'You answer 12 questions about everyday campus situations. Three questions each explore social energy, attention, decisions and plans. The preference you choose at least twice in each group gives you one letter of your four-letter archetype.'],
+  ['Can I compare my personality type with a friend?', 'Yes. Choose two types in the friend comparison, or answer the quiz in turns on one device. You’ll see where you agree, where you differ and a practical suggestion for each preference.'],
+  ['What kind of partner suits my archetype?', 'Your result describes communication habits and qualities to look for in a friend or partner. Explore the suggested pairings and talk about what you both need. No type guarantees a good match.'],
+  ['Do I need an account?', 'The quiz, comparisons and all 16 guides are free without signing in. This browser can remember your own result. Your friend’s answers are cleared when you reload the page.'],
+  ['Is this the official MBTI assessment?', 'No. Vibe is an independent, informal quiz for college students. It uses familiar four-letter labels for self-reflection.']
+];
 
 export default function VibePage() {
   const guides = blogPosts.filter(post => post.category === 'Personality');
@@ -27,20 +35,16 @@ export default function VibePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
-      <section className={css.hero}>
-        <div className={css.intro}>
-          <div className={css.blooms} aria-hidden="true">
-            {['infp','istp','enfp'].map(code => <img key={code} width="58" height="58" alt="" src={'/vibe-art/' + code + '.svg'}/>)}
-          </div>
-          <h1>Find your <em>campus type.</em></h1>
-          <p>Four choices about life at college. Discover how you recharge, make friends and work with others.</p>
-          <a href="#types">Explore all 16 personalities <ArrowUpRight size={16}/></a>
-        </div>
-        <ViralArchetypeQuiz />
-      </section>
-      <p className={css.note}>Free to play, no sign-in. Each choice gives you one letter. This informal quiz is independent of the official MBTI assessment.</p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Vibe by OthrHalff',
+        url, description, applicationCategory: 'LifestyleApplication', operatingSystem: 'Web',
+        isAccessibleForFree: true, image: new URL(images[0], url).href
+      }) }} />
+      <ViralArchetypeQuiz />
+      <p className={css.note}>Free to play without signing in. This informal quiz is independent of the official MBTI assessment.</p>
       <section id="types" className={css.section}>
         <h2>16 campus archetypes</h2>
+        <Link className={css.compareLink} href="/compatibility">Explore all 136 pairings <ArrowUpRight size={16}/></Link>
         <div className={css.directory}>
           {personalityTypes.map(type => (
             <Link key={type.code} href={'/vibe/' + type.code.toLowerCase()} prefetch={false}>
@@ -61,6 +65,12 @@ export default function VibePage() {
             </Link>
           ))}
         </div>
+      </section>
+      <section id="faq" className={css.section}>
+        <h2>About the personality quiz</h2>
+        {faqs.map(([question, answer]) => <details key={question} className={css.answers}>
+          <summary>{question}</summary><p>{answer}</p>
+        </details>)}
       </section>
     </>
   );

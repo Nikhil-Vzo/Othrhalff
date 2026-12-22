@@ -848,7 +848,7 @@ export const blogPosts: BlogPost[] = [
       "### Read your reaction to a cancelled plan",
       "If a friend cancels dinner, which part bothers you most? Missing the conversation, losing a plan you built the day around, or having to decide all over again? Ask for the thing you need next time. “Can we pick a backup day now?” is easy for a friend to answer.",
       "### Test your guess this week",
-      "Take the four-question quiz, open your result and pick one invitation from it. After the meetup, ask yourself whether you would go again. If a different description fits better, keep the invitation that worked."
+      "Take the 12-question quiz, open your result and pick one invitation from it. After the meetup, ask yourself whether you would go again. If a different description fits better, keep the invitation that worked."
     ],
     faqs: [
       {
@@ -863,9 +863,9 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'personality-test-for-college-students-guide',
-    title: 'What can a four-question personality quiz tell you?',
+    title: 'What can a 12-question personality quiz tell you?',
     metaTitle: 'How to use a college personality quiz result',
-    metaDescription: 'See how the four answers become a personality code, where a quick quiz can mislead you and how to turn your result into a useful conversation.',
+    metaDescription: 'See how 12 answers become a personality code, where a quick quiz can mislead you and how to turn your result into a useful conversation.',
     keywords: [
       'personality test for college students',
       'find your personality',
@@ -883,13 +883,13 @@ export const blogPosts: BlogPost[] = [
     },
     category: 'Personality',
     featuredImage: '/vibe-art/guide-2.png',
-    excerpt: 'You took the quiz on Sunday and got ENFP. Your roommate tried answering for you and got INFP. Before either of you argues the case, look at the one question you answered differently.',
+    excerpt: 'You took the quiz on Sunday and got ENFP. Your roommate tried answering for you and got INFP. Before either of you argues the case, look at the three questions about social energy.',
     content: [
       "### How the result is calculated",
-      "Each question gives you two choices. The first asks how you recharge, the second what catches your attention, the third how you weigh a decision and the fourth how much you plan. Each choice contributes one letter in that order.",
-      "For example, picking a quiet break, a new possibility, the effect on a teammate and an open schedule gives you **INFP**. Change only the break to a big group and you get **ENFP**. There is no hidden percentage deciding how close those results are.",
+      "Each question gives you two choices. Three questions each cover how you recharge, what catches your attention, how you weigh a decision and how much you plan. A majority of two or three answers gives you one letter for each preference.",
+      "For example, if your answers lean towards quiet time, possibilities, personal values and flexible plans, you get **INFP**. If you choose company on two of the three social questions instead, you get **ENFP**.",
       "### Where a short quiz loses detail",
-      "You might plan every train journey weeks ahead and choose what to do when you arrive. A single answer compresses both habits. Four choices also leave out your timetable, the people involved and whether you slept last night.",
+      "You might plan every train journey weeks ahead and choose what to do when you arrive. A single answer compresses both habits. Even twelve choices leave out your timetable, the people involved and whether you slept last night.",
       "Try answering for an ordinary week. If you need a long explanation for a choice, save it. That explanation may be the most interesting part of your result.",
       "### Compare answers with a friend",
       "Take turns finishing this sentence. “I chose that because last week…” Give a real example and invite the other person to describe theirs. It is a good way to find out why a flatmate wants a Sunday schedule or a lab partner likes to talk through a problem.",
@@ -899,7 +899,7 @@ export const blogPosts: BlogPost[] = [
     faqs: [
       {
         "question": "Is this the official MBTI assessment?",
-        "answer": "No. This is an independent four-question game for college students. It uses familiar four-letter labels for reflection."
+        "answer": "No. This is an independent 12-question game for college students. It uses familiar four-letter labels for reflection."
       },
       {
         "question": "Can I change an answer?",

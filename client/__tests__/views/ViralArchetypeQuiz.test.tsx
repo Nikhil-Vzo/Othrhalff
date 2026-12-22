@@ -5,17 +5,22 @@ import { personalityTypes } from '../../src/seo/data/personalityTypes';
 import { stories } from '../../src/seo/data/campusStories';
 import { blogPosts } from '../../src/data/blogPosts';
 
-const choices: Record<string, string> = {
-  I: 'A quiet break', E: 'Find my people', S: 'What we can do today', N: 'What we could invent',
-  T: 'Agree on criteria', F: 'Hear both stories', J: 'Set the itinerary', P: 'See where we end up'
-};
+import { partnerAdvice, questions, scoreQuiz } from '../../src/data/vibeQuiz';
+
+function answerAs(code: string) {
+  questions.forEach(([,a,first,,,second], i) => {
+    fireEvent.click(screen.getByText(a === code[i % 4] ? first : second));
+  });
+}
 
 test.each(personalityTypes)('$code has a reachable quiz result and a public guide', type => {
   const complete = jest.fn();
   render(<ViralArchetypeQuiz onComplete={complete} />);
-  for (const letter of type.code) fireEvent.click(screen.getByText(choices[letter]));
+  answerAs(type.code);
   expect(complete).toHaveBeenCalledTimes(1);
   expect(complete).toHaveBeenCalledWith(type);
+  expect(screen.getByText(partnerAdvice[type.code])).toBeVisible();
+  expect(screen.getByText(type.greenFlags[0])).toBeVisible();
   expect(screen.getByRole('link', { name: /Read my guide/ })).toHaveAttribute('href', '/vibe/' + type.code.toLowerCase());
   expect(blogPosts.some(p => p.slug === stories[type.code].guide && p.category === 'Personality')).toBe(true);
   expect(localStorage.getItem('othrhalff_archetype')).toBe(type.code);
@@ -28,7 +33,7 @@ describe('quiz invitations', () => {
     window.gtag = jest.fn();
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: writeText.mockReset() } });
     render(<ViralArchetypeQuiz />);
-    for (const letter of 'ENFP') fireEvent.click(screen.getByText(choices[letter]));
+    answerAs('ENFP');
     expect(window.gtag).toHaveBeenCalledWith('event', 'quiz_complete', {});
     expect(screen.getByRole('link', { name: /Meet students/ })).toHaveAttribute('href', '/login');
   });
@@ -60,10 +65,39 @@ describe('quiz invitations', () => {
 
 test('can change an answer and start again', () => {
   render(<ViralArchetypeQuiz />);
-  fireEvent.click(screen.getByText(choices.I));
+  fireEvent.click(screen.getByText('A quiet break'));
   fireEvent.click(screen.getByText('Back'));
-  for (const letter of 'ENFP') fireEvent.click(screen.getByText(choices[letter]));
-  expect(screen.getByText(/ENFP ·/)).toBeInTheDocument();
+  answerAs('ENFP');
+  expect(screen.getByRole('heading', {name: /ENFP ·/})).toBeInTheDocument();
   fireEvent.click(screen.getByText('Take it again'));
-  expect(screen.getByText('Question 1 of 4')).toBeInTheDocument();
+  expect(screen.getByText('Question 1 of 12')).toBeInTheDocument();
+});
+
+test('scores a majority across each set of three preferences', () => {
+  expect(scoreQuiz('ESTJINFPINFP')?.code).toBe('INFP');
+  expect(scoreQuiz('INTJ')).toBeUndefined();
+});
+
+test('a second player can compare answers without overwriting the first result', () => {
+  const complete = jest.fn();
+  render(<ViralArchetypeQuiz onComplete={complete}/>);
+  answerAs('INTJ');
+  fireEvent.click(screen.getByText('Friend’s turn'));
+  answerAs('ENFP');
+  expect(screen.getByText('INTJ × ENFP')).toBeVisible();
+  expect(screen.getByText(/same answer 3 out of 12/)).toBeVisible();
+  expect(screen.getByText('Read the full pairing guide')).toHaveAttribute('href','/compatibility/enfp-and-intj');
+  expect(localStorage.getItem('othrhalff_archetype')).toBe('INTJ');
+  expect(complete).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText('Clear friend’s result'));
+  expect(screen.queryByText('INTJ × ENFP')).toBeNull();
+});
+
+test('known types can be compared without answering, including identical types', () => {
+  render(<ViralArchetypeQuiz/>);
+  fireEvent.change(screen.getByLabelText('Your type'), {target:{value:'ISFP'}});
+  fireEvent.change(screen.getByLabelText('Friend’s type'), {target:{value:'ISFP'}});
+  expect(screen.getByText('ISFP × ISFP')).toBeVisible();
+  expect(screen.queryByText(/same answer/)).toBeNull();
+  expect(screen.getByText('Read the full pairing guide')).toHaveAttribute('href','/compatibility/isfp-and-isfp');
 });

@@ -207,7 +207,7 @@ export default function CompatibilityHubPage() {
             Not sure which type fits you?
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">
-            Answer four quick campus prompts with no sign-in required, then come back to explore
+            Answer 12 campus questions with no sign-in required, then come back to explore
             your strongest matches.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -215,7 +215,7 @@ export default function CompatibilityHubPage() {
               href="/vibe"
               className="inline-flex items-center gap-2 rounded-full bg-[#fff2f7] px-6 py-3 text-sm font-semibold text-[#151017] transition-colors hover:bg-[#ffbbd7]"
             >
-              <span>Take the 60s archetype quiz</span>
+              <span>Take the campus personality quiz</span>
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>

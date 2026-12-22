@@ -196,7 +196,7 @@ export function getCampusEditorialCopy(campus: CampusData): CampusEditorialCopy 
     },
     {
       title: 'Archetype & Compatibility Guides',
-      detail: `Take the free 4-question radar with no login required to explore your social rhythm and compare communication styles across 136 canonical pairings.`,
+      detail: `Take the free 12-question radar with no login required to explore your social rhythm and compare communication styles across 136 canonical pairings.`,
       icon: 'sparkles',
     },
   ];

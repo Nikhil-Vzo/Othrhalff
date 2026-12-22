@@ -115,8 +115,8 @@ const QA_ITEMS: QaItem[] = [
     category: 'Alternatives',
     question: 'How can I find my own personality archetype first?',
     answer:
-      'Take the free four-question campus archetype radar. It needs no account, explains all 16 informal personality profiles in plain language, and links to canonical compatibility guides.',
-    linkLabel: 'Try the 60s archetype quiz',
+      'Take the free 12-question campus archetype radar. It needs no account, explains all 16 informal personality profiles in plain language, and links to canonical compatibility guides.',
+    linkLabel: 'Try the campus personality quiz',
     href: '/vibe',
   },
 ];
@@ -334,7 +334,7 @@ export const RedditHub: React.FC = () => {
               Archetype quiz
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Four campus questions, no sign-in required.
+              Twelve campus questions, no sign-in required.
             </p>
           </Link>
         </section>

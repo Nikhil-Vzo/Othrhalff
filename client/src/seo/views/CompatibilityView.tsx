@@ -200,7 +200,7 @@ export const CompatibilityView: React.FC<{ pair: CompatibilityPair }> = ({ pair 
                 className="flex w-full items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-5 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.07] hover:text-white"
               >
                 <Compass size={14} aria-hidden="true" />
-                <span>Take the 60s archetype quiz</span>
+                <span>Take the campus personality quiz</span>
               </Link>
             </div>
 

@@ -265,7 +265,7 @@ export const CampusDirectoryClient: React.FC<CampusDirectoryClientProps> = ({
           href="/vibe"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffbbd7] transition-colors hover:text-white"
         >
-          <span>Take the 60s archetype quiz</span>
+          <span>Take the campus personality quiz</span>
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>

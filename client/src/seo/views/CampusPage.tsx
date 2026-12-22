@@ -329,7 +329,7 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
               href="/vibe"
               className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition-all hover:border-white/[0.16] hover:bg-white/[0.05]"
             >
-              <span className="text-[11px] font-medium text-[#ff94bc]">4-Question Quiz</span>
+              <span className="text-[11px] font-medium text-[#ff94bc]">12-Question Quiz</span>
               <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
                 Find your campus archetype
               </p>
