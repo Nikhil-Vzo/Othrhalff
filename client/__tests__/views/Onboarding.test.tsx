@@ -154,6 +154,7 @@ test('incomplete accounts retain custom entries across back and refresh', async 
 });
 
 test('failed save stays on the form, duplicate submissions are ignored, retry succeeds', async () => {
+  window.gtag = jest.fn();
   mockUpdate.mockResolvedValueOnce({ error: { message: 'Offline' } });
   mount();
   await about();
@@ -166,8 +167,11 @@ test('failed save stays on the form, duplicate submissions are ignored, retry su
   expect(mockInsert).not.toHaveBeenCalled();
   expect(mockRouter.replace).not.toHaveBeenCalled();
   expect(isProfileComplete(authService.getCurrentUser())).toBe(false);
+  expect(window.gtag).not.toHaveBeenCalledWith('event', 'onboarding_complete', {});
   click('Enter OthrHalff');
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(window.gtag).toHaveBeenCalledWith('event', 'onboarding_complete', {});
+  Reflect.deleteProperty(window, 'gtag');
 });
 
 test('an account change during setup cannot save the previous draft', async () => {

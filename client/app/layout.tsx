@@ -118,12 +118,18 @@ export default function RootLayout({
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${gaId}', {
-              page_path: window.location.pathname,
-            });
+            if (window.location.hostname === 'www.othrhalff.in') {
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function(){window.dataLayer.push(arguments);};
+              const params = new URLSearchParams(window.location.search);
+              const page = new URL(window.location.pathname, window.location.origin);
+              for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+                const value = params.get(key);
+                if (value && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) page.searchParams.set(key, value);
+              }
+              window.gtag('js', new Date());
+              window.gtag('config', '${gaId}', { page_path: page.pathname, page_location: page.href });
+            }
           `}
         </Script>
       </head>

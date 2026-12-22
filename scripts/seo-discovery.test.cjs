@@ -43,5 +43,47 @@ test('crawler groups allow public share images while keeping the general API rul
   for (const group of groups) {
     assert.match(group, /^Disallow: \/api\/$/m);
     assert.match(group, /^Allow: \/api\/og\?$/m);
+    assert.doesNotMatch(group, /^Disallow: \/(home|login)$/m);
   }
+});
+
+test('auth screens allow crawlers to see noindex and stay out of the sitemap', () => {
+  for (const path of ['home', 'login']) {
+    assert.ok(!sitemap.has('/' + path));
+    assert.match(page(path).querySelector('meta[name="robots"]').content, /noindex/);
+  }
+});
+
+test('every sitemap page has a unique title and description, one H1, and a crawlable path from home', () => {
+  const { parse } = require('parse5');
+  const origin = 'https://www.othrhalff.in';
+  const queue = new Set(['/']);
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const path of queue) {
+    const doc = parse(read('.next/server/app' + (path === '/' ? '/index' : path) + '.html'));
+    let canonical, title, description, robots, headings = 0;
+    function visit(node) {
+      const attr = key => node.attrs?.find(a => a.name === key)?.value;
+      if (node.tagName === 'h1') headings++;
+      if (node.tagName === 'title') title = node.childNodes[0]?.value;
+      if (node.tagName === 'meta' && attr('name') === 'description') description = attr('content');
+      if (node.tagName === 'meta' && attr('name') === 'robots') robots = attr('content');
+      if (node.tagName === 'link' && attr('rel') === 'canonical') canonical = attr('href');
+      if (node.tagName === 'a' && attr('href')) {
+        const url = new URL(attr('href'), origin + path);
+        if (url.origin === origin && sitemap.has(url.pathname)) queue.add(url.pathname);
+      }
+      node.childNodes?.forEach(visit);
+    }
+    visit(doc);
+    assert.equal(headings, 1, path);
+    assert.equal(new URL(canonical).href, origin + path, path);
+    assert.doesNotMatch(robots || '', /noindex/i, path);
+    assert.ok(title && !titles.has(title), 'Missing or duplicate title on ' + path);
+    assert.ok(description && !descriptions.has(description), 'Missing or duplicate description on ' + path);
+    titles.add(title);
+    descriptions.add(description);
+  }
+  assert.deepEqual([...sitemap].filter(path => !queue.has(path)), []);
 });

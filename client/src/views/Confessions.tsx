@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { Confession } from '../types';
 import { ArrowLeft, Image as ImageIcon, Send, Crown, MessageCircle, X, Loader2, SlidersHorizontal, SmilePlus, BarChart2, Ghost, School, Globe, Heart, Flame, Laugh, Sparkles, Eye, Check, MoreVertical, Share2, Copy, Video as VideoIcon } from 'lucide-react';
@@ -865,9 +866,10 @@ export const Confessions: React.FC = () => {
                     <div className="flex items-center gap-3">
                         <button onClick={() => navigate.push('/home')} aria-label="Go back to Discover" className="p-2 hover:bg-gray-800 rounded-full hidden md:block"><ArrowLeft className="w-6 h-6 text-gray-400" aria-hidden="true" /></button>
                         <div>
-                            <h1 className="text-xl font-bold uppercase tracking-tight">Confessions</h1>
+                            <h1 className="text-xl font-bold uppercase tracking-tight">{currentUser ? 'Confessions' : 'College confessions'}</h1>
                             <p className="text-[10px] text-gray-500 font-mono">
-                                {feedMode === 'campus' ? 'Campus Feed' : 'Global Feed'}
+                                {currentUser ? (feedMode === 'campus' ? 'Campus Feed' : 'Global Feed') :
+                                    <Link href="/tea" className="text-sm text-pink-300 underline underline-offset-4">Find your campus board</Link>}
                             </p>
                         </div>
                     </div>

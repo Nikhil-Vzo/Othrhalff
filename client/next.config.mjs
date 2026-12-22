@@ -34,6 +34,11 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Let crawlers read the exclusion even on client-rendered auth shells.
+      {
+        source: '/:route(home|login)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
       {
         source: '/:path*',
         headers: [

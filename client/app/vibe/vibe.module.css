@@ -47,6 +47,8 @@
 .result p { font-size:15px; }
 .main .primary { background:#fff2f7; color:#151017; border-radius:24px; padding:12px 20px; justify-content:center; font-weight:650; }
 .main .primary:hover { background:#ffbbd7; color:#151017; }
+.result .join { display:flex; align-items:center; justify-content:center; gap:6px; color:#ffb2ce; min-height:44px; font-weight:600; }
+.result .invite { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 auto 10px; padding:11px 16px; min-height:44px; max-width:100%; background:#ff92ba16; color:#ffb2ce; border-radius:24px; }
 .result .primary { margin:18px auto 12px; }
 .note { margin:26px auto 0; color:#a5a0ae; font-size:13px; line-height:1.65; }
 .section { border-top:1px solid #ffffff17; margin-top:54px; padding-top:36px; scroll-margin-top:8px; }

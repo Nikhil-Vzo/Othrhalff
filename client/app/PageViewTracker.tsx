@@ -12,13 +12,13 @@ export default function PageViewTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.gtag) return;
+    if (typeof window === 'undefined') return;
     if (!window.__pageViewTrackerInitialized) {
       // initial load: the inline gtag('config', ...) in layout.tsx already logged it
       window.__pageViewTrackerInitialized = true;
       return;
     }
-    window.gtag('event', 'page_view', {
+    window.gtag?.('event', 'page_view', {
       page_path: pathname,
       page_title: document.title,
       page_location: window.location.origin + pathname,
@@ -26,7 +26,7 @@ export default function PageViewTracker() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!/^\/(blog|vs|vibe)(\/|$)/.test(pathname)) return;
+    if (pathname !== '/' && !/^\/(blog|vs|vibe|tea|campus|compatibility|confessions)(\/|$)/.test(pathname)) return;
     function trackLink(event: MouseEvent) {
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (!link || link.origin !== window.location.origin || link.pathname === pathname) return;
@@ -34,7 +34,7 @@ export default function PageViewTracker() {
       if (!['vs', 'vibe', 'blog', 'login', 'campus', 'tea', 'confessions', 'sparx', 'compatibility'].includes(section)) return;
       // Use public route categories only. Never send query strings or quiz answers.
       window.gtag?.('event', 'guide_click', {
-        content_group: pathname.split('/')[1],
+        content_group: pathname.split('/')[1] || 'landing',
         destination_group: section
       });
     }

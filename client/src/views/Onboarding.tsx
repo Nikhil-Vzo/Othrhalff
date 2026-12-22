@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Camera, Check, Ghost, Loader2, Search, UserRound
 import { mapProfileToAppUser, useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { authService } from '../services/auth';
+import { growthEvent } from '../utils/growth';
 import { profileAge, validAge } from '../lib/profileAge';
 import { isProfileComplete } from '../lib/profileHelper';
 import { AVATAR_PRESETS, BRANCH_CATEGORIES, CHHATTISGARH_COLLEGES, LOOKING_FOR_OPTIONS, YEAR_OPTIONS } from '../constants';
@@ -196,6 +197,7 @@ function Setup({ profile }: { profile: UserProfile }) {
       });
       if (row.id !== profile.id || !isProfileComplete(row)) throw new Error('Incomplete response');
       setSaved(mapProfileToAppUser(row));
+      growthEvent('onboarding_complete');
     } catch {
       busy.current = false;
       setSaving(false);

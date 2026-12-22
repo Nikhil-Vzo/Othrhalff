@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Coffee, Compass, Heart, Lightbulb, ListChecks, Scale, Users } from 'lucide-react';
+import { growthEvent } from '../utils/growth';
+import { Share2, ArrowLeft, ArrowRight, BookOpen, Coffee, Compass, Heart, Lightbulb, ListChecks, Scale, Users } from 'lucide-react';
 import { personalityTypes, type PersonalityType } from '../seo/data/personalityTypes';
 import css from '../../app/vibe/vibe.module.css';
 
@@ -52,6 +53,7 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
       localStorage.setItem('othrhalff_archetype', match.code);
       localStorage.setItem('othrhalff_archetype_name', match.name);
     } catch { /* The quiz works without storage. */ }
+    growthEvent('quiz_complete');
     onComplete?.(match);
   }
 
@@ -69,6 +71,8 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
           <h2 tabIndex={-1} ref={heading}>{answers} · {result.name}</h2>
           <p>{result.tagline}</p>
           <Link className={css.primary} href={'/vibe/' + answers.toLowerCase()}>Read my guide <ArrowRight size={17}/></Link>
+          <InviteFriend />
+          <Link className={css.join} href="/login">Meet students at my college <ArrowRight size={15}/></Link>
           <button onClick={() => choose('')}>Take it again</button>
         </div>
       ) : (
@@ -85,6 +89,32 @@ export function ViralArchetypeQuiz({ onComplete }: { onComplete?: (result: Perso
       )}
     </section>
   );
+}
+
+function InviteFriend() {
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const url = 'https://www.othrhalff.in/vibe?utm_source=student&utm_medium=referral&utm_campaign=campus_quiz#quiz';
+  async function invite() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'What’s your campus type?', text: 'I found my campus type in four questions. What’s yours?', url });
+        growthEvent('share', 'native');
+        return;
+      } catch (error) {
+        if ((error as Error)?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setState('copied');
+      growthEvent('share', 'clipboard');
+    } catch { setState('manual'); }
+  }
+  return state === 'manual' ?
+    <input className={css.invite} aria-label="Copy quiz invite" value={url} readOnly autoFocus onFocus={e => e.currentTarget.select()} /> :
+    <button type="button" className={css.invite} onClick={invite} aria-live="polite">
+      {state === 'copied' ? 'Quiz link copied' : 'Challenge a friend'} <Share2 size={16} aria-hidden="true" />
+    </button>;
 }
 
 export function ShareType({ code }: { code: string }) {

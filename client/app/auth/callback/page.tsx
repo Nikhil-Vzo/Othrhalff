@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from 'react';
+import { growthEvent } from '../../../src/utils/growth';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../src/context/AuthContext';
 import { LoadingState } from '../../../src/components/LoadingState';
 
 export default function AuthCallbackPage() {
   const router = useRouter();
+  const recorded = useRef(false);
   const { currentUser, needsOnboarding, isLoading } = useAuth();
 
   useEffect(() => {
@@ -25,6 +27,10 @@ export default function AuthCallbackPage() {
     if (!isLoading) {
       if (currentUser) {
         const target = needsOnboarding ? '/onboarding' : '/home';
+        if (!recorded.current) {
+          recorded.current = true;
+          growthEvent('login');
+        }
         router.replace(target);
       } else {
         router.replace('/login');

@@ -38,6 +38,8 @@ import {
   NavbarLogo,
 } from '@/components/ui/resizable-navbar';
 
+import { growthEvent } from '../utils/growth';
+
 const sceneEase = [0.16, 1, 0.3, 1] as const;
 
 const reveal = {
@@ -802,7 +804,10 @@ export const Landing: React.FC = () => {
   const { isAuthenticated, needsOnboarding, isLoading } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const onEnter = () => navigate.push('/login');
+  const onEnter = () => {
+    navigate.push('/login');
+    growthEvent('login_intent');
+  };
   const navItems = [
     { name: 'Experience', link: '#experience' },
     { name: 'Stories', link: '/blog' },
@@ -910,6 +915,9 @@ export const Landing: React.FC = () => {
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
+              <Link href="/vibe#quiz" className="rounded-full px-4 py-3 text-sm font-semibold text-white underline decoration-pink-300 underline-offset-4 hover:text-pink-200">
+                Try the 4-question campus quiz
+              </Link>
             </div>
             <div className="mt-6 flex items-center justify-center">
               <a

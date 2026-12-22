@@ -6,7 +6,7 @@ import { NeonInput, NeonButton } from '../components/Common';
 import { useRouter as useNavigate } from 'next/navigation';
 import Link from 'next/link';
 import { authService } from '../services/auth';
-import { analytics } from '../utils/analytics';
+import { growthEvent } from '../utils/growth';
 import { useAuth } from '../context/AuthContext';
 import { validateEmail } from '../utils/emailSanitizer';
 
@@ -105,7 +105,7 @@ export const Login: React.FC = () => {
     setIsLoading(true);
     try {
       await authService.signInWithMagicLink(finalEmail);
-      analytics.login('MagicLink');
+      growthEvent('login_start', 'MagicLink');
       setSuccess(`Magic Link sent to ${finalEmail}! Check your inbox (or spam) to sign in instantly.`);
       setSuggestion(null);
     } catch (err: any) {
@@ -132,7 +132,7 @@ export const Login: React.FC = () => {
     setIsLoading(true);
     try {
       await authService.signInWithGoogle();
-      analytics.login('Google');
+      growthEvent('login_start', 'Google');
     } catch (err: any) {
       console.error('Google login error:', err);
       setError(err.message || 'Failed to initialize Google login. Please try again.');
