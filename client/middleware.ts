@@ -2,6 +2,14 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
+  // Preserve shared campus links when only the canonical slug is pre-rendered.
+  const path = request.nextUrl.pathname;
+  if (/^\/(campus|tea)\/[a-zA-Z0-9-]+$/.test(path) && path !== path.toLowerCase()) {
+    const url = request.nextUrl.clone();
+    url.pathname = path.toLowerCase();
+    return NextResponse.redirect(url, 308);
+  }
+
   // Legacy shared quiz links used uppercase codes in the query string.
   if (request.nextUrl.pathname === '/vibe') {
     const code = request.nextUrl.searchParams.get('type')?.toLowerCase();

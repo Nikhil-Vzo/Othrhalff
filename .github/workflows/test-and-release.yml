@@ -62,6 +62,8 @@ jobs:
             -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
           npm run test:swipes
       - run: npm run build --workspace client
+      - name: Check public links and structured data in built HTML
+        run: node --test scripts/seo-discovery.test.cjs
 
   staging:
     name: Promote verified commit to staging

@@ -41,9 +41,17 @@ import {
 const sceneEase = [0.16, 1, 0.3, 1] as const;
 
 const reveal = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { y: 16 },
   show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: sceneEase } },
 };
+
+function GuideLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} prefetch={false} className="font-semibold underline decoration-[#F45D9B] underline-offset-4 hover:text-black">
+      {children}
+    </Link>
+  );
+}
 
 const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void; dark?: boolean }> = ({ children, onClick, dark = false }) => {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -117,7 +125,7 @@ const ArtDirectedExperience: React.FC = () => {
               </span>
             </h2>
             <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-              Meet study partners, gym spotters, and genuine friends between classes. Expand beyond when you&apos;re ready.
+              Start with <GuideLink href="/campus">your campus</GuideLink> to <GuideLink href="/blog/how-to-find-study-partners-in-college">find a study partner</GuideLink> or meet a <GuideLink href="/blog/how-to-find-a-gym-partner-or-workout-buddy-in-college">gym buddy</GuideLink>. Switch to Global to meet students at other colleges.
             </p>
           </motion.div>
 
@@ -191,7 +199,7 @@ const ArtDirectedExperience: React.FC = () => {
                 </span>
               </h2>
               <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Unfiltered thoughts, campus tea, exam rants, and honest confessions — 100% anonymous.
+                Read <GuideLink href="/tea">anonymous campus confessions</GuideLink> or see how <GuideLink href="/vs/yikyak">OthrHalff compares with Yik Yak</GuideLink> before you post.
               </p>
             </motion.div>
             <div className="mt-8 grid max-w-lg grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -334,7 +342,7 @@ const ArtDirectedExperience: React.FC = () => {
                 </span>
               </h2>
               <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Raw campus moments snapped in real time. Disappears tomorrow.
+                Share a campus moment that disappears tomorrow. <GuideLink href="/blog/zero-clout-anxiety-disappearing-stories">How 24-hour stories work</GuideLink>
               </p>
             </motion.div>
 
@@ -388,7 +396,7 @@ const ArtDirectedExperience: React.FC = () => {
                 </span>
               </h2>
               <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                See who&apos;s active on campus right now. Instant match, quick wave, and zero hesitation.
+                See who&apos;s around for a quick hello. Stuck on what to say? Try these <GuideLink href="/blog/how-to-make-friends-in-college-without-feeling-awkward">conversation starters for college</GuideLink>.
               </p>
             </motion.div>
 
@@ -599,7 +607,7 @@ const ArtDirectedExperience: React.FC = () => {
                 </span>
               </h2>
               <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Private messaging, instant voice notes, and seamless in-app calls. Where campus plans actually happen.
+                Send a voice note or call a match. For a first message, try <GuideLink href="/blog/how-to-text-your-college-crush-first-message-ideas">these opening lines</GuideLink>.
               </p>
             </motion.div>
 
@@ -793,8 +801,6 @@ export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, needsOnboarding, isLoading } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [textRevealed, setTextRevealed] = useState(false);
-  const [pageLoaded, setPageLoaded] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const onEnter = () => navigate.push('/login');
   const navItems = [
@@ -815,7 +821,6 @@ export const Landing: React.FC = () => {
       navigate.replace(needsOnboarding ? '/onboarding' : '/home');
     }
   }, [isAuthenticated, needsOnboarding, isLoading, navigate]);
-  useEffect(() => { const textTimer = window.setTimeout(() => setTextRevealed(true), 120); const loadTimer = window.setTimeout(() => setPageLoaded(true), 1050); return () => { window.clearTimeout(textTimer); window.clearTimeout(loadTimer); }; }, []);
   useEffect(() => { const html = document.documentElement.style.overflow; const body = document.body.style.overflow; document.documentElement.style.overflow = 'unset'; document.body.style.overflow = 'unset'; return () => { document.documentElement.style.overflow = html; document.body.style.overflow = body; }; }, []);
   useEffect(() => { const move = (event: MouseEvent) => setMousePos({ x: event.clientX / window.innerWidth - .5, y: event.clientY / window.innerHeight - .5 }); window.addEventListener('mousemove', move, { passive: true }); return () => window.removeEventListener('mousemove', move); }, []);
 
@@ -845,17 +850,16 @@ export const Landing: React.FC = () => {
         @keyframes landing-marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } } @keyframes landing-marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
         @media (prefers-reduced-motion: reduce) { .landing-page *, .landing-page *::before, .landing-page *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
       `}</style>
-      <div className={`fixed inset-0 z-[999] transition-all duration-700 ${pageLoaded ? 'pointer-events-none scale-110 opacity-0' : 'opacity-100'}`}>
-        <LoadingState message="Connecting signals..." className="bg-[#05000a] h-full w-full" />
-      </div>
       <header className="relative min-h-[100svh] overflow-hidden">
         <div className="absolute inset-0 overflow-hidden">
           <div
             className="absolute -inset-8 transition-transform duration-1000 ease-out"
             style={{ transform: `translate3d(${mousePos.x * -15}px,${mousePos.y * -15}px,0) scale(1.04)` }}
           >
-            <img src="/landing_hero-bg.webp?v=14" alt="Campus Sunset Horizon" className="hidden h-full w-full object-cover md:block" />
-            <img src="/landing_hero-mobile-bg.webp?v=14" alt="Campus Sunset Horizon" className="h-full w-full object-cover md:hidden" />
+            <picture>
+              <source media="(min-width: 768px)" srcSet="/landing_hero-bg.webp?v=14" />
+              <img src="/landing_hero-mobile-bg.webp?v=14" alt="" fetchPriority="high" className="h-full w-full object-cover" />
+            </picture>
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(7,3,13,.04),rgba(7,3,13,.12)_54%,#07030d_100%)]" />
         </div>
@@ -899,50 +903,15 @@ export const Landing: React.FC = () => {
         <main className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col items-center justify-center px-5 pb-20 pt-24 text-center sm:px-8">
           <div className="max-w-3xl">
             <h1 className="font-geist text-5xl font-black leading-[.98] tracking-[-.07em] text-white drop-shadow-[0_10px_35px_rgba(0,0,0,.9)] sm:text-7xl md:text-8xl">
-              {'Find your people.'.split(' ').map((word, index) => (
-                <span
-                  key={word}
-                  className="mr-[.25em] inline-block whitespace-nowrap transition-all duration-700"
-                  style={{
-                    opacity: textRevealed ? 1 : 0,
-                    transform: textRevealed ? 'translateY(0) rotateX(0)' : 'translateY(42px) rotateX(-90deg)',
-                    transitionDelay: `${190 + index * 120}ms`
-                  }}
-                >
-                  {word}
-                </span>
-              ))}
+              Find your people.
             </h1>
-            <p
-              className="mx-auto mt-7 max-w-2xl text-lg font-medium leading-relaxed text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,.9)] sm:text-2xl"
-              style={{
-                opacity: textRevealed ? 1 : 0,
-                transform: textRevealed ? 'translateY(0)' : 'translateY(20px)',
-                transition: 'all .8s ease-out .75s'
-              }}
-            >
-              Your campus community. Meet peers you&apos;ll naturally cross paths with every day.
+            <p className="mx-auto mt-7 max-w-2xl text-lg font-medium leading-relaxed text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,.9)] sm:text-2xl">
+              Meet students at your college, find a study partner, or read anonymous campus confessions.
             </p>
-            <div
-              className="mt-10 flex flex-wrap items-center justify-center gap-4"
-              style={{
-                opacity: textRevealed ? 1 : 0,
-                transform: textRevealed ? 'translateY(0) scale(1)' : 'translateY(30px) scale(.9)',
-                transition: 'all .6s ease-out 1.05s'
-              }}
-            >
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
             </div>
-
-            {/* PeerPush Launch Badge */}
-            <div
-              className="mt-6 flex items-center justify-center"
-              style={{
-                opacity: textRevealed ? 1 : 0,
-                transform: textRevealed ? 'translateY(0)' : 'translateY(20px)',
-                transition: 'all .6s ease-out 1.2s'
-              }}
-            >
+            <div className="mt-6 flex items-center justify-center">
               <a
                 href="https://peerpush.com/p/othrhalff"
                 target="_blank"

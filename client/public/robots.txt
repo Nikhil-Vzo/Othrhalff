@@ -6,6 +6,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches
@@ -23,6 +24,7 @@ User-agent: Applebot
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches
@@ -39,6 +41,7 @@ User-agent: ChatGPT-User
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches
@@ -55,6 +58,7 @@ User-agent: Claude-User
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches
@@ -70,6 +74,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches
@@ -87,6 +92,7 @@ User-agent: meta-externalagent
 User-agent: MistralAI-User
 Allow: /
 Disallow: /api/
+Allow: /api/og?
 Disallow: /auth/callback
 Disallow: /home
 Disallow: /matches

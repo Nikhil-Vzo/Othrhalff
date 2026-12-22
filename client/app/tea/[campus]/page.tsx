@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const title = `${campus.name} Anonymous Campus Confessions & Tea`;
-  const description = `Read the latest unfiltered confessions, crushes, campus gossip, and student tea from ${campus.name} students in ${campus.location}. Join the discussion on Othrhalff.`;
+  const description = `Explore the anonymous confession board for ${campus.name} in ${campus.location}. Share a campus story, ask a question, or post a missed connection.`;
 
   return {
     title,
@@ -58,11 +58,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title: `${campus.name} Campus Tea & Confessions`,
-      description: `What students at ${campus.name} are actually saying right now. Read anonymous confessions, campus lore, and student tea.`,
+      description,
       images: [`https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&type=tea`],
     },
   };
 }
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return campusList.map(campus => ({ campus: campus.slug }));
@@ -91,21 +93,6 @@ export default function Page({ params }: Props) {
             addressLocality: campus.location,
             addressCountry: campus.country,
           },
-        },
-      },
-      {
-        '@type': 'DiscussionForumPosting',
-        headline: `${campus.name} Anonymous Campus Confession Hub`,
-        articleBody: `Anonymous campus discussions, confessions, and student topics around ${campus.name} in ${campus.location}.`,
-        url: `https://www.othrhalff.in/tea/${campus.slug}`,
-        author: {
-          '@type': 'Organization',
-          name: 'Othrhalff Campus Community',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Othrhalff',
-          url: 'https://www.othrhalff.in',
         },
       },
       {
