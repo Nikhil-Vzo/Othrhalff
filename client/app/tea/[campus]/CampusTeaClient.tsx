@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ChevronDown,
   Compass,
   Ghost,
   MapPin,
@@ -26,9 +27,16 @@ import { Footer } from '../../../src/components/Footer';
 
 interface Props {
   campusSlug: string;
+  editorial?: {
+    teaIntro: string;
+    teaGuidelines: string[];
+    teaFaqs: { question: string; answer: string }[];
+    relatedGuides: { title: string; href: string; label: string }[];
+    siblingCampuses: { slug: string; shortName: string; location: string }[];
+  };
 }
 
-export default function CampusTeaClient({ campusSlug }: Props) {
+export default function CampusTeaClient({ campusSlug, editorial }: Props) {
   const { currentUser } = useAuth();
   const campus = campusList.find((c) => c.slug === campusSlug) || {
     name: campusSlug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
@@ -390,6 +398,110 @@ export default function CampusTeaClient({ campusSlug }: Props) {
                   </article>
                 ))}
             </section>
+
+            {/* Server-rendered Campus Guide, Guidelines, FAQ & Internal Links */}
+            {editorial && (
+              <div className="space-y-10 border-t border-white/[0.08] pt-10">
+                <section className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-6 sm:p-8">
+                  <h2 className="font-geist text-xl font-semibold tracking-[-0.02em] text-white sm:text-2xl">
+                    About the {campus.shortName} confession board
+                  </h2>
+                  <p className="mt-3 text-[15px] leading-[1.78] text-zinc-300">
+                    {editorial.teaIntro}
+                  </p>
+                  <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-zinc-400">
+                    {editorial.teaGuidelines.map((rule) => (
+                      <li key={rule} className="flex items-start gap-2.5">
+                        <ShieldCheck
+                          size={15}
+                          className="mt-0.5 shrink-0 text-[#ff94bc]"
+                          aria-hidden="true"
+                        />
+                        <span>{rule}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-[#ffbbd7]">
+                    <Link href="/guidelines" className="hover:text-white underline underline-offset-4">
+                      Community Guidelines
+                    </Link>
+                    <Link href="/how-verification-works" className="hover:text-white underline underline-offset-4">
+                      How sign-in works
+                    </Link>
+                    <Link href="/faq" className="hover:text-white underline underline-offset-4">
+                      FAQ
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
+                  <h2 className="font-geist text-xl font-semibold tracking-[-0.02em] text-white">
+                    {campus.shortName} tea board FAQ
+                  </h2>
+                  <div className="mt-4 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-white/[0.025]">
+                    {editorial.teaFaqs.map((faq) => (
+                      <details key={faq.question} className="group px-6 py-4" open>
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-white">
+                          <span>{faq.question}</span>
+                          <ChevronDown
+                            size={16}
+                            className="shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180 group-open:text-[#ff94bc]"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                          {faq.answer}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+
+                <section>
+                  <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                    Related reading for {campus.shortName} students
+                  </h2>
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {editorial.relatedGuides.map((g) => (
+                      <Link
+                        key={g.href}
+                        href={g.href}
+                        className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 transition-all hover:border-white/[0.16] hover:bg-white/[0.05]"
+                      >
+                        <span className="text-[11px] font-medium text-[#ff94bc]">{g.label}</span>
+                        <p className="mt-1.5 text-sm font-semibold leading-snug text-white group-hover:text-[#ffbbd7]">
+                          {g.title}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+
+                {editorial.siblingCampuses.length > 0 && (
+                  <section>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                        More confession boards in {campus.country}
+                      </h2>
+                      <Link href="/tea" className="text-xs font-medium text-[#ffbbd7] hover:text-white">
+                        View all boards
+                      </Link>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {editorial.siblingCampuses.map((s) => (
+                        <Link
+                          key={s.slug}
+                          href={`/tea/${s.slug}`}
+                          className="rounded-full border border-white/[0.09] bg-white/[0.03] px-3.5 py-1.5 text-xs text-zinc-300 transition-colors hover:border-[#ff94bc]/50 hover:text-white"
+                        >
+                          {s.shortName} Tea
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Sticky Sidebar */}

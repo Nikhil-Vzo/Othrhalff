@@ -943,6 +943,68 @@ export const Landing: React.FC = () => {
       <ManifestoSection />
       <ArtDirectedExperience />
       <MarqueeBar />
+      <section aria-labelledby="about-othrhalff-heading" className="relative z-10 border-t border-white/10 bg-[#0B0514] px-6 py-16 text-white sm:px-10 sm:py-20">
+        <div className="mx-auto max-w-6xl space-y-10">
+          <div className="max-w-3xl space-y-4">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#ff94bc]">
+              What is OthrHalff?
+            </p>
+            <h2 id="about-othrhalff-heading" className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
+              An independent campus community for study partners, friendships, and anonymous confessions.
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
+              OthrHalff (othrhalff.in, spelled O-T-H-R H-A-L-F-F) is a browser-based social platform built for 18+ college students across 120 university hubs in 10 countries. Public pages — campus directories, anonymous confession boards, the 4-question personality archetype quiz, 136 canonical compatibility guides, 12 app comparisons, and 35 student guides — are free to read without signing in. Accounts sign in with Google or an email magic link (no .edu-only requirement).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Popular campuses</h3>
+              <ul className="space-y-2 text-xs text-zinc-300">
+                <li><Link href="/campus/nit-raipur" className="hover:text-[#ffbbd7] transition-colors">NIT Raipur Hub</Link></li>
+                <li><Link href="/campus/amity-raipur" className="hover:text-[#ffbbd7] transition-colors">Amity Raipur Hub</Link></li>
+                <li><Link href="/campus/iit-bhilai" className="hover:text-[#ffbbd7] transition-colors">IIT Bhilai Hub</Link></li>
+                <li><Link href="/campus/delhi-university" className="hover:text-[#ffbbd7] transition-colors">Delhi University Hub</Link></li>
+                <li><Link href="/campus/iit-bombay" className="hover:text-[#ffbbd7] transition-colors">IIT Bombay Hub</Link></li>
+                <li><Link href="/campus" className="font-semibold text-[#ffbbd7] hover:text-white transition-colors">All 120 campuses</Link></li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Confessions &amp; Tea</h3>
+              <ul className="space-y-2 text-xs text-zinc-300">
+                <li><Link href="/confessions" className="hover:text-[#ffbbd7] transition-colors">Global Confessions Feed</Link></li>
+                <li><Link href="/tea" className="hover:text-[#ffbbd7] transition-colors">All 120 Campus Tea Boards</Link></li>
+                <li><Link href="/tea/nit-raipur" className="hover:text-[#ffbbd7] transition-colors">NIT Raipur Tea</Link></li>
+                <li><Link href="/tea/amity-raipur" className="hover:text-[#ffbbd7] transition-colors">Amity Raipur Tea</Link></li>
+                <li><Link href="/guidelines" className="hover:text-[#ffbbd7] transition-colors">Community Guidelines</Link></li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Archetypes &amp; Guides</h3>
+              <ul className="space-y-2 text-xs text-zinc-300">
+                <li><Link href="/vibe" className="hover:text-[#ffbbd7] transition-colors">4-Question Campus Quiz</Link></li>
+                <li><Link href="/vibe/intj" className="hover:text-[#ffbbd7] transition-colors">INTJ in College</Link></li>
+                <li><Link href="/compatibility/enfp-and-intj" className="hover:text-[#ffbbd7] transition-colors">ENFP &amp; INTJ Compatibility</Link></li>
+                <li><Link href="/compatibility" className="hover:text-[#ffbbd7] transition-colors">All 136 Compatibility Pairs</Link></li>
+                <li><Link href="/blog" className="hover:text-[#ffbbd7] transition-colors">All 35 Student Guides</Link></li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Compare &amp; Trust</h3>
+              <ul className="space-y-2 text-xs text-zinc-300">
+                <li><Link href="/vs" className="hover:text-[#ffbbd7] transition-colors">Compare 12 Student Apps</Link></li>
+                <li><Link href="/vs/omegle" className="hover:text-[#ffbbd7] transition-colors">OthrHalff vs Omegle</Link></li>
+                <li><Link href="/vs/yikyak" className="hover:text-[#ffbbd7] transition-colors">OthrHalff vs Yik Yak</Link></li>
+                <li><Link href="/faq" className="hover:text-[#ffbbd7] transition-colors">Frequently Asked Questions</Link></li>
+                <li><Link href="/how-verification-works" className="hover:text-[#ffbbd7] transition-colors">How Sign-In &amp; Privacy Work</Link></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
       <Footer />
     </div>
   );

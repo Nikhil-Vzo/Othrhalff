@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { campusList } from '../../../src/seo/data/campuses';
+import { getCampusEditorialCopy } from '../../../src/seo/data/campusCopy';
 import CampusTeaClient from './CampusTeaClient';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 
 function getCampusBySlug(slug: string) {
   const normalized = (slug || '').toLowerCase().trim();
-  return campusList.find(c => c.slug.toLowerCase() === normalized);
+  return campusList.find((c) => c.slug.toLowerCase() === normalized);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${campus.name} Anonymous Campus Confessions & Tea`;
-  const description = `Explore the anonymous confession board for ${campus.name} in ${campus.location}. Share a campus story, ask a question, or post a missed connection.`;
+  const city = campus.location.split(',')[0].trim();
+  const title = `${campus.shortName} Confessions & Campus Tea`;
+  const description = `Read anonymous ${campus.name} confessions and campus tea from ${city}. Browse posts, safety rules, FAQs, and campus hub links on Othrhalff.`;
 
   return {
     title,
@@ -33,22 +35,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${campus.name} campus tea`,
       `${campus.shortName} anonymous confessions`,
       `${campus.name} student community`,
-      `${campus.shortName} college connections`,
+      `${city} college confessions`,
       'anonymous college confessions',
       'campus tea board',
-      'university campus connect',
     ],
     alternates: {
       canonical: `https://www.othrhalff.in/tea/${campus.slug}`,
     },
     openGraph: {
-      title,
+      title: `${campus.shortName} Confessions & Campus Tea | Othrhalff`,
       description,
       url: `https://www.othrhalff.in/tea/${campus.slug}`,
       type: 'website',
       images: [
         {
-          url: `https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&type=tea`,
+          url: `https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Anonymous campus tea & discussions for ${campus.name}`)}&type=tea`,
           width: 1200,
           height: 630,
           alt: `${campus.name} Campus Tea`,
@@ -57,17 +58,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${campus.name} Campus Tea & Confessions`,
+      title: `${campus.shortName} Confessions & Campus Tea | Othrhalff`,
       description,
-      images: [`https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Unfiltered student tea & secrets from ${campus.name}`)}&type=tea`],
+      images: [`https://www.othrhalff.in/api/og?title=${encodeURIComponent(`${campus.shortName} Campus Confessions`)}&subtitle=${encodeURIComponent(`Anonymous campus tea & discussions for ${campus.name}`)}&type=tea`],
     },
   };
 }
 
-export const dynamicParams = false;
-
 export async function generateStaticParams() {
-  return campusList.map(campus => ({ campus: campus.slug }));
+  return campusList.map((campus) => ({ campus: campus.slug }));
 }
 
 export default function Page({ params }: Props) {
@@ -76,13 +75,19 @@ export default function Page({ params }: Props) {
     notFound();
   }
 
+  const copy = getCampusEditorialCopy(campus);
+  const siblingCampuses = campusList
+    .filter((c) => c.country === campus.country && c.slug !== campus.slug)
+    .slice(0, 8)
+    .map(({ slug, shortName, location }) => ({ slug, shortName, location }));
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
         name: `${campus.name} Anonymous Campus Confessions & Tea`,
-        description: `Unfiltered anonymous confessions, student discussions, and campus tea for ${campus.name}.`,
+        description: copy.teaIntro,
         url: `https://www.othrhalff.in/tea/${campus.slug}`,
         about: {
           '@type': 'CollegeOrUniversity',
@@ -118,6 +123,17 @@ export default function Page({ params }: Props) {
           },
         ],
       },
+      {
+        '@type': 'FAQPage',
+        mainEntity: copy.teaFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
     ],
   };
 
@@ -127,7 +143,16 @@ export default function Page({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <CampusTeaClient campusSlug={campus.slug} />
+      <CampusTeaClient
+        campusSlug={campus.slug}
+        editorial={{
+          teaIntro: copy.teaIntro,
+          teaGuidelines: copy.teaGuidelines,
+          teaFaqs: copy.teaFaqs,
+          relatedGuides: copy.relatedGuides,
+          siblingCampuses,
+        }}
+      />
     </>
   );
 }

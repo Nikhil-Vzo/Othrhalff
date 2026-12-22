@@ -143,6 +143,9 @@ export const Developers: React.FC = () => {
         </div>
 
         <div className="mt-16 text-center space-y-4">
+          <p className="max-w-2xl mx-auto text-xs leading-relaxed text-gray-400">
+            OthrHalff is an independent platform and is not officially affiliated with or endorsed by any university listed on the site. Accounts authenticate with Google or an email magic link, while public campus hubs, anonymous confession boards, archetype guides, and app comparisons can be read without signing in.
+          </p>
           <nav aria-label="Explore OthrHalff" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400">
             <Link href="/about" className="hover:text-white transition-colors">About</Link>
             <Link href="/campus" className="hover:text-white transition-colors">Campuses</Link>

@@ -111,6 +111,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="Othrhalff AI summary" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Othrhalff full knowledge base" />
         {/* Google Analytics (GA4) Tag */}
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}

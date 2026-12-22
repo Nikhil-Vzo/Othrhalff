@@ -137,6 +137,9 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
             <p className="mt-4 max-w-xl text-[15px] leading-[1.75] text-[#c3bfc9]">
               {copy.subline}
             </p>
+            <p className="mt-3 max-w-xl text-[14px] leading-[1.75] text-zinc-400">
+              {copy.campusContext}
+            </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -298,17 +301,35 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
           </div>
         </section>
 
-        {/* Helpful Links Row */}
+        {/* Related Guides & Helpful Links Row */}
         <section className="mt-16 border-t border-white/[0.08] pt-12">
           <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
-            Explore more
+            Guides for {campus.shortName} students
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {copy.relatedGuides.map((g) => (
+              <Link
+                key={g.href}
+                href={g.href}
+                className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition-all hover:border-white/[0.16] hover:bg-white/[0.05]"
+              >
+                <span className="text-[11px] font-medium text-[#ff94bc]">{g.label}</span>
+                <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
+                  {g.title}
+                </p>
+              </Link>
+            ))}
+          </div>
+
+          <h2 className="mt-10 text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+            Explore more
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
             <Link
               href="/vibe"
               className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition-all hover:border-white/[0.16] hover:bg-white/[0.05]"
             >
-              <span className="text-[11px] font-medium text-[#ff94bc]">60s Quiz</span>
+              <span className="text-[11px] font-medium text-[#ff94bc]">4-Question Quiz</span>
               <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
                 Find your campus archetype
               </p>
@@ -328,25 +349,36 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
             >
               <span className="text-[11px] font-medium text-[#ff94bc]">Compare</span>
               <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
-                How OthrHalff compares to 12 apps
+                Compare 12 student apps
+              </p>
+            </Link>
+            <Link
+              href="/how-verification-works"
+              className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition-all hover:border-white/[0.16] hover:bg-white/[0.05]"
+            >
+              <span className="text-[11px] font-medium text-[#ff94bc]">Trust &amp; Sign-In</span>
+              <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
+                How verification &amp; privacy work
               </p>
             </Link>
           </div>
         </section>
 
-        {/* Nearby / Same-Country Campuses */}
+        {/* Nearby / Same-Country Campuses & Tea Boards */}
         {sameCountry.length > 0 && (
           <section className="mt-16 border-t border-white/[0.08] pt-12">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                 More campuses in {campus.country}
               </h2>
-              <Link
-                href="/campus"
-                className="text-xs font-medium text-[#ffbbd7] transition-colors hover:text-white"
-              >
-                View all {campusList.length} campuses
-              </Link>
+              <div className="flex items-center gap-4 text-xs font-medium text-[#ffbbd7]">
+                <Link href="/campus" className="transition-colors hover:text-white">
+                  All {campusList.length} campuses
+                </Link>
+                <Link href="/tea" className="transition-colors hover:text-white">
+                  All tea boards
+                </Link>
+              </div>
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
               {sameCountry.map((c) => (
@@ -356,6 +388,15 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
                   className="rounded-full border border-white/[0.09] bg-white/[0.03] px-3.5 py-1.5 text-xs text-zinc-300 transition-colors hover:border-[#ff94bc]/50 hover:text-white"
                 >
                   {c.shortName}
+                </Link>
+              ))}
+              {sameCountry.slice(0, 6).map((c) => (
+                <Link
+                  key={`tea-${c.slug}`}
+                  href={`/tea/${c.slug}`}
+                  className="rounded-full border border-[#ff94bc]/20 bg-[#ff94bc]/[0.06] px-3.5 py-1.5 text-xs text-[#ffbbd7] transition-colors hover:border-[#ff94bc]/50 hover:text-white"
+                >
+                  {c.shortName} Tea
                 </Link>
               ))}
             </div>
