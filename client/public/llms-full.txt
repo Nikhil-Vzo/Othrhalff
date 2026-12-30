@@ -1,6 +1,6 @@
 # Othrhalff — Full Machine-Readable Reference
 
-> Othrhalff (https://www.othrhalff.in) is a campus-focused web community covering 120 university hubs across 10 countries, 120 anonymous campus confession boards, 12 app comparisons, 16 personality archetypes (136 canonical compatibility pairs), and 35 student guides.
+> Othrhalff (https://www.othrhalff.in) is a campus-focused web community covering 120 university hubs across 10 countries, 120 anonymous campus confession boards, 14 app comparisons, 16 personality archetypes (136 canonical compatibility pairs), and 39 student guides.
 
 ## Platform Facts
 - Audience: University and college students (18+).
@@ -12,7 +12,9 @@
 - Curated Summary: https://www.othrhalff.in/llms.txt
 - Student Q&A: https://www.othrhalff.in/reddit
 
-## App Comparisons (12)
+## App Comparisons (14)
+- [OthrHalff vs Chatroulette](https://www.othrhalff.in/vs/chatroulette): Chatroulette matches strangers for live conversations with country and language preferences. OthrHalff lets students explore a campus, compare interests and start with a message.
+- [OthrHalff vs Reddit](https://www.othrhalff.in/vs/reddit): Reddit organises discussion into user-run communities. OthrHalff combines campus boards with student profiles, chat games and calls for college students aged 18+.
 - [Othrhalff vs Yik Yak](https://www.othrhalff.in/vs/yikyak): Yik Yak uses a verified .edu address for college feeds. OthrHalff lets you choose a campus after Google or email sign-in and offers a separate Global feed.
 - [Othrhalff vs Fizz](https://www.othrhalff.in/vs/fizz): Fizz combines community posts with a marketplace. OthrHalff focuses on college profiles, anonymous confessions and conversations between students.
 - [Othrhalff vs Jodel](https://www.othrhalff.in/vs/jodel): Jodel centres anonymous posts around your location. OthrHalff organises campus conversations by the college you choose and offers a Global view.
@@ -44,7 +46,11 @@
 - [ESFJ — The Social Luminary](https://www.othrhalff.in/vibe/esfj): Brings people together, creates harmony, and showers partners with heartfelt care.
 - [ESTJ — The Steadfast Captain](https://www.othrhalff.in/vibe/estj): Clear, capable, and builds stable, thriving partnerships with direct communication.
 
-## Student Guides & Blog (35)
+## Student Guides & Blog (39)
+- [OmeTV vs Monkey when you want a friend on the call](https://www.othrhalff.in/blog/ometv-vs-monkey) (Guides): Compare Monkey Squad, OmeTV profiles and Chatroulette language preferences. Pick a video chat app for a friend, a language exchange or a campus connection.
+- [Fizz, Yik Yak or Reddit? Where to ask a campus question](https://www.othrhalff.in/blog/fizz-vs-yik-yak-vs-reddit) (Campus Culture): Compare campus access, anonymous posting and who can answer on Fizz, Yik Yak, Reddit and OthrHalff, from lost keys to questions about a course.
+- [Looking for EWU Strangers? A guide to meeting people at East West University](https://www.othrhalff.in/blog/ewu-strangers-east-west-university-dhaka) (Campus Culture): Find the East West University campus board in Dhaka, check official EWU clubs and use three practical introductions to meet classmates in Aftabnagar.
+- [INFJ vs INFP in college when one friend needs a plan](https://www.othrhalff.in/blog/infj-vs-infp-college-friendships) (Personality): Try three practical ways to handle group projects, last-minute invitations and quiet weeks with an INFJ or INFP college friend.
 - [Why swiping feels like homework after a week of lectures](https://www.othrhalff.in/blog/why-swipe-apps-failed-college-students) (Campus Culture): If every match starts with “hey” and goes nowhere, try a different profile, a smaller goal and a better reason to send the first message.
 - [How to find a study partner when you know nobody in class](https://www.othrhalff.in/blog/how-to-find-study-partners-in-college) (Guides): Use these three messages to find a study partner after a lecture, in a class chat or on OthrHalff. Includes a simple plan for a first exam circle.
 - [What makes a campus confession worth replying to?](https://www.othrhalff.in/blog/anonymous-campus-confessions-culture) (Campus Culture): Read three fictional college confessions before and after editing. Learn to invite replies without naming classmates or turning uncertainty into gossip.

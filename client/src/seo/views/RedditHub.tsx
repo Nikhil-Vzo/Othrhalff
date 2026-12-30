@@ -386,7 +386,7 @@ export const RedditHub: React.FC = () => {
               href="/vs"
               className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/[0.09]"
             >
-              Compare 12 apps
+              Compare 14 apps
             </Link>
           </div>
         </section>

@@ -277,5 +277,49 @@ export const competitorList: CompetitorData[] = [
     ],
     source: ["Discord beginner guide","https://support.discord.com/hc/en-us/articles/360045138571-Beginner-s-Guide-to-Discord"],
     guides: ["student-connections-in-2026-reinvented","how-to-find-study-partners-in-college"]
-  }
+  },
+  {
+    slug: 'chatroulette',
+    name: "Chatroulette",
+    category: "Random video chat",
+    title: "Chatroulette vs OthrHalff for college students",
+    tagline: "Do you want a language exchange or a classmate?",
+    summary: "Chatroulette matches strangers for live conversations with country and language preferences. OthrHalff lets students explore a campus, compare interests and start with a message.",
+    bestFor: "Choose Chatroulette for a spontaneous conversation. Choose OthrHalff when you want to find someone who shares a campus or a study goal.",
+    features: [
+      {name: "First step",othrhalff: "Browse a campus or student profile",competitor: "Set preferences and start a random chat"},
+      {name: "Who you meet",othrhalff: "Students who choose a campus and share interests",competitor: "Random partners, with country and language preferences"},
+      {name: "Camera choice",othrhalff: "Start in text and call a match later",competitor: "Video chat with a text option on mobile"},
+      {name: "Something to do together",othrhalff: "Play Would You Rather inside a chat",competitor: "Practise a language in a live conversation"}
+    ],
+    verdict: "If you have a ten-minute break before French class, a random conversation can give you practice introducing yourself. If you need someone to rehearse the same oral exam twice a week, look for a classmate and agree on a schedule. For either option, ask before switching from text to video.",
+    faqs: [
+      {question: "Can I choose a language on Chatroulette?",answer: "Yes. Chatroulette lists language and country preferences. The person you meet is still randomly matched."},
+      {question: "Can I find a particular college on Chatroulette?",answer: "A country filter cannot guarantee a particular university. OthrHalff has a campus directory, though a selected campus does not verify enrolment."}
+    ],
+    source: ["Chatroulette matching guide","https://chatroulette.com/"],
+    guides: ["ometv-vs-monkey","random-video-chat-alternatives-ometv-azar-monkey-safety"]
+  },
+  {
+    slug: 'reddit',
+    name: "Reddit",
+    category: "Campus communities",
+    title: "Reddit vs OthrHalff for campus questions and friends",
+    tagline: "Are you looking for an answer or a study partner?",
+    summary: "Reddit organises discussion into user-run communities. OthrHalff combines campus boards with student profiles, chat games and calls for college students aged 18+.",
+    bestFor: "Search Reddit for past discussions. Try OthrHalff to find someone who wants to study or join an activity with you.",
+    features: [
+      {name: "Where to start",othrhalff: "Select your university or browse a campus board",competitor: "Search for a subreddit about the school or subject"},
+      {name: "Before posting",othrhalff: "Read public confessions and community guidelines",competitor: "Read the subreddit’s description and local rules"},
+      {name: "How others see you",othrhalff: "Anonymous confession display and separate student profiles",competitor: "A Reddit account can build a visible history across communities"},
+      {name: "Finding a partner",othrhalff: "Browse interests and chat after matching",competitor: "Ask in a relevant thread if community rules allow it"}
+    ],
+    verdict: "For a question about changing majors, a subreddit can surface advice from several cohorts. Check the year before relying on it. For a mock interview this Friday, a student profile and a short call can help you find a partner. Keep personal contact details out of public posts.",
+    faqs: [
+      {question: "Does every university have a subreddit?",answer: "There is no guarantee that a community exists for a particular university or that students still use it. Look for recent replies."},
+      {question: "Is OthrHalff affiliated with Reddit?",answer: "No. The two services run independently. A campus name on either platform does not establish university endorsement."}
+    ],
+    source: ["Reddit Help on communities","https://support.reddithelp.com/hc/en-us/articles/204533569-What-are-communities-or-subreddits"],
+    guides: ["fizz-vs-yik-yak-vs-reddit","ewu-strangers-east-west-university-dhaka"]
+  },
 ];

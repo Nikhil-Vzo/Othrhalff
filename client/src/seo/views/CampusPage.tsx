@@ -349,7 +349,7 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
             >
               <span className="text-[11px] font-medium text-[#ff94bc]">Compare</span>
               <p className="mt-1.5 text-sm font-semibold text-white group-hover:text-[#ffbbd7]">
-                Compare 12 student apps
+                Compare 14 student apps
               </p>
             </Link>
             <Link

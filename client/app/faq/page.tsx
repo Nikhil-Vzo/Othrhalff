@@ -77,7 +77,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     question: 'How does OthrHalff compare to Omegle, Yik Yak, or dating apps?',
     answer:
       'OthrHalff combines browser-accessible campus confession boards, personality archetype guides, and account-based 1-on-1 conversations rather than unmoderated anonymous video roulette or global swipe decks. Check our side-by-side comparison pages for honest tradeoffs, including where other apps have larger networks.',
-    links: [{ label: 'Compare 12 apps', href: '/vs' }],
+    links: [{ label: 'Compare 14 apps', href: '/vs' }],
   },
 ];
 

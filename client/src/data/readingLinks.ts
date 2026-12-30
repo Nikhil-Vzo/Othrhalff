@@ -6,6 +6,30 @@ export interface ReadingLinks {
 }
 
 export const readingLinks: Record<string, ReadingLinks> = {
+  'ometv-vs-monkey': {
+    related: ["random-video-chat-alternatives-ometv-azar-monkey-safety","safe-omegle-alternative-for-college-students-india","how-to-make-friends-in-college-without-feeling-awkward"],
+    compare: ["ometv","monkey","chatroulette"],
+    sources: [["OmeTV FAQ","https://ome.tv/faq/"],["Monkey Solo and Squad","https://www.monkey.app/"],["Chatroulette matching guide","https://chatroulette.com/"]],
+    action: ["Compare Chatroulette with OthrHalff","/vs/chatroulette"]
+  },
+  'fizz-vs-yik-yak-vs-reddit': {
+    related: ["yik-yak-and-fizz-alternatives-for-college-students","anonymous-campus-confessions-culture","jodel-whisper-anonymous-campus-boards-compared"],
+    compare: ["fizz","yikyak","reddit"],
+    sources: [["Fizz on the App Store","https://apps.apple.com/us/app/fizz-your-authentic-community/id1548207780"],["Yik Yak FAQ","https://yikyak.com/faq"],["Reddit Help on communities","https://support.reddithelp.com/hc/en-us/articles/204533569-What-are-communities-or-subreddits"]],
+    action: ["Browse campus boards","/tea"]
+  },
+  'ewu-strangers-east-west-university-dhaka': {
+    related: ["how-to-find-study-partners-in-college","how-to-survive-freshers-week-and-find-your-circle","fizz-vs-yik-yak-vs-reddit"],
+    compare: ["reddit","discord"],
+    sources: [["East West University clubs","https://www.ewubd.edu/clubs"]],
+    action: ["Open the EWU campus board","/tea/east-west-university"]
+  },
+  'infj-vs-infp-college-friendships': {
+    related: ["infp-intj-enfp-infj-campus-compatibility-guide","best-study-partner-by-personality-type","introvert-vs-extrovert-making-friends-in-college"],
+    compare: [],
+    sources: [["Myers & Briggs Foundation type descriptions","https://www.myersbriggs.org/my-mbti-personality-type/the-16-mbti-personality-types/"]],
+    action: ["Compare your answers on Vibe","/vibe"]
+  },
   'why-swipe-apps-failed-college-students': {
     related: ["gen-z-wants-2026-beyond-algorithm", "best-apps-to-make-friends-in-college-india", "why-personality-matching-beats-random-swiping"],
     compare: ["tinder", "hinge", "bumble"],
@@ -13,7 +37,7 @@ export const readingLinks: Record<string, ReadingLinks> = {
     action: ["Explore the personality quiz", "/vibe"]
   },
   'how-to-find-study-partners-in-college': {
-    related: ["best-study-partner-by-personality-type", "student-connections-in-2026-reinvented", "dealing-with-hostel-loneliness-and-exam-burnout"],
+    related: ["ewu-strangers-east-west-university-dhaka", "best-study-partner-by-personality-type", "student-connections-in-2026-reinvented", "dealing-with-hostel-loneliness-and-exam-burnout"],
     compare: ["discord"],
     sources: [["Discord beginner guide", "https://support.discord.com/hc/en-us/articles/360045138571-Beginner-s-Guide-to-Discord"]],
     action: ["Find your campus", "/campus"]
@@ -69,7 +93,7 @@ export const readingLinks: Record<string, ReadingLinks> = {
     action: ["Find a campus board", "/tea"]
   },
   'yik-yak-and-fizz-alternatives-for-college-students': {
-    related: ["jodel-whisper-anonymous-campus-boards-compared", "anonymous-college-confessions-india-guide", "best-apps-to-make-friends-in-college-india"],
+    related: ["fizz-vs-yik-yak-vs-reddit", "jodel-whisper-anonymous-campus-boards-compared", "anonymous-college-confessions-india-guide", "best-apps-to-make-friends-in-college-india"],
     compare: ["yikyak", "fizz", "jodel", "discord"],
     sources: [["Yik Yak FAQ", "https://yikyak.com/faq"],["Fizz on the App Store", "https://apps.apple.com/us/app/fizz-your-authentic-community/id1548207780"],["Jodel support", "https://support.jodel.com/en/articles/120559-what-is-jodel"],["Discord beginner guide", "https://support.discord.com/hc/en-us/articles/360045138571-Beginner-s-Guide-to-Discord"]],
     action: ["Browse campus boards", "/tea"]
@@ -81,7 +105,7 @@ export const readingLinks: Record<string, ReadingLinks> = {
     action: ["Find your campus", "/campus"]
   },
   'random-video-chat-alternatives-ometv-azar-monkey-safety': {
-    related: ["safe-omegle-alternative-for-college-students-india", "anonymous-college-confessions-india-guide", "best-apps-to-make-friends-in-college-india"],
+    related: ["ometv-vs-monkey", "safe-omegle-alternative-for-college-students-india", "anonymous-college-confessions-india-guide", "best-apps-to-make-friends-in-college-india"],
     compare: ["ometv", "azar", "monkey", "omegle"],
     sources: [["OmeTV FAQ", "https://ome.tv/faq/"],["Azar features", "https://azarlive.com/"],["Monkey video chat", "https://www.monkey.app/"],["eSafety on random chat risks", "https://www.esafety.gov.au/key-topics/esafety-guide/omegleme"]],
     action: ["See OthrHalff safety tools", "/safety"]
@@ -115,7 +139,7 @@ export const readingLinks: Record<string, ReadingLinks> = {
     related: ["how-to-make-friends-in-college-without-feeling-awkward", "how-to-survive-freshers-week-and-find-your-circle", "isfj-istj-esfj-estj-campus-friendships"]
   },
   'infp-intj-enfp-infj-campus-compatibility-guide': {
-    related: ["mbti-personality-types-explained-for-students", "introvert-vs-extrovert-making-friends-in-college", "why-personality-matching-beats-random-swiping"]
+    related: ["infj-vs-infp-college-friendships", "mbti-personality-types-explained-for-students", "introvert-vs-extrovert-making-friends-in-college", "why-personality-matching-beats-random-swiping"]
   },
   'best-study-partner-by-personality-type': {
     related: ["how-to-find-study-partners-in-college", "entp-intp-entj-enfj-college-dynamics", "dealing-with-hostel-loneliness-and-exam-burnout"]

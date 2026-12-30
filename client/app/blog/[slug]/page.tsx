@@ -202,9 +202,9 @@ export default function BlogPostPage({ params }: Props) {
     datePublished: post.publishedDate,
     dateModified: post.modifiedDate,
     author: {
-      '@type': 'Person',
+      '@type': post.author.organization ? 'Organization' : 'Person',
       name: post.author.name,
-      jobTitle: post.author.role,
+      jobTitle: post.author.organization ? undefined : post.author.role,
       url: 'https://www.othrhalff.in/team',
     },
     publisher: {

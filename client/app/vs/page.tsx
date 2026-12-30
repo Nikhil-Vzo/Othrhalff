@@ -22,7 +22,7 @@ const CATEGORY_GROUPS = [
     id: 'video-chat',
     label: 'Random Video Chat',
     description: 'Check who you meet, how you start and which controls to look for.',
-    slugs: ['omegle', 'ometv', 'azar', 'monkey'],
+    slugs: ['omegle', 'ometv', 'azar', 'monkey', 'chatroulette'],
   },
   {
     id: 'dating-matching',
@@ -34,21 +34,21 @@ const CATEGORY_GROUPS = [
     id: 'communities',
     label: 'Campus Communities & Chat',
     description: 'Open campus discovery beyond private server invite links.',
-    slugs: ['discord'],
+    slugs: ['discord', 'reddit'],
   },
 ] as const;
 
 export const metadata: Metadata = {
-  title: 'Othrhalff Comparisons – 12 Alternatives for College Students',
+  title: 'Othrhalff Comparisons – 14 Alternatives for College Students',
   description:
-    'Compare Othrhalff side by side with Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, and Discord for campus connections, anonymous confessions, and moderated student chat.',
+    'Compare Othrhalff side by side with Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, Reddit, Chatroulette, and Discord for campus connections, anonymous confessions, and moderated student chat.',
   alternates: {
     canonical: 'https://www.othrhalff.in/vs',
   },
   openGraph: {
-    title: 'Othrhalff Comparisons – 12 Alternatives for College Students',
+    title: 'Othrhalff Comparisons – 14 Alternatives for College Students',
     description:
-      'Side-by-side breakdowns of Othrhalff against 12 mainstream social apps, anonymous campus boards, random video chats, and student communities.',
+      'Side-by-side breakdowns of Othrhalff against 14 mainstream social apps, anonymous campus boards, random video chats, and student communities.',
     url: 'https://www.othrhalff.in/vs',
     type: 'website',
     images: [
@@ -62,9 +62,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Othrhalff Comparisons – 12 Alternatives for College Students',
+    title: 'Othrhalff Comparisons – 14 Alternatives for College Students',
     description:
-      'Compare Othrhalff with Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, and Discord.',
+      'Compare Othrhalff with Tinder, Bumble, Hinge, Yik Yak, Fizz, Omegle, OmeTV, Azar, Monkey, Jodel, Whisper, Reddit, Chatroulette, and Discord.',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },
 };

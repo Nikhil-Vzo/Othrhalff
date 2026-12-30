@@ -101,6 +101,16 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://www.othrhalff.in/vs/chatroulette</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/vs/reddit</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://www.othrhalff.in/blog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
@@ -154,6 +164,30 @@
     <loc>https://www.othrhalff.in/team</loc>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/blog/ometv-vs-monkey</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/blog/fizz-vs-yik-yak-vs-reddit</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/blog/ewu-strangers-east-west-university-dhaka</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.othrhalff.in/blog/infj-vs-infp-college-friendships</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.othrhalff.in/blog/why-swipe-apps-failed-college-students</loc>

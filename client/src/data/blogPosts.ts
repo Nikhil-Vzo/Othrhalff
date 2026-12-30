@@ -10,6 +10,7 @@ export interface BlogPost {
   author: {
     name: string;
     role: string;
+    organization?: boolean;
     avatar: string;
   };
   category: 'Campus Culture' | 'Guides' | 'Mental Health' | 'Product' | 'Personality';
@@ -23,6 +24,135 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'ometv-vs-monkey',
+    title: "OmeTV vs Monkey when you want a friend on the call",
+    metaTitle: "OmeTV vs Monkey | Solo, Squad and campus chat",
+    metaDescription: "Compare Monkey Squad, OmeTV profiles and Chatroulette language preferences. Pick a video chat app for a friend, a language exchange or a campus connection.",
+    keywords: ["OmeTV vs Monkey","Monkey Squad","OmeTV alternatives"],
+    publishedDate: "2026-12-30",
+    modifiedDate: "2026-12-30",
+    readTime: "2 min read",
+    author: { name: 'OthrHalff Editorial Team', role: 'Student guides', avatar: '/favicon.png', organization: true },
+    category: "Guides",
+    featuredImage: "/blog/covers/ometv-vs-monkey.png",
+    excerpt: "If you and your roommate want to meet someone together, Monkey has the clearest fit. Its Squad mode lets you join a friend. If you usually start alone and want to find a familiar face again, look at the friends and profiles available when you sign in to OmeTV.",
+    content: [
+      "The difference matters about five minutes into a call. You have finally met someone who likes the same obscure band. Can you bring a friend into the experience? Could you talk again tomorrow? Here is how to choose before you switch on your camera.",
+      "### Two friends, one introduction",
+      "Monkey offers Solo and Squad. Pick Squad when the idea is to meet people with a friend. Agree on an exit signal first. A quick “next?” in your own chat is enough for either of you to end an awkward conversation without having to explain why on camera.",
+      "For a first question, try “What song would get everyone at your college singing?” Both roommates have something to contribute, and the other person can answer without naming their school.",
+      "### When you want a second conversation",
+      "OmeTV describes profiles and friends as sign-in features. If someone recommends a film and you want to compare notes later, ask whether they want to connect there before leaving the chat. A random rematch is a poor backup plan.",
+      "Monkey also supports text during video conversations. That helps when you want to spell a song title or share the name of a book. It still takes place in a video conversation, so check what your camera shows.",
+      "### When neither is your best option",
+      "For ten minutes of Spanish practice, Chatroulette lists language and country preferences. You could agree to spend five minutes speaking each language. A country preference alone tells you little about which languages a person speaks.",
+      "For a badminton partner after class, start closer to home. On OthrHalff, check your campus and look for a profile with a shared interest. A question about an open court gives the conversation a reason to continue.",
+      "### What this comparison covers",
+      "We checked the services’ public feature descriptions on 30 December 2026. We did not benchmark wait times, paid upgrades or moderation response times. Check the controls on your device before joining a call."
+    ],
+    faqs: [
+      {question: "Can I use Monkey with a friend?",answer: "Yes. Choose Squad to chat with a friend. Solo is the individual option."},
+      {question: "Which OmeTV alternative has language preferences?",answer: "Chatroulette lists language preferences for random matching. It cannot guarantee a particular conversation."},
+      {question: "Can I pick my university on a random video call?",answer: "None of the random matching tools reviewed here guarantees a classmate. Start with a campus directory if the university matters."}
+    ]
+  },
+  {
+    slug: 'fizz-vs-yik-yak-vs-reddit',
+    title: "Fizz, Yik Yak or Reddit? Where to ask a campus question",
+    metaTitle: "Fizz vs Yik Yak vs Reddit for college students",
+    metaDescription: "Compare campus access, anonymous posting and who can answer on Fizz, Yik Yak, Reddit and OthrHalff, from lost keys to questions about a course.",
+    keywords: ["Fizz alternatives","Fizz vs Yik Yak","college Reddit"],
+    publishedDate: "2026-12-30",
+    modifiedDate: "2026-12-30",
+    readTime: "2 min read",
+    author: { name: 'OthrHalff Editorial Team', role: 'Student guides', avatar: '/favicon.png', organization: true },
+    category: "Campus Culture",
+    featuredImage: "/blog/covers/fizz-vs-yik-yak-vs-reddit.png",
+    excerpt: "You left a blue water bottle in a lecture hall. Your roommate wants to know whether an elective involves weekly presentations. You both need campus advice, but the useful audience for each question is different.",
+    content: [
+      "For a lost item, look for students near the room right now. For the elective, you want someone who took the course last term. That distinction is a better starting point than the size of an app.",
+      "### Fizz for a school or nearby community",
+      "Fizz lists both private school communities and nearby communities. Check which one you have open. A post asking whether the library printer works belongs with people who can walk over and check. A question about a bus diversion might benefit from a wider local audience.",
+      "If the post is about a lost item, leave one identifying detail out. You can ask the person who replies to describe the sticker on the bottle.",
+      "### Yik Yak for a college feed",
+      "Yik Yak requires a verified .edu address for college feeds. Its FAQ describes anonymous posting, comments and messaging. An optional username changes how recognisable your activity may be. Check your profile before posting something personal.",
+      "If your campus issues a different email domain, look at access requirements before writing a long post. A working university inbox and an eligible .edu address are different things.",
+      "### Reddit for a question that lasts beyond today",
+      "Reddit communities are organised around topics and run by their users. In a university subreddit, search the course code and the semester first. You may find a discussion by someone who already sat the final.",
+      "Check the date and ask what has changed. “Did the autumn section still have weekly presentations?” gives a former student something concrete to answer. Consult the current course outline before changing your timetable.",
+      "### Where an open campus board fits",
+      "OthrHalff lets you read public campus boards before signing in. Look at the last few questions and whether they received useful replies. Anyone can read a public post, so leave out names, student IDs and private schedules.",
+      "We compared published features and access requirements on 30 December 2026. Activity varies by school. If the last useful reply was months ago, take a time-sensitive question to a class group or the relevant campus office."
+    ],
+    faqs: [
+      {question: "How does Fizz compare with competing anonymous campus platforms?",answer: "Fizz offers school and nearby communities. Yik Yak gates college feeds with .edu verification. OthrHalff has publicly readable campus boards. Choose based on who should see your question."},
+      {question: "Is a university subreddit an official university channel?",answer: "A school name alone does not establish that. Check the community description and confirm important notices with the university."}
+    ]
+  },
+  {
+    slug: 'ewu-strangers-east-west-university-dhaka',
+    title: "Looking for EWU Strangers? A guide to meeting people at East West University",
+    metaTitle: "EWU Strangers and campus groups in Dhaka",
+    metaDescription: "Find the East West University campus board in Dhaka, check official EWU clubs and use three practical introductions to meet classmates in Aftabnagar.",
+    keywords: ["EWU strangers","East West University Dhaka","EWU confessions"],
+    publishedDate: "2026-12-30",
+    modifiedDate: "2026-12-30",
+    readTime: "2 min read",
+    author: { name: 'OthrHalff Editorial Team', role: 'Student guides', avatar: '/favicon.png', organization: true },
+    category: "Campus Culture",
+    featuredImage: "/blog/covers/ewu-strangers-east-west-university-dhaka.png",
+    excerpt: "If you searched for “EWU strangers” after your first day in Aftabnagar, you might be looking for a particular group, a confession board or simply someone to have lunch with. This guide is for East West University in Dhaka, Bangladesh.",
+    content: [
+      "OthrHalff runs an independent campus hub. We do not operate a group called EWU Strangers or speak for the university. For a specific group invitation, check the organiser’s own page or ask a class representative to confirm the link.",
+      "### Find the right conversation",
+      "Start with the official EWU clubs directory if you want an activity that meets regularly. Pick one group whose meetings would still interest you if you arrived alone. Ask whether the next session is open to visitors and whether you need to register.",
+      "For student opinions, browse the EWU campus board first. Check the dates before expecting a quick response. A quiet feed can still be a place to leave a useful question for the next person.",
+      "### Three messages you can actually send",
+      "For a study partner, try “I’m working through the first problem set this week. Anyone want to compare approaches for twenty minutes after class?” Add the course code if it helps people recognise the assignment.",
+      "For a club, try “I missed the first meeting. Is there a small task a newcomer can help with at the next one?” A specific job gives you a reason to talk to the same people twice.",
+      "For a gap between classes, try “Where do people go near campus for a quick lunch when they have less than an hour?” Ask for recommendations first. You can suggest going together if the conversation feels comfortable.",
+      "### Keep the public part small",
+      "A post that combines a class section, a route home and a regular departure time can identify someone without naming them. Keep exact plans out of a public feed. Agree on a busy campus meeting spot privately if you both want to meet.",
+      "For timetable changes, fees or registration deadlines, go straight to EWU. A classmate can tell you how a course felt. The university can tell you which requirements apply this term."
+    ],
+    faqs: [
+      {question: "Is this the official EWU Strangers group?",answer: "No. It is an independent student guide. The university’s own clubs directory is linked below."},
+      {question: "Can I read EWU confessions without an account?",answer: "Yes. Public posts on the East West University board are readable without signing in. An empty board means there are no posts to show."}
+    ]
+  },
+  {
+    slug: 'infj-vs-infp-college-friendships',
+    title: "INFJ vs INFP in college when one friend needs a plan",
+    metaTitle: "INFJ vs INFP in college | Friendship and study habits",
+    metaDescription: "Try three practical ways to handle group projects, last-minute invitations and quiet weeks with an INFJ or INFP college friend.",
+    keywords: ["INFJ college","INFP college","INFJ vs INFP"],
+    publishedDate: "2026-12-30",
+    modifiedDate: "2026-12-30",
+    readTime: "2 min read",
+    author: { name: 'OthrHalff Editorial Team', role: 'Student guides', avatar: '/favicon.png', organization: true },
+    category: "Personality",
+    featuredImage: "/blog/covers/infj-vs-infp-college-friendships.png",
+    excerpt: "Two friends leave the library agreeing to study together on Saturday. One puts 10 a.m. in the calendar. The other thinks they will decide over breakfast. By noon, both feel stood up.",
+    content: [
+      "If you have been comparing INFJ and INFP results, this is a useful place to start. What did each person think they had agreed to? A four-letter result cannot answer that question for either of you.",
+      "### The last letter and the Saturday problem",
+      "In the Myers-Briggs framework, J and P describe preferences for structure or flexibility in the outside world. A person who likes plans can still love a surprise. Someone who likes options can be the first person to submit an assignment.",
+      "Try a fixed start with a flexible ending. “Library at ten for one practice paper. We can decide about lunch afterwards.” Both people know when to show up, and neither has committed the entire day.",
+      "### When a group project keeps changing",
+      "One teammate wants to settle the presentation topic tonight. Another has just found a much better example. Before calling anyone rigid or indecisive, separate the decision that holds up the group from the part that can change.",
+      "Agree on the central question now. Leave one slide open for new evidence until Thursday. If a new example arrives, the rest of the group can keep working without rebuilding the deck.",
+      "### When a quiet week feels personal",
+      "After a week of short replies, a personality label can make an ordinary scheduling problem feel permanent. Ask a question that leaves room for an honest answer. “Want company on the walk back, or would you rather catch up after exams?”",
+      "If your friend asks for space, respect it. If the same problem keeps recurring, talk about the behaviour you noticed and what would help next time.",
+      "### Compare answers with a friend",
+      "On Vibe, INFJ is the Soul Guardian and INFP is the Idealist Dreamer. Take the eight questions separately, then pick one answer that surprised you. Ask when your friend would have picked the other option. That exception often tells you more than the label."
+    ],
+    faqs: [
+      {question: "Can an INFJ and an INFP be good roommates?",answer: "Yes. Talk through visitors, sleep, cleaning and shared costs before deciding. A personality result cannot settle those details."},
+      {question: "Is Vibe an official MBTI assessment?",answer: "No. Vibe is an informal campus quiz. Use it to start a conversation, not to diagnose someone or predict a relationship."}
+    ]
+  },
   {
     slug: 'why-swipe-apps-failed-college-students',
     title: 'Why swiping feels like homework after a week of lectures',
