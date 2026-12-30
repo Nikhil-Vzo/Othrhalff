@@ -3,6 +3,48 @@ import React, { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
+export const FooterSignature = ({ className }: { className?: string }) => (
+  <svg
+    width="100%"
+    height="100%"
+    viewBox="0 0 540 130"
+    preserveAspectRatio="xMidYMid meet"
+    xmlns="http://www.w3.org/2000/svg"
+    className={cn("select-none overflow-visible", className)}
+  >
+    <text
+      x="50%"
+      y="55%"
+      textAnchor="middle"
+      dominantBaseline="central"
+      style={{
+        fontFamily: "'Geraldine', cursive, sans-serif",
+        fontSize: "92px",
+        fontWeight: "normal",
+        letterSpacing: "0.02em",
+      }}
+    >
+      <tspan
+        fill="#FFFFFF"
+        style={{
+          filter: "drop-shadow(0 0 12px rgba(255, 255, 255, 0.75))",
+        }}
+      >
+        Othr
+      </tspan>
+
+      <tspan
+        fill="#F45D9B"
+        style={{
+          filter: "drop-shadow(0 0 16px rgba(244, 93, 155, 0.95)) drop-shadow(0 0 28px rgba(255, 46, 147, 0.6))",
+        }}
+      >
+        Halff
+      </tspan>
+    </text>
+  </svg>
+);
+
 export const TextHoverEffect = ({
   text = "OTHRHALFF",
   prefix = "OTHR",
@@ -31,10 +73,6 @@ export const TextHoverEffect = ({
     secondPart = "HALFF";
   }
 
-  // Mobile script text in signature Geraldine font styling
-  const mobileFirstPart = "Othr";
-  const mobileSecondPart = "Halff";
-
   // Detect mobile or touch screen
   useEffect(() => {
     const checkMobile = () => {
@@ -60,53 +98,7 @@ export const TextHoverEffect = ({
     }
   }, [cursor, isTouchOrMobile]);
 
-  // ── MOBILE VIEW: Rendered with custom 'Geraldine' signature font + dual brand colors ──
-  if (isTouchOrMobile) {
-    return (
-      <svg
-        ref={svgRef}
-        width="100%"
-        height="100%"
-        viewBox="0 0 540 130"
-        preserveAspectRatio="xMidYMid meet"
-        xmlns="http://www.w3.org/2000/svg"
-        className={cn("select-none overflow-visible", className)}
-      >
-        <text
-          x="50%"
-          y="55%"
-          textAnchor="middle"
-          dominantBaseline="central"
-          style={{
-            fontFamily: "'Geraldine', cursive, sans-serif",
-            fontSize: "92px",
-            fontWeight: "normal",
-            letterSpacing: "0.02em",
-          }}
-        >
-          {/* Othr in Crisp Solid White in Geraldine Script */}
-          <tspan
-            fill="#FFFFFF"
-            style={{
-              filter: "drop-shadow(0 0 12px rgba(255, 255, 255, 0.75))",
-            }}
-          >
-            {mobileFirstPart}
-          </tspan>
-
-          {/* Halff in Signature Hot Pink in Geraldine Script */}
-          <tspan
-            fill="#F45D9B"
-            style={{
-              filter: "drop-shadow(0 0 16px rgba(244, 93, 155, 0.95)) drop-shadow(0 0 28px rgba(255, 46, 147, 0.6))",
-            }}
-          >
-            {mobileSecondPart}
-          </tspan>
-        </text>
-      </svg>
-    );
-  }
+  if (isTouchOrMobile) return <FooterSignature className={className} />;
 
   // ── DESKTOP VIEW: Seamless, unclipped spotlight hover with dual-tone glow ──
   return (

@@ -1,30 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import {
-  ArrowRight,
-  BadgeCheck,
-  Camera,
-  Clock,
-  Flame,
-  Ghost,
-  Instagram,
-  Lock,
-  MessageCircle,
-  Phone,
-  Radio,
-  ShieldCheck,
-  Sparkles,
-  Volume2,
-  VolumeX,
-  Zap,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, Gamepad2, Mic, PhoneOff, Video } from 'lucide-react';
+import styles from './LandingStory.module.css';
 import Link from 'next/link';
 import { useRouter as useNavigate } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { LoadingState } from '../components/LoadingState';
-import { VelocityScroll } from '@/components/ui/VelocityScroll';
+
 import { Footer } from '../components/Footer';
 import {
   MobileNav,
@@ -40,22 +23,15 @@ import {
 
 import { growthEvent } from '../utils/growth';
 
-const sceneEase = [0.16, 1, 0.3, 1] as const;
-
-const reveal = {
-  hidden: { y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: sceneEase } },
-};
-
 function GuideLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} prefetch={false} className="font-semibold underline decoration-[#F45D9B] underline-offset-4 hover:text-black">
+    <Link href={href} prefetch={false}>
       {children}
     </Link>
   );
 }
 
-const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void; dark?: boolean }> = ({ children, onClick, dark = false }) => {
+const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void }> = ({ children, onClick }) => {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   return (
     <button
@@ -66,7 +42,7 @@ const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void;
       }}
       onMouseLeave={() => setOffset({ x: 0, y: 0 })}
       style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
-      className={`group inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-bold transition-[transform,background,color,box-shadow] duration-300 ${dark ? 'bg-[#07030d] text-white hover:bg-[#F45D9B] hover:shadow-[0_16px_42px_rgba(244,93,155,0.3)]' : 'bg-white text-[#07030d] hover:shadow-[0_16px_42px_rgba(255,255,255,0.22)]'}`}
+      className={`group inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-bold transition-[transform,background,color,box-shadow] duration-300 bg-white text-[#07030d] hover:shadow-[0_16px_42px_rgba(255,255,255,0.22)]`}
     >
       <span>{children}</span>
       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -74,736 +50,238 @@ const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void;
   );
 };
 
-const ArtDirectedExperience: React.FC = () => {
-  const discoverRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: discoverRef, offset: ['start end', 'end start'] });
-  const phoneY = useTransform(scrollYProgress, [0, 0.5, 1], [50, 0, -40]);
-  const ringRotate = useTransform(scrollYProgress, [0, 1], [-8, 18]);
-
-  const confessRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: confessScrollProgress } = useScroll({ target: confessRef, offset: ['start end', 'end start'] });
-  const confessPhoneY = useTransform(confessScrollProgress, [0, 0.5, 1], [45, 0, -35]);
-  const confessRingRotate = useTransform(confessScrollProgress, [0, 1], [15, -15]);
-
-  const glimpseRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: glimpseScrollProgress } = useScroll({ target: glimpseRef, offset: ['start end', 'end start'] });
-  const glimpsePhoneY = useTransform(glimpseScrollProgress, [0, 0.5, 1], [40, 0, -35]);
-  const glimpseBackPhoneY = useTransform(glimpseScrollProgress, [0, 0.5, 1], [65, 10, -15]);
-  const glimpseRingRotate = useTransform(glimpseScrollProgress, [0, 1], [12, -18]);
-
-  const speedRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: speedScrollProgress } = useScroll({ target: speedRef, offset: ['start end', 'end start'] });
-  const speedPhoneY = useTransform(speedScrollProgress, [0, 0.5, 1], [40, 0, -35]);
-  const speedBackPhoneY = useTransform(speedScrollProgress, [0, 0.5, 1], [65, 10, -15]);
-  const speedRingRotate = useTransform(speedScrollProgress, [0, 1], [-12, 18]);
-
-  const chatRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: chatScrollProgress } = useScroll({ target: chatRef, offset: ['start end', 'end start'] });
-  const chatPhoneY = useTransform(chatScrollProgress, [0, 0.5, 1], [40, 0, -35]);
-  const chatLeftPhoneY = useTransform(chatScrollProgress, [0, 0.5, 1], [65, 10, -15]);
-  const chatRightPhoneY = useTransform(chatScrollProgress, [0, 0.5, 1], [65, 10, -15]);
-  const chatRingRotate = useTransform(chatScrollProgress, [0, 1], [14, -16]);
-
+function SkyScene() {
   return (
-    <div id="experience">
-      {/* 01 / DISCOVER SECTION */}
-      <section ref={discoverRef} id="discover" className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 py-20 sm:px-10 sm:py-28 lg:min-h-[100svh] lg:px-16 lg:py-32 text-[#0c0710]">
-        {/* Subtle background dots & ambient atmospheric glow */}
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(12,7,16,.15) .75px, transparent .75px)', backgroundSize: '12px 12px' }} />
-        <div className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-[#F45D9B]/10 blur-3xl z-0" />
-        <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-pink-300/15 blur-3xl z-0" />
-
-        {/* Decorative Circle Doodles & Orbital Rings */}
-        <motion.div style={{ rotate: ringRotate }} className="pointer-events-none absolute -right-32 top-10 h-[34rem] w-[34rem] rounded-full border border-[#F45D9B]/20 sm:-right-20 sm:h-[46rem] sm:w-[46rem] z-0" />
-        <div className="pointer-events-none absolute -right-16 top-24 h-[24rem] w-[24rem] rounded-full border border-dashed border-black/10 sm:h-[36rem] sm:w-[36rem] z-0" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-12">
-          {/* Left Text Column */}
-          <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="relative z-10 max-w-xl">
-            <h2 className="font-geist text-5xl font-black leading-[0.95] tracking-tight text-[#0c0710] sm:text-7xl lg:text-[5.5rem]">
-              Your campus,<br />
-              <span className="font-geraldine font-normal text-6xl text-[#F45D9B] sm:text-8xl lg:text-[7rem] tracking-normal inline-block mt-2">
-                then the world.
-              </span>
-            </h2>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-              Start with <GuideLink href="/campus">your campus</GuideLink> to <GuideLink href="/blog/how-to-find-study-partners-in-college">find a study partner</GuideLink> or meet a <GuideLink href="/blog/how-to-find-a-gym-partner-or-workout-buddy-in-college">gym buddy</GuideLink>. Switch to Global to meet students at other colleges.
-            </p>
-          </motion.div>
-
-          {/* Right Visual Column with Circular Doodles & Phone */}
-          <div className="relative mx-auto flex min-h-[32rem] w-full max-w-[40rem] items-center justify-center sm:min-h-[42rem]">
-            {/* Concentric Circle Doodles behind phone */}
-            <div className="absolute h-[16rem] w-[16rem] rounded-full border border-[#F45D9B]/30 sm:h-[22rem] sm:w-[22rem]" />
-            <div className="absolute h-[22rem] w-[22rem] rounded-full border border-dashed border-black/15 sm:h-[30rem] sm:w-[30rem]" />
-            <div className="absolute h-[28rem] w-[28rem] rounded-full border border-black/10 sm:h-[38rem] sm:w-[38rem]" />
-
-            {/* Floating Orbiting Accent Dot */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-              className="pointer-events-none absolute h-[22rem] w-[22rem] sm:h-[30rem] sm:w-[30rem]"
-            >
-              <span className="absolute -top-1.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#F45D9B] shadow-[0_0_12px_#F45D9B]" />
-            </motion.div>
-
-            {/* Parallax Phone Mockup with Smooth Entrance and Hover Lift */}
-            <motion.div
-              style={{ y: phoneY }}
-              initial={{ opacity: 0, y: 35, rotate: -2 }}
-              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.75, ease: sceneEase }}
-              className="relative z-10 w-[15.5rem] sm:w-[19.5rem] lg:w-[21.5rem] drop-shadow-[0_35px_55px_rgba(12,7,16,.22)] transition-transform duration-500 hover:scale-105 hover:rotate-1"
-            >
-              <img src="/mockups/phone-discover.webp" alt="Othrhalff Discover campus connections" className="h-auto w-full object-contain" />
-            </motion.div>
-
-            {/* Floating Match Card */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85, y: 15 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.15, duration: 0.55, ease: sceneEase }}
-              className="absolute bottom-[10%] right-[2%] z-20 min-w-[12rem] rounded-2xl border border-black/10 bg-white/95 p-4 shadow-[0_20px_45px_rgba(12,7,16,.14)] backdrop-blur-xl sm:right-[6%]"
-            >
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F45D9B]">
-                  <Sparkles className="h-3.5 w-3.5 fill-current text-white" />
-                </span>
-                <span className="font-mono text-[9px] font-bold tracking-[.15em] text-black/50">NEW CONNECTION</span>
-              </div>
-              <p className="mt-2.5 text-sm font-bold text-[#0c0710]">A shared campus signal.</p>
-              <p className="mt-0.5 text-[11px] text-black/50">Study partner, friend, or vibe.</p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 / CONFESS SECTION */}
-      <section ref={confessRef} id="confess" className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 py-24 text-[#0c0710] sm:px-10 sm:py-28 lg:min-h-[105svh] lg:px-16 lg:py-36 border-t border-black/5">
-        {/* Subtle background dots & ambient atmospheric glow */}
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(12,7,16,.15) .75px, transparent .75px)', backgroundSize: '12px 12px' }} />
-        <div className="pointer-events-none absolute -left-28 top-16 h-80 w-80 rounded-full bg-[#F45D9B]/10 blur-3xl z-0" />
-        <div className="pointer-events-none absolute -right-20 bottom-16 h-72 w-72 rounded-full bg-pink-300/15 blur-3xl z-0" />
-
-        {/* Orbiting geometric rings */}
-        <motion.div style={{ rotate: confessRingRotate }} className="pointer-events-none absolute -left-28 top-16 h-[32rem] w-[32rem] rounded-full border border-[#F45D9B]/15 sm:h-[44rem] sm:w-[44rem] z-0" />
-        <div className="pointer-events-none absolute -left-16 top-28 h-[22rem] w-[22rem] rounded-full border border-dashed border-black/10 sm:h-[34rem] sm:w-[34rem] z-0" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.02fr_.98fr] lg:gap-20">
-          <div className="relative order-1 max-w-xl">
-            <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="relative z-10 max-w-xl">
-              <h2 className="font-geist text-5xl font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.5rem]">
-                Say what you&apos;d never<br />
-                <span className="font-geraldine font-normal text-6xl text-[#F45D9B] sm:text-8xl lg:text-[7rem] tracking-normal inline-block mt-2">
-                  put on your story.
-                </span>
-              </h2>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Read <GuideLink href="/tea">anonymous campus confessions</GuideLink> or see how <GuideLink href="/vs/yikyak">OthrHalff compares with Yik Yak</GuideLink> before you post.
-              </p>
-            </motion.div>
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/10 text-[#F45D9B] shadow-inner">
-                    <BadgeCheck className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-black/40 uppercase">Open Access</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Read freely.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">No login required.</p>
-              </div>
-
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/15 text-[#F45D9B] shadow-inner">
-                    <Lock className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-[#F45D9B] uppercase">Campus Only</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Post &amp; react.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">Join your campus wall.</p>
-              </div>
-            </div>
-          </div>
-          <div className="relative order-2 mx-auto flex min-h-[33rem] w-full max-w-[34rem] items-center justify-center sm:min-h-[40rem]">
-            <div className="absolute h-[21rem] w-[21rem] rotate-12 rounded-[3rem] bg-[#F45D9B]/14 sm:h-[29rem] sm:w-[29rem]" />
-            <motion.div
-              style={{ y: confessPhoneY }}
-              initial={{ opacity: 0, y: 35, rotate: 4 }}
-              whileInView={{ opacity: 1, y: 0, rotate: 2 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.75, ease: sceneEase }}
-              className="relative z-10 w-[15.5rem] sm:w-[19.5rem] lg:w-[21.5rem] drop-shadow-[0_35px_55px_rgba(28,9,24,.28)] transition-transform duration-500 hover:scale-105 hover:-rotate-1"
-            >
-              <img src="/mockups/phone-confession.webp" alt="Othrhalff's anonymous Confessions feed" className="h-auto w-full object-contain" />
-            </motion.div>
-            <motion.div
-              animate={{ rotate: [-1.5, 1.5, -1.5], y: [0, -6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute bottom-[9%] left-[1%] z-20 max-w-[12rem] rounded-2xl border border-black/10 bg-white/95 p-3.5 shadow-xl backdrop-blur-xl"
-            >
-              <p className="font-mono text-[8px] font-bold tracking-[.14em] text-black/42">ANONYMOUS BY DESIGN</p>
-              <p className="mt-2 text-xs font-bold leading-snug">The room gets honest when names leave it.</p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* 03 / GLIMPSE (SPARX) SECTION */}
-      <section ref={glimpseRef} id="glimpse" className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 py-24 text-[#0c0710] sm:px-10 sm:py-28 lg:min-h-[105svh] lg:px-16 lg:py-36 border-t border-black/5">
-        {/* Subtle background dots & ambient atmospheric glows */}
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(12,7,16,.15) .75px, transparent .75px)', backgroundSize: '12px 12px' }} />
-        <div className="pointer-events-none absolute -right-32 bottom-10 h-72 w-72 rounded-full bg-[#F45D9B]/10 blur-3xl sm:h-96 sm:w-96 z-0" />
-        <div className="pointer-events-none absolute -left-20 top-20 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl z-0" />
-
-        {/* Orbiting geometric rings */}
-        <motion.div style={{ rotate: glimpseRingRotate }} className="pointer-events-none absolute -left-24 top-16 h-[30rem] w-[30rem] rounded-full border border-[#F45D9B]/15 sm:h-[42rem] sm:w-[42rem] z-0" />
-        <div className="pointer-events-none absolute -left-12 top-28 h-[20rem] w-[20rem] rounded-full border border-dashed border-black/10 sm:h-[32rem] sm:w-[32rem] z-0" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
-          {/* Visual Column with Dual Phone Mockups (Feed + Capture) */}
-          <div className="relative order-2 lg:order-1 mx-auto flex min-h-[34rem] w-full max-w-[36rem] items-center justify-center sm:min-h-[42rem]">
-            {/* Ambient circular backdrop accent */}
-            <div className="absolute h-[20rem] w-[20rem] -rotate-6 rounded-[3rem] bg-gradient-to-tr from-[#F45D9B]/20 via-pink-300/15 to-transparent sm:h-[28rem] sm:w-[28rem]" />
-
-            {/* Background Phone: Instant Camera Capture Screen */}
-            <motion.div
-              style={{ y: glimpseBackPhoneY }}
-              initial={{ opacity: 0, x: -30, rotate: -10 }}
-              whileInView={{ opacity: 0.88, x: 0, rotate: -7 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.9, ease: sceneEase }}
-              className="absolute -left-2 sm:left-2 z-10 w-[14rem] sm:w-[17.5rem] lg:w-[19rem] drop-shadow-[0_25px_45px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
-            >
-              <img
-                src="/mockups/phone-glimpse-capture.webp"
-                alt="Othrhalff Glimpse instant campus camera capture"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Foreground Phone: 24-Hour Glimpse / Sparx Story Feed */}
-            <motion.div
-              style={{ y: glimpsePhoneY }}
-              initial={{ opacity: 0, y: 40, rotate: 6 }}
-              whileInView={{ opacity: 1, y: 0, rotate: 4 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 1, ease: sceneEase }}
-              className="relative z-20 ml-12 sm:ml-20 w-[15.5rem] sm:w-[19rem] lg:w-[21rem] drop-shadow-[0_35px_60px_rgba(28,9,24,.32)] transition-transform duration-500 hover:scale-105 hover:rotate-1"
-            >
-              <img
-                src="/mockups/phone-glimpse-feed.webp"
-                alt="Othrhalff 24-hour campus Glimpse story feed"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Top Floating Badge: Live 24H Feed */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -top-3 right-2 sm:right-6 z-30 rounded-2xl border border-black/10 bg-white/95 px-4 py-2.5 shadow-[0_15px_35px_rgba(28,9,24,.1)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                <span className="font-mono text-[10px] font-bold tracking-wider text-black/75 uppercase">24H CAMPUS FEED</span>
-              </div>
-            </motion.div>
-
-            {/* Bottom Floating Badge: Zero Clout Anxiety */}
-            <motion.div
-              animate={{ rotate: [-1.5, 1.5, -1.5], y: [0, -6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-              className="absolute -bottom-3 left-2 sm:left-6 z-30 max-w-[12.5rem] rounded-2xl border border-black/10 bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(28,9,24,.12)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2 text-[#F45D9B]">
-                <Flame className="h-4 w-4 fill-current" />
-                <span className="font-mono text-[9px] font-bold tracking-[.14em] uppercase">ZERO PRESSURE</span>
-              </div>
-              <p className="mt-1 text-xs font-bold leading-snug text-[#0c0710]">
-                No likes, no follower counts.
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Text Column */}
-          <div className="relative order-1 lg:order-2 max-w-xl">
-            <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-              <h2 className="font-geist text-5xl font-black leading-[0.95] tracking-tight text-[#0c0710] sm:text-7xl lg:text-[5.5rem]">
-                24 hours.<br />
-                <span className="font-geraldine font-normal text-6xl text-[#F45D9B] sm:text-8xl lg:text-[7rem] tracking-normal inline-block mt-2">
-                  then it&apos;s gone.
-                </span>
-              </h2>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Share a campus moment that disappears tomorrow. <GuideLink href="/blog/zero-clout-anxiety-disappearing-stories">How 24-hour stories work</GuideLink>
-              </p>
-            </motion.div>
-
-            {/* Two Frosted Cards */}
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/10 text-[#F45D9B] shadow-inner">
-                    <Clock className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-black/40 uppercase">Ephemeral</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Auto-disappearing.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">Gone in 24 hours.</p>
-              </div>
-
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/15 text-[#F45D9B] shadow-inner">
-                    <Camera className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-[#F45D9B] uppercase">Real Time</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Quick snapshots.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">What&apos;s real right now.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 04 / SPEED DISCOVER SECTION */}
-      <section ref={speedRef} id="speed-discover" className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 py-24 text-[#0c0710] sm:px-10 sm:py-28 lg:min-h-[105svh] lg:px-16 lg:py-36 border-t border-black/5">
-        {/* Subtle background dots & ambient atmospheric glows */}
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(12,7,16,.15) .75px, transparent .75px)', backgroundSize: '12px 12px' }} />
-        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-[#F45D9B]/10 blur-3xl z-0" />
-        <div className="pointer-events-none absolute -left-20 bottom-16 h-72 w-72 rounded-full bg-purple-400/10 blur-3xl z-0" />
-
-        {/* Orbiting geometric rings */}
-        <motion.div style={{ rotate: speedRingRotate }} className="pointer-events-none absolute -right-28 top-16 h-[32rem] w-[32rem] rounded-full border border-[#F45D9B]/15 sm:h-[44rem] sm:w-[44rem] z-0" />
-        <div className="pointer-events-none absolute -right-16 top-28 h-[22rem] w-[22rem] rounded-full border border-dashed border-black/10 sm:h-[34rem] sm:w-[34rem] z-0" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-          {/* Text Column */}
-          <div className="relative max-w-xl">
-            <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-              <h2 className="font-geist text-5xl font-black leading-[0.95] tracking-tight text-[#0c0710] sm:text-7xl lg:text-[5.5rem]">
-                Speed Discover.<br />
-                <span className="font-geraldine font-normal text-6xl text-[#F45D9B] sm:text-8xl lg:text-[7rem] tracking-normal inline-block mt-2">
-                  live campus radar.
-                </span>
-              </h2>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                See who&apos;s around for a quick hello. Stuck on what to say? Try these <GuideLink href="/blog/how-to-make-friends-in-college-without-feeling-awkward">conversation starters for college</GuideLink>.
-              </p>
-            </motion.div>
-
-            {/* Two Frosted Cards */}
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/10 text-[#F45D9B] shadow-inner">
-                    <Radio className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-black/40 uppercase">Live Radar</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Active now.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">Match in real time.</p>
-              </div>
-
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/15 text-[#F45D9B] shadow-inner">
-                    <Zap className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-[#F45D9B] uppercase">Fast Track</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Quick connects.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">No waiting around.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Visual Column with Dual Phone Mockups (Searching + Lobby) */}
-          <div className="relative mx-auto flex min-h-[34rem] w-full max-w-[36rem] items-center justify-center sm:min-h-[42rem]">
-            {/* Ambient circular backdrop accent */}
-            <div className="absolute h-[20rem] w-[20rem] rotate-6 rounded-[3rem] bg-gradient-to-tl from-[#F45D9B]/20 via-pink-300/15 to-transparent sm:h-[28rem] sm:w-[28rem]" />
-
-            {/* Background Phone: Live Radar Searching Screen */}
-            <motion.div
-              style={{ y: speedBackPhoneY }}
-              initial={{ opacity: 0, x: 30, rotate: 10 }}
-              whileInView={{ opacity: 0.88, x: 0, rotate: 7 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.9, ease: sceneEase }}
-              className="absolute -right-2 sm:right-2 z-10 w-[14rem] sm:w-[17.5rem] lg:w-[19rem] drop-shadow-[0_25px_45px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
-            >
-              <img
-                src="/mockups/phone-speed-searching.webp"
-                alt="Othrhalff Speed Discover campus radar searching"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Foreground Phone: Speed Discover Home Screen */}
-            <motion.div
-              style={{ y: speedPhoneY }}
-              initial={{ opacity: 0, y: 40, rotate: -6 }}
-              whileInView={{ opacity: 1, y: 0, rotate: -4 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 1, ease: sceneEase }}
-              className="relative z-20 mr-12 sm:mr-20 w-[15.5rem] sm:w-[19rem] lg:w-[21rem] drop-shadow-[0_35px_60px_rgba(28,9,24,.32)] transition-transform duration-500 hover:scale-105 hover:rotate-0"
-            >
-              <img
-                src="/mockups/phone-speed-home.webp"
-                alt="Othrhalff Speed Discover real-time matching"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Top Floating Badge: Live Radar */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -top-3 left-2 sm:left-6 z-30 rounded-2xl border border-black/10 bg-white/95 px-4 py-2.5 shadow-[0_15px_35px_rgba(28,9,24,.1)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F45D9B] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F45D9B]" />
-                </span>
-                <span className="font-mono text-[10px] font-bold tracking-wider text-black/75 uppercase">RADAR ACTIVE</span>
-              </div>
-            </motion.div>
-
-            {/* Bottom Floating Badge: Instant Match */}
-            <motion.div
-              animate={{ rotate: [-1.5, 1.5, -1.5], y: [0, -6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-              className="absolute -bottom-3 right-2 sm:right-6 z-30 max-w-[12.5rem] rounded-2xl border border-black/10 bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(28,9,24,.12)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2 text-[#F45D9B]">
-                <Sparkles className="h-4 w-4 fill-current" />
-                <span className="font-mono text-[9px] font-bold tracking-[.14em] uppercase">INSTANT WAVE</span>
-              </div>
-              <p className="mt-1 text-xs font-bold leading-snug text-[#0c0710]">
-                Match &amp; connect in under 60 seconds.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* 05 / CHAT SECTION */}
-      <section ref={chatRef} id="chat" className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 py-24 text-[#0c0710] sm:px-10 sm:py-28 lg:min-h-[108svh] lg:px-16 lg:py-36 border-t border-black/5">
-        {/* Subtle background dots & ambient atmospheric glows */}
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(12,7,16,.15) .75px, transparent .75px)', backgroundSize: '12px 12px' }} />
-        <div className="pointer-events-none absolute -left-28 top-16 h-80 w-80 rounded-full bg-[#F45D9B]/10 blur-3xl z-0" />
-        <div className="pointer-events-none absolute -right-24 bottom-16 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl z-0" />
-
-        {/* Orbiting geometric rings */}
-        <motion.div style={{ rotate: chatRingRotate }} className="pointer-events-none absolute -left-28 top-16 h-[32rem] w-[32rem] rounded-full border border-[#F45D9B]/15 sm:h-[44rem] sm:w-[44rem] z-0" />
-        <div className="pointer-events-none absolute -left-16 top-28 h-[22rem] w-[22rem] rounded-full border border-dashed border-black/10 sm:h-[34rem] sm:w-[34rem] z-0" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          {/* Visual Column with 3 Phone Mockups (Matches List, Messages, In-App Call) */}
-          <div className="relative order-2 lg:order-1 mx-auto flex min-h-[35rem] w-full max-w-[40rem] items-center justify-center sm:min-h-[44rem]">
-            {/* Ambient circular backdrop accent */}
-            <div className="absolute h-[22rem] w-[22rem] -rotate-3 rounded-[3.5rem] bg-gradient-to-tr from-[#F45D9B]/20 via-emerald-300/10 to-transparent sm:h-[30rem] sm:w-[30rem]" />
-
-            {/* Left Background Phone: Matches & Inboxes */}
-            <motion.div
-              style={{ y: chatLeftPhoneY }}
-              initial={{ opacity: 0, x: -40, rotate: -14 }}
-              whileInView={{ opacity: 0.88, x: 0, rotate: -10 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.85, ease: sceneEase }}
-              className="absolute -left-4 sm:left-0 z-10 w-[12rem] sm:w-[15.5rem] lg:w-[17rem] drop-shadow-[0_25px_40px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
-            >
-              <img
-                src="/mockups/phone-chat-matches.webp"
-                alt="Othrhalff Campus matches and conversation inbox"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Right Background Phone: In-App Call Screen */}
-            <motion.div
-              style={{ y: chatRightPhoneY }}
-              initial={{ opacity: 0, x: 40, rotate: 14 }}
-              whileInView={{ opacity: 0.88, x: 0, rotate: 10 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.85, ease: sceneEase }}
-              className="absolute -right-4 sm:right-0 z-10 w-[12rem] sm:w-[15.5rem] lg:w-[17rem] drop-shadow-[0_25px_40px_rgba(28,9,24,.18)] transition-all duration-500 hover:opacity-100 hover:scale-105"
-            >
-              <img
-                src="/mockups/phone-chat-call.webp"
-                alt="Othrhalff In-app voice and video calling"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Center Foreground Phone: Active Messages Screen */}
-            <motion.div
-              style={{ y: chatPhoneY }}
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 1, ease: sceneEase }}
-              className="relative z-20 w-[14rem] sm:w-[17.5rem] lg:w-[19.5rem] drop-shadow-[0_35px_65px_rgba(28,9,24,.35)] transition-transform duration-500 hover:scale-105"
-            >
-              <img
-                src="/mockups/phone-chat-messages.webp"
-                alt="Othrhalff Real-time private messaging"
-                className="h-auto w-full object-contain"
-                loading="lazy"
-              />
-            </motion.div>
-
-            {/* Top Floating Badge: Calling & Voice */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -top-3 right-2 sm:right-6 z-30 rounded-2xl border border-black/10 bg-white/95 px-4 py-2.5 shadow-[0_15px_35px_rgba(28,9,24,.1)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                <span className="font-mono text-[10px] font-bold tracking-wider text-black/75 uppercase">HD CALLS &amp; VOICE</span>
-              </div>
-            </motion.div>
-
-            {/* Bottom Floating Badge: Encrypted & Private */}
-            <motion.div
-              animate={{ rotate: [-1.5, 1.5, -1.5], y: [0, -6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-              className="absolute -bottom-3 left-2 sm:left-6 z-30 max-w-[12.5rem] rounded-2xl border border-black/10 bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(28,9,24,.12)] backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2 text-[#F45D9B]">
-                <ShieldCheck className="h-4 w-4 fill-current" />
-                <span className="font-mono text-[9px] font-bold tracking-[.14em] uppercase">PRIVATE &amp; DIRECT</span>
-              </div>
-              <p className="mt-1 text-xs font-bold leading-snug text-[#0c0710]">
-                Zero phone number sharing.
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Text Column */}
-          <div className="relative order-1 lg:order-2 max-w-xl">
-            <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-              <h2 className="font-geist text-5xl font-black leading-[0.95] tracking-tight text-[#0c0710] sm:text-7xl lg:text-[5.5rem]">
-                Real chats.<br />
-                <span className="font-geraldine font-normal text-6xl text-[#F45D9B] sm:text-8xl lg:text-[7rem] tracking-normal inline-block mt-2">
-                  from text to call.
-                </span>
-              </h2>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-black/65 sm:text-lg">
-                Send a voice note or call a match. For a first message, try <GuideLink href="/blog/how-to-text-your-college-crush-first-message-ideas">these opening lines</GuideLink>.
-              </p>
-            </motion.div>
-
-            {/* Two Frosted Cards */}
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/10 text-[#F45D9B] shadow-inner">
-                    <MessageCircle className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-black/40 uppercase">Direct Messaging</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Instant chat.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">Text, voice notes &amp; media.</p>
-              </div>
-
-              <div className="group rounded-2xl border border-black/10 bg-white/90 p-4 sm:p-5 shadow-[0_12px_30px_rgba(28,11,21,.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#F45D9B]/35 hover:shadow-[0_20px_40px_rgba(244,93,155,.12)]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F45D9B]/15 text-[#F45D9B] shadow-inner">
-                    <Phone className="h-4 w-4" />
-                  </div>
-                  <span className="font-mono text-[9px] font-bold tracking-[.14em] text-[#F45D9B] uppercase">In-App Audio</span>
-                </div>
-                <p className="mt-3.5 text-sm font-bold text-[#0c0710] sm:text-base">Voice &amp; video.</p>
-                <p className="mt-0.5 text-xs font-medium text-black/55">Safe, instant audio calls.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-const MarqueeBar: React.FC = () => (
-  <div className="relative w-full overflow-hidden bg-[#07030d] py-6 sm:py-0">
-    <div className="w-full md:-ml-[5vw] md:w-[110vw] rotate-0 md:-rotate-2 border-y border-[#F45D9B]/30 bg-[#F45D9B]/10 py-4 sm:py-7 md:py-10 shadow-[0_0_80px_rgba(244,93,155,0.1)]">
-      <div className="landing-marquee-left flex w-max whitespace-nowrap font-geist text-2xl font-black tracking-[-.04em] text-white sm:text-6xl md:text-8xl lg:text-9xl">
-        <span className="mx-6 sm:mx-8">FIND YOUR GYM SPOTTER <i className="not-italic text-[#F45D9B]">/</i> ROW TWO LECTURE PARTNER <i className="not-italic text-[#F45D9B]">/</i> LATE NIGHT STUDY BUDDY <i className="not-italic text-[#F45D9B]">/</i> CAMPUS TEA SQUAD</span>
-        <span className="mx-6 sm:mx-8">FIND YOUR GYM SPOTTER <i className="not-italic text-[#F45D9B]">/</i> ROW TWO LECTURE PARTNER <i className="not-italic text-[#F45D9B]">/</i> LATE NIGHT STUDY BUDDY <i className="not-italic text-[#F45D9B]">/</i> CAMPUS TEA SQUAD</span>
-      </div>
-    </div>
-    <div className="w-full md:-ml-[5vw] mt-3 md:-mt-10 md:w-[110vw] rotate-0 md:rotate-1 border-y border-blue-400/30 bg-blue-950/30 py-3 sm:py-6 md:py-8 mix-blend-screen">
-      <div className="landing-marquee-right flex w-max whitespace-nowrap font-mono text-base tracking-[.12em] text-blue-200 sm:text-3xl md:text-5xl lg:text-7xl">
-        <span className="mx-6 sm:mx-10">CONNECT YOUR ENTIRE CAMPUS <b className="font-normal text-[#F45D9B]">+</b> THE PEOPLE WHO MAKE CAMPUS YOURS</span>
-        <span className="mx-6 sm:mx-10">CONNECT YOUR ENTIRE CAMPUS <b className="font-normal text-[#F45D9B]">+</b> THE PEOPLE WHO MAKE CAMPUS YOURS</span>
-      </div>
-    </div>
-  </div>
-);
-
-const PromoVideoSection: React.FC = () => {
-  const [isMuted, setIsMuted] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Interactive 3D tilt motion values
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { stiffness: 260, damping: 20 };
-  const smoothX = useSpring(mouseX, springConfig);
-  const smoothY = useSpring(mouseY, springConfig);
-
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], ['16deg', '-16deg']);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], ['-16deg', '16deg']);
-  const glareX = useTransform(smoothX, [-0.5, 0.5], ['0%', '100%']);
-  const glareY = useTransform(smoothY, [-0.5, 0.5], ['0%', '100%']);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(xPct);
-    mouseY.set(yPct);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-    setIsHovered(false);
-  };
-
-  const toggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
-
-  return (
-    <section className="relative z-10 overflow-hidden bg-gradient-to-b from-[#07030d] via-[#160d22] to-[#FAF7EF] px-6 py-16 sm:px-10 sm:py-24 [perspective:1400px]">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 30 }}
-        whileInView={{ opacity: 1, scale: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.95, ease: sceneEase }}
-        className="relative mx-auto w-full max-w-md sm:max-w-lg"
-      >
-        {/* Dynamic 3D Floating & Tilt Container (100% Borderless) */}
-        <motion.div
-          onMouseMove={handleMouseMove}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={handleMouseLeave}
-          style={{
-            rotateX,
-            rotateY,
-            transformStyle: 'preserve-3d',
-          }}
-          animate={{
-            y: isHovered ? -12 : [0, -8, 0],
-          }}
-          transition={{
-            y: isHovered
-              ? { duration: 0.3 }
-              : { duration: 5, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="group relative cursor-pointer"
-        >
-          {/* Deep Dynamic 3D Atmospheric Glow Layer */}
-          <div
-            style={{ transform: 'translateZ(-40px)' }}
-            className="absolute -inset-6 rounded-[3.5rem] bg-gradient-to-tr from-[#F45D9B]/35 via-emerald-400/25 to-sky-400/35 blur-3xl opacity-80 transition-opacity duration-500 group-hover:opacity-100"
-          />
-
-          {/* Borderless Floating 3D Video Surface */}
-          <div
-            style={{ transform: 'translateZ(15px)' }}
-            className="relative aspect-square w-full overflow-hidden rounded-[2.2rem] sm:rounded-[2.8rem] bg-black shadow-[0_30px_90px_rgba(0,0,0,0.5),0_0_50px_rgba(244,93,155,0.25)] transition-shadow duration-300 group-hover:shadow-[0_45px_120px_rgba(0,0,0,0.65),0_0_70px_rgba(244,93,155,0.4)]"
-          >
-            <video
-              ref={videoRef}
-              src="/promo.mp4"
-              autoPlay
-              loop
-              muted={isMuted}
-              playsInline
-              preload="metadata"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-
-            {/* Dynamic 3D Specular Glare Reflection Layer */}
-            <motion.div
-              style={{
-                background: `radial-gradient(circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.1) 30%, transparent 65%)`,
-              }}
-              className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay transition-opacity duration-300 group-hover:opacity-90"
-            />
-
-            {/* Pop-out 3D Sound Toggle Button */}
-            <div
-              style={{ transform: 'translateZ(45px)' }}
-              className="absolute right-4 top-4 z-20"
-            >
-              <button
-                onClick={toggleSound}
-                aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all duration-300 hover:scale-115 hover:bg-black/65 hover:shadow-[0_0_20px_rgba(244,93,155,0.6)] active:scale-95 shadow-xl"
-              >
-                {isMuted ? (
-                  <VolumeX className="h-4 w-4 text-white/90" />
-                ) : (
-                  <Volume2 className="h-4 w-4 text-[#F45D9B] drop-shadow-[0_0_8px_#F45D9B]" />
-                )}
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </section>
-  );
-};
-
-const ManifestoSection: React.FC = () => {
-  const primary = <span className="flex items-center gap-6">AUTHENTIC CAMPUS CONNECTIONS <span className="text-[#F45D9B]">/</span></span>;
-  const secondary = <span className="flex items-center gap-6">FIND YOUR PEOPLE <span className="text-black/30">/</span> REAL CAMPUS BELONGING <span className="text-black/30">/</span></span>;
-  return (
-    <section className="relative z-10 overflow-hidden border-y border-gray-300/40 bg-[#FAF7EF] pb-20 pt-0 text-gray-950 sm:pb-32">
-      <VelocityScroll text1={primary} text2={secondary} default_velocity={1.8} bar1ClassName="bg-[linear-gradient(110deg,#FEDEE5_0%,#FFFFFF_45%,#FCE7F3_60%,#FEDEE5_100%)] text-[#07030d] border-b border-pink-200/60" bar2ClassName="bg-[linear-gradient(110deg,#FBCFE8_0%,#FEDEE5_35%,#FFFFFF_50%,#F45D9B_100%)] text-black border-b border-pink-300/50" textClassName="font-mono font-black text-2xl sm:text-4xl lg:text-7xl uppercase tracking-tighter" />
-      <div className="mx-auto max-w-3xl space-y-8 px-6 pt-16 font-mono text-left sm:space-y-12 sm:px-12 sm:pt-24">
-        <p className="text-base leading-[1.85] text-gray-800 sm:text-xl">College isn&apos;t meant to be lonely. Somewhere along the way, campus apps became endless superficial swiping, fake personas, and dead-end conversations. Othrhalff is built to bring back real student connection—where people meet naturally for friendships, study circles, and shared moments instead of becoming another profile card.</p>
-        <p className="text-base leading-[1.85] text-gray-800 sm:text-xl">Discover people across your university. Share honest thoughts anonymously on campus confession walls. Let chat turn into a late-night study call, an interactive 2D campus world game, or an actual plan between classes.</p>
-        <p className="border-l-4 border-[#F45D9B] py-1 pl-5 text-base font-semibold leading-[1.85] text-gray-950 sm:pl-8 sm:text-xl">One verified student identity. A genuine campus community. Study groups, gym spotters, creative collaborators, lasting friendships, and genuine connections. <span className="font-bold text-[#F45D9B]">The verified campus network. Built for belonging.</span></p>
+    <section id="experience" className={styles.sky}>
+      <picture className={styles.fresco}>
+        <source media="(max-width: 759px)" srcSet="/landing/fresco-mobile.webp" />
+        <img src="/landing/fresco.webp" loading="lazy" alt="" />
+      </picture>
+      <span className={styles.reach} aria-hidden="true">
+        <img src="/landing/reach.webp?v=2" loading="lazy" alt="" />
+        <img src="/landing/reach.webp?v=2" loading="lazy" alt="" />
+      </span>
+      <div>
+        <h2>You’re half the story.</h2>
+        <p>Someone on <GuideLink href="/campus">your campus</GuideLink> is hoping you’ll say hi first.</p>
       </div>
     </section>
   );
-};
+}
+
+function WhyOthrHalff() {
+  return (
+    <section id="why-othrhalff" className={styles.info}>
+      <h2>What makes OthrHalff different?</h2>
+      <dl>
+        <div>
+          <dt>Talk before you match.</dt>
+          <dd>Start with a quick conversation in Speed Discover. You both decide whether to keep the chat.</dd>
+        </div>
+        <div>
+          <dt>Hear what your campus is thinking.</dt>
+          <dd>Read <GuideLink href="/tea">campus confessions</GuideLink> or post without showing your name or photo. <GuideLink href="/vs/yikyak">See how it compares to Yik Yak</GuideLink>.</dd>
+        </div>
+        <div>
+          <dt>Have a song in common.</dt>
+          <dd>Everyone on Sparx FM hears the same track at the same time. Request your favourite and see who sings along in chat.</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function CallArt() {
+  return (
+    <div className={styles.callArt}>
+      <div className={styles.waveform} aria-hidden="true">
+        {Array.from({ length: 59 }, (_, i) => (
+          <i key={i} style={{
+            height: `${10 + Math.round(75 * Math.abs(Math.sin(i * .44) * Math.cos(i * .17)))}%`,
+            animationDelay: `-${i * .13}s`,
+          }} />
+        ))}
+      </div>
+      <img loading="lazy" className={styles.voice} src="/mockups/phone-chat-call.webp" alt="Voice call from OthrHalff chat" />
+      <div className={styles.videoPhone}>
+        <img loading="lazy" src="/landing/video-call.webp" alt="Video call preview with a self-view in the corner" />
+        <span aria-hidden="true"><Mic /><PhoneOff /><Video /></span>
+      </div>
+    </div>
+  );
+}
+
+const sampleRounds = [
+  {
+    options: ['I opened for a band.', 'I love 8 am lectures.', 'I ran a midnight café.'],
+    lie: 1, reply: 'I’ve slept through every 8 am class.',
+  },
+  {
+    options: ['I have a twin.', 'I DJ at campus fest.', 'I can juggle five balls.'],
+    lie: 2, reply: 'I can barely juggle two deadlines.',
+  },
+  {
+    options: ['I’ve never had chai.', 'I speak four languages.', 'I named the campus cat.'],
+    lie: 0, reply: 'I’m on my third chai today.',
+  },
+];
+
+function ChatDemo() {
+  const [round, setRound] = useState(0);
+  const [guess, setGuess] = useState<number | null>(null);
+  const { options, lie, reply } = sampleRounds[round];
+  const [solved, setSolved] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const thread = useRef<HTMLDivElement>(null);
+  const picked = guess !== null;
+
+  useEffect(() => {
+    if (!thread.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setIntro(true);
+      observer.disconnect();
+    }, { threshold: .35 });
+    observer.observe(thread.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!picked) return;
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750;
+    const timer = window.setTimeout(() => setSolved(true), wait);
+    return () => window.clearTimeout(timer);
+  }, [picked]);
+  const firstOption = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div ref={thread} className={styles.thread} data-intro={intro && !picked} role="group" aria-label="Try a sample chat game">
+      <div className={styles.incoming}>
+        <strong>Mira</strong>
+        <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+        <span className={styles.challenge}>{['Bet you can’t spot the lie.', 'Okay, try this one.', 'Last one. Ready?'][round]}</span>
+      </div>
+      <div className={styles.game}>
+        <div className={styles.gameTitle}>
+          <Gamepad2 aria-hidden="true" /> Two Truths and a Lie
+        </div>
+        <strong>Which one’s the lie?</strong>
+        {options.map((option, index) => (
+          <button key={index} type="button" ref={index === 0 ? firstOption : undefined}
+            aria-disabled={picked} data-picked={guess === index}
+            data-answer={solved ? (index === lie ? 'lie' : 'truth') : undefined}
+            onClick={() => { if (!picked) setGuess(index); }}>
+            <span>{'ABC'[index]}</span>
+            {option}
+            {solved && <small>{index === lie ? 'Lie' : 'True'}</small>}
+          </button>
+        ))}
+      </div>
+      <div className={styles.response} aria-live="polite" aria-atomic="true">
+        {picked && !solved && <span className={styles.dots} aria-label="Mira is typing"><i /><i /><i /></span>}
+        {solved && <span>{guess === lie ? 'You got me!' : 'Nope!'} {reply}</span>}
+      </div>
+      {solved && (
+        <button className={styles.again} type="button" onClick={() => {
+          setRound((round + 1) % sampleRounds.length);
+          setIntro(false);
+          setSolved(false);
+          setGuess(null);
+          firstOption.current?.focus({ preventScroll: true });
+        }}>Next round <ArrowRight size={16} aria-hidden="true" /></button>
+      )}
+    </div>
+  );
+}
+
+function ProductStory() {
+  return (
+    <section id="features" aria-label="Inside OthrHalff" className={styles.story}>
+      <article id="feature-discover" className={`${styles.scene} ${styles.discover}`}>
+        <h2>Discover &amp; match</h2>
+        <div className={styles.pair} aria-hidden="true">
+          <div><span>Mira</span></div>
+          <div><span>Arjun</span></div>
+          <b>♥</b>
+        </div>
+        <p>Meet by text or video in Speed Discover. If you both tap the heart, you match and can keep chatting.</p>
+      </article>
+
+      <article id="feature-chat-messages" className={`${styles.scene} ${styles.games}`}>
+        <div>
+          <strong className={styles.gameLabel}>Chat &amp; built-in games</strong>
+          <h2>Skip the <span>“hey”<svg aria-hidden="true" viewBox="0 0 270 84" fill="none">
+            <path pathLength="1" d="M5 66Q110 32 258 14L28 76Q134 41 265 29" />
+          </svg></span></h2>
+          <p>Turn your <GuideLink href="/blog/how-to-text-your-college-crush-first-message-ideas">first message</GuideLink> into a game. Play <GuideLink href="/blog/how-to-make-friends-in-college-without-feeling-awkward">Two Truths and a Lie</GuideLink> with Mira.</p>
+        </div>
+        <ChatDemo />
+      </article>
+
+      <article id="feature-glimpse-capture" className={`${styles.scene} ${styles.snaps}`}>
+        <div className={styles.collage} aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className={styles.snapCopy}>
+          <h2>Sparx</h2>
+          <p>Share the best bit of your day. Your snap <GuideLink href="/blog/zero-clout-anxiety-disappearing-stories">disappears in 24 hours</GuideLink>.</p>
+        </div>
+      </article>
+
+      <article id="feature-radio" className={`${styles.scene} ${styles.fm}`}>
+        <div>
+          <span className={styles.broadcast}>24/7 campus radio</span>
+          <h2>Sparx FM</h2>
+          <p>Listen to music together, whenever. Request a song and chat while it plays.</p>
+        </div>
+        <div className={styles.deck}>
+          <div className={styles.record} aria-hidden="true"><span>Side A</span></div>
+          <img className={styles.player} src="/landing/radio-preview.webp" width="780" height="1620"
+            alt="Sparx FM player preview with sample station data" loading="lazy" />
+        </div>
+      </article>
+
+      <article id="feature-calls" className={`${styles.scene} ${styles.calls}`}>
+        <CallArt />
+        <h2>Voice &amp; video calls</h2>
+        <p>Tap the phone or camera in chat to call your match. Your number stays private.</p>
+      </article>
+    </section>
+  );
+}
+
+function JoinCampus({ onEnter }: { onEnter: () => void }) {
+  return (
+    <section className={styles.statement}>
+      <div className={styles.spread}>
+        <div>
+          <h2><span>Your campus.</span> <span>Your people.</span> <span>Your pace.</span></h2>
+          <p>120 campus hubs <span>·</span> 10 countries <span>·</span> Free for students 18+</p>
+          <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
+        </div>
+        <svg viewBox="0 0 500 500" aria-hidden="true" className={styles.print}>
+          <defs>
+            <clipPath id="campus-ghost">
+              <path fillRule="evenodd" clipRule="evenodd" d="M90 410V205a160 160 0 1 1 320 0v205q0 27-21 10l-58-51-81 71-81-71-58 51q-21 17-21-10Z M176 210a20 24 0 1 0 40 0a20 24 0 1 0-40 0 M284 210a20 24 0 1 0 40 0a20 24 0 1 0-40 0" />
+            </clipPath>
+          </defs>
+          <g transform="rotate(13 250 250)" clipPath="url(#campus-ghost)">
+            <image href="/landing/bloom.webp" width="500" height="500" />
+          </g>
+          <g fill="#100b16">
+            <path d="M86 64Q90 117 131 120Q90 123 86 176Q82 123 41 120Q82 117 86 64M434 295Q438 343 473 347Q438 350 434 398Q430 350 395 347Q430 343 434 295"/>
+            <circle cx="129" cy="68" r="7"/><circle cx="462" cy="316" r="5"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+  );
+}
 
 export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, needsOnboarding, isLoading } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const onEnter = () => {
     navigate.push('/login');
     growthEvent('login_intent');
@@ -827,7 +305,6 @@ export const Landing: React.FC = () => {
     }
   }, [isAuthenticated, needsOnboarding, isLoading, navigate]);
   useEffect(() => { const html = document.documentElement.style.overflow; const body = document.body.style.overflow; document.documentElement.style.overflow = 'unset'; document.body.style.overflow = 'unset'; return () => { document.documentElement.style.overflow = html; document.body.style.overflow = body; }; }, []);
-  useEffect(() => { const move = (event: MouseEvent) => setMousePos({ x: event.clientX / window.innerWidth - .5, y: event.clientY / window.innerHeight - .5 }); window.addEventListener('mousemove', move, { passive: true }); return () => window.removeEventListener('mousemove', move); }, []);
 
   useEffect(() => {
     if (isOAuthCallback && typeof window !== 'undefined') {
@@ -848,25 +325,20 @@ export const Landing: React.FC = () => {
     <div className="landing-page min-h-screen overflow-x-clip bg-[#07030d] font-sans text-white selection:bg-[#F45D9B] selection:text-white">
       <style>{`
         .font-geist { font-family: Geist, ui-sans-serif, system-ui, sans-serif; }
-        .discover-grid { background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle at center, black 4%, transparent 72%); }
-        .chat-dot { animation: chat-bounce 1.1s ease-in-out infinite; } .chat-dot:nth-child(2) { animation-delay: .13s; } .chat-dot:nth-child(3) { animation-delay: .26s; }
-        @keyframes chat-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
-        .landing-marquee-left { animation: landing-marquee-left 34s linear infinite; } .landing-marquee-right { animation: landing-marquee-right 38s linear infinite; }
-        @keyframes landing-marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } } @keyframes landing-marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
         @media (prefers-reduced-motion: reduce) { .landing-page *, .landing-page *::before, .landing-page *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
       `}</style>
-      <header className="relative min-h-[100svh] overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden">
-          <div
-            className="absolute -inset-8 transition-transform duration-1000 ease-out"
-            style={{ transform: `translate3d(${mousePos.x * -15}px,${mousePos.y * -15}px,0) scale(1.04)` }}
-          >
-            <picture>
-              <source media="(min-width: 768px)" srcSet="/landing_hero-bg.webp?v=14" />
-              <img src="/landing_hero-mobile-bg.webp?v=14" alt="" fetchPriority="high" className="h-full w-full object-cover" />
-            </picture>
+      <header className={styles.hero}>
+        <div className={styles.campus} aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcSet="/landing/sunset-mobile.webp" />
+            <img src="/landing/sunset.webp" alt="" loading="eager" />
+          </picture>
+          <div className={styles.friends}><i /><i /></div>
+          <div className={styles.petals}>
+            {Array.from({ length: 9 }, (_, index) => (
+              <i key={index} style={{ left: (index * 11 + 1) + '%', animationDelay: (-index * 3.7) + 's' }} />
+            ))}
           </div>
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(7,3,13,.04),rgba(7,3,13,.12)_54%,#07030d_100%)]" />
         </div>
 
         <Navbar>
@@ -905,45 +377,20 @@ export const Landing: React.FC = () => {
           </MobileNav>
         </Navbar>
 
-        <main className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col items-center justify-center px-5 pb-20 pt-24 text-center sm:px-8">
-          <div className="max-w-3xl">
-            <h1 className="font-geist text-5xl font-black leading-[.98] tracking-[-.07em] text-white drop-shadow-[0_10px_35px_rgba(0,0,0,.9)] sm:text-7xl md:text-8xl">
-              Find your people.
-            </h1>
-            <p className="mx-auto mt-7 max-w-2xl text-lg font-medium leading-relaxed text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,.9)] sm:text-2xl">
-              Meet students at your college, find a study partner, or read anonymous campus confessions.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
-              <Link href="/vibe#quiz" className="rounded-full px-4 py-3 text-sm font-semibold text-white underline decoration-pink-300 underline-offset-4 hover:text-pink-200">
-                Try the 8-question campus quiz
-              </Link>
-            </div>
-            <div className="mt-6 flex items-center justify-center">
-              <a
-                href="https://peerpush.com/p/othrhalff"
-                target="_blank"
-                rel="noopener"
-                className="inline-block transition-transform duration-300 hover:scale-105 active:scale-95"
-              >
-                <img
-                  src="https://peerpush.com/p/othrhalff/badge.png"
-                  alt="OthrHalff on PeerPush"
-                  width={230}
-                  height={65}
-                  loading="lazy"
-                  style={{ width: '230px', height: 'auto' }}
-                />
-              </a>
-            </div>
+        <main className={styles.heroCopy}>
+          <h1>Find your <em>people.</em></h1>
+          <p>Meet, match and make plans with people on your campus.</p>
+          <div className={styles.heroActions}>
+            <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
+            <a href="#features">Explore features <ArrowDown size={17} aria-hidden="true" /></a>
           </div>
         </main>
       </header>
-      <PromoVideoSection />
-      <ManifestoSection />
-      <ArtDirectedExperience />
-      <MarqueeBar />
-      <Footer />
+      <SkyScene />
+      <ProductStory />
+      <WhyOthrHalff />
+      <JoinCampus onEnter={onEnter} />
+      <Footer signature />
     </div>
   );
 };
