@@ -30,7 +30,6 @@ export default function PageViewTracker() {
     function trackLink(event: MouseEvent) {
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (!link || link.origin !== window.location.origin || link.pathname === pathname) return;
-      if (link.getAttribute('aria-haspopup') === 'dialog') return;
       const section = link.pathname.split('/')[1];
       if (!['vs', 'vibe', 'blog', 'login', 'campus', 'tea', 'confessions', 'sparx', 'compatibility'].includes(section)) return;
       // Use public route categories only. Never send query strings or quiz answers.

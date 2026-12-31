@@ -1,9 +1,5 @@
 import type { Metadata } from 'next';
 import { Landing } from '../src/views/Landing';
-import { campusList } from '../src/seo/data/campuses';
-
-const campuses = campusList.map(({ name, shortName, location, country, slug }) =>
-  ({ name, shortName, location, country, slug }));
 
 const title = 'OthrHalff – College Friends & Anonymous Confessions';
 const description = 'Meet people at your college, find a study partner, or read anonymous campus confessions. Take the free personality quiz to discover your campus archetype.';
@@ -19,21 +15,22 @@ export const metadata: Metadata = {
 
 const appSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  '@id': 'https://www.othrhalff.in/#app',
+  '@type': 'SoftwareApplication',
   name: 'OthrHalff',
   url: 'https://www.othrhalff.in',
   applicationCategory: 'SocialNetworkingApplication',
-  operatingSystem: 'Any',
-  isAccessibleForFree: true,
-  image: 'https://www.othrhalff.in/landing/halves.webp',
+  operatingSystem: 'Web, Android, iOS',
   description,
   offers: {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'INR',
   },
-  author: { '@id': 'https://www.othrhalff.in/#organization' },
+  author: {
+    '@type': 'Organization',
+    name: 'OthrHalff',
+    url: 'https://www.othrhalff.in',
+  },
   inLanguage: 'en-IN',
   audience: {
     '@type': 'Audience',
@@ -44,7 +41,6 @@ const appSchema = {
 const orgSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  '@id': 'https://www.othrhalff.in/#organization',
   name: 'OthrHalff',
   url: 'https://www.othrhalff.in',
   logo: 'https://www.othrhalff.in/favicon.png',
@@ -56,6 +52,7 @@ const orgSchema = {
   },
   sameAs: [
     'https://www.instagram.com/othrhalff/',
+    'https://github.com/Nikhil-Vzo',
   ],
   contactPoint: {
     '@type': 'ContactPoint',
@@ -67,9 +64,6 @@ const orgSchema = {
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  '@id': 'https://www.othrhalff.in/#website',
-  publisher: { '@id': 'https://www.othrhalff.in/#organization' },
-  mainEntity: { '@id': 'https://www.othrhalff.in/#app' },
   url: 'https://www.othrhalff.in',
   name: 'OthrHalff',
 };
@@ -78,7 +72,7 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([appSchema, orgSchema, websiteSchema]) }} />
-      <Landing campuses={campuses} />
+      <Landing />
     </>
   );
 }
