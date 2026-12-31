@@ -1,112 +1,136 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Gamepad2, Mic, PhoneOff, Video } from 'lucide-react';
-import styles from './LandingStory.module.css';
 import Link from 'next/link';
 import { useRouter as useNavigate } from 'next/navigation';
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Gamepad2, Ghost,
+  MapPin, Menu, MessageCircle, Search, Sparkles, X,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { LoadingState } from '../components/LoadingState';
-
 import { Footer } from '../components/Footer';
-import {
-  MobileNav,
-  MobileNavHeader,
-  MobileNavMenu,
-  MobileNavToggle,
-  NavBody,
-  NavItems,
-  Navbar,
-  NavbarButton,
-  NavbarLogo,
-} from '@/components/ui/resizable-navbar';
-
 import { growthEvent } from '../utils/growth';
+import type { CampusData } from '../seo/data/campuses';
+import styles from './LandingStory.module.css';
 
-function GuideLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} prefetch={false}>
-      {children}
-    </Link>
-  );
-}
+type Campus = Pick<CampusData, 'name' | 'shortName' | 'location' | 'slug' | 'country'>;
 
-const MagneticButton: React.FC<{ children: React.ReactNode; onClick: () => void }> = ({ children, onClick }) => {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  return (
-    <button
-      onClick={onClick}
-      onMouseMove={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        setOffset({ x: (event.clientX - rect.left - rect.width / 2) * 0.18, y: (event.clientY - rect.top - rect.height / 2) * 0.18 });
-      }}
-      onMouseLeave={() => setOffset({ x: 0, y: 0 })}
-      style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
-      className={`group inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-bold transition-[transform,background,color,box-shadow] duration-300 bg-white text-[#07030d] hover:shadow-[0_16px_42px_rgba(255,255,255,0.22)]`}
-    >
-      <span>{children}</span>
-      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-    </button>
-  );
-};
+const navigation = [
+  ['Campuses', '/campus'],
+  ['Confessions', '/confessions'],
+  ['Vibe quiz', '/vibe#quiz'],
+  ['Guides', '/blog'],
+];
 
-function SkyScene() {
+function Header({ onEnter }: { onEnter: () => void }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   return (
-    <section id="experience" className={styles.sky}>
-      <picture className={styles.fresco}>
-        <source media="(max-width: 759px)" srcSet="/landing/fresco-mobile.webp" />
-        <img src="/landing/fresco.webp" loading="lazy" alt="" />
-      </picture>
-      <span className={styles.reach} aria-hidden="true">
-        <img src="/landing/reach.webp?v=2" loading="lazy" alt="" />
-        <img src="/landing/reach.webp?v=2" loading="lazy" alt="" />
-      </span>
-      <div>
-        <h2>You’re half the story.</h2>
-        <p>Someone on <GuideLink href="/campus">your campus</GuideLink> is hoping you’ll say hi first.</p>
-      </div>
-    </section>
-  );
-}
-
-function WhyOthrHalff() {
-  return (
-    <section id="why-othrhalff" className={styles.info}>
-      <h2>What makes OthrHalff different?</h2>
-      <dl>
-        <div>
-          <dt>Talk before you match.</dt>
-          <dd>Start with a quick conversation in Speed Discover. You both decide whether to keep the chat.</dd>
-        </div>
-        <div>
-          <dt>Hear what your campus is thinking.</dt>
-          <dd>Read <GuideLink href="/tea">campus confessions</GuideLink> or post without showing your name or photo. <GuideLink href="/vs/yikyak">See how it compares to Yik Yak</GuideLink>.</dd>
-        </div>
-        <div>
-          <dt>Have a song in common.</dt>
-          <dd>Everyone on Sparx FM hears the same track at the same time. Request your favourite and see who sings along in chat.</dd>
-        </div>
-      </dl>
-    </section>
-  );
-}
-
-function CallArt() {
-  return (
-    <div className={styles.callArt}>
-      <div className={styles.waveform} aria-hidden="true">
-        {Array.from({ length: 59 }, (_, i) => (
-          <i key={i} style={{
-            height: `${10 + Math.round(75 * Math.abs(Math.sin(i * .44) * Math.cos(i * .17)))}%`,
-            animationDelay: `-${i * .13}s`,
-          }} />
+    <header className={styles.header} onKeyDown={event => {
+      if (open && event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
+      <Link className={styles.brand} href="/" aria-label="OthrHalff home">
+        <Ghost size={30} aria-hidden="true" />
+        <span>Othr<b>Halff</b></span>
+      </Link>
+      <button type="button" className={styles.menu} ref={toggle} aria-expanded={open} aria-controls="landing-links"
+        aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+        {open ? <X /> : <Menu />}
+      </button>
+      <nav id="landing-links" aria-label="Main" data-open={open}>
+        {navigation.map(([label, href]) => (
+          <Link key={href} href={href} prefetch={false} onClick={() => setOpen(false)}>
+            {label}{href === '/vibe#quiz' && <Sparkles size={15} aria-hidden="true" />}
+          </Link>
         ))}
+      </nav>
+      <button className={styles.login} onClick={onEnter}>Log in <ArrowUpRight size={17} aria-hidden="true" /></button>
+    </header>
+  );
+}
+
+const normalize = (text: string) => text.toLowerCase().normalize('NFKD').replace(/[\s.,’'()\u0300-\u036f-]/g, '');
+
+function CampusFinder({ campuses }: { campuses: Campus[] }) {
+  const picker = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const term = normalize(query);
+  const matches = term ? campuses
+    .filter(c => [c.shortName, c.name, c.slug, c.location, c.country].some(value => normalize(value).includes(term)))
+    .sort((a, b) => Number(normalize(b.shortName) === term) - Number(normalize(a.shortName) === term))
+    : campuses;
+  return (
+    <>
+      <Link className={styles.find} href="/campus" prefetch={false} aria-haspopup="dialog" onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !picker.current?.showModal) return;
+        event.preventDefault();
+        setOpen(true);
+        picker.current.showModal();
+        search.current?.focus();
+        growthEvent('campus_finder_open');
+      }}>
+        <MapPin size={18} aria-hidden="true" /> Find my campus
+      </Link>
+      <dialog className={styles.picker} ref={picker} aria-labelledby="campus-heading"
+        onClose={() => { setQuery(''); setOpen(false); }} onClick={event => {
+          if (event.target === event.currentTarget) picker.current?.close();
+        }}>
+        <div>
+          <div className={styles.pickerHeading}>
+            <h2 id="campus-heading">Find your campus</h2>
+            <button aria-label="Close campus search" onClick={() => picker.current?.close()}><X size={23} /></button>
+          </div>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+            <input type="search" aria-label="Search by college or city" placeholder="College, city or country"
+              ref={search} value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.nativeEvent.isComposing) return;
+                const first = results.current?.querySelector('a');
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  first?.focus();
+                }
+                if (event.key === 'Enter' && term) first?.click();
+              }} />
+          </label>
+          <p role="status">{matches.length ? `${matches.length} ${matches.length === 1 ? 'campus' : 'campuses'}` : 'No matches. Try a city or a shorter name.'}</p>
+          <ul className={styles.results} key={query} ref={results}>
+            {open && matches.map(c => (
+              <li key={c.slug}>
+                <Link href={'/campus/' + c.slug} prefetch={false} onClick={() => picker.current?.close()}>
+                  <span>{c.name}<small>{c.location}</small></span><ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/campus" prefetch={false} className={styles.textLink} onClick={() => picker.current?.close()}>
+            All campus hubs <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+function NightSky() {
+  return (
+    <div className={styles.sky} aria-hidden="true">
+      <div className={styles.horizon}>
+        <img src="/landing/halves.webp" fetchPriority="high" width="1774" height="887" alt="" />
+        <span className={styles.spark} />
       </div>
-      <img loading="lazy" className={styles.voice} src="/mockups/phone-chat-call.webp" alt="Voice call from OthrHalff chat" />
-      <div className={styles.videoPhone}>
-        <img loading="lazy" src="/landing/video-call.webp" alt="Video call preview with a self-view in the corner" />
-        <span aria-hidden="true"><Mic /><PhoneOff /><Video /></span>
-      </div>
+      <div className={styles.stars} />
+      <i className={styles.meteor} />
     </div>
   );
 }
@@ -157,7 +181,7 @@ function ChatDemo() {
   return (
     <div ref={thread} className={styles.thread} data-intro={intro && !picked} role="group" aria-label="Try a sample chat game">
       <div className={styles.incoming}>
-        <strong>Mira</strong>
+        <strong>Mira · Sample chat</strong>
         <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
         <span className={styles.challenge}>{['Bet you can’t spot the lie.', 'Okay, try this one.', 'Last one. Ready?'][round]}</span>
       </div>
@@ -170,7 +194,11 @@ function ChatDemo() {
           <button key={index} type="button" ref={index === 0 ? firstOption : undefined}
             aria-disabled={picked} data-picked={guess === index}
             data-answer={solved ? (index === lie ? 'lie' : 'truth') : undefined}
-            onClick={() => { if (!picked) setGuess(index); }}>
+            onClick={() => {
+              if (picked) return;
+              setGuess(index);
+              growthEvent('icebreaker_play');
+            }}>
             <span>{'ABC'[index]}</span>
             {option}
             {solved && <small>{index === lie ? 'Lie' : 'True'}</small>}
@@ -194,105 +222,57 @@ function ChatDemo() {
   );
 }
 
-function ProductStory() {
+const guides = [
+  ['How to find a study partner in college', '/blog/how-to-find-study-partners-in-college'],
+  ['How to make friends without feeling awkward', '/blog/how-to-make-friends-in-college-without-feeling-awkward'],
+  ['What to check before using OmeTV, Azar or Monkey', '/blog/random-video-chat-alternatives-ometv-azar-monkey-safety'],
+  ['Omegle alternatives for college students in India', '/blog/safe-omegle-alternative-for-college-students-india'],
+  ['Yik Yak vs OthrHalff for campus confessions', '/vs/yikyak'],
+];
+
+function Explore() {
   return (
-    <section id="features" aria-label="Inside OthrHalff" className={styles.story}>
-      <article id="feature-discover" className={`${styles.scene} ${styles.discover}`}>
-        <h2>Discover &amp; match</h2>
-        <div className={styles.pair} aria-hidden="true">
-          <div><span>Mira</span></div>
-          <div><span>Arjun</span></div>
-          <b>♥</b>
+    <section className={styles.explore} id="experience" aria-labelledby="explore-title">
+      <div id="features">
+        <h2 id="explore-title">Skip the <em>“hey”<svg aria-hidden="true" viewBox="0 0 270 84" fill="none">
+          <path pathLength="1" d="M5 66Q110 32 258 14L28 76Q134 41 265 29" />
+        </svg></em></h2>
+        <p>OthrHalff is a social app for college students aged 18+. Start with a game in chat, compare your vibes or find out what’s happening on campus.</p>
+        <div className={styles.choices}>
+          <Link href="/vibe#quiz" prefetch={false}><Sparkles /><span>Take the free personality quiz<small>Eight questions. Compare with a friend.</small></span><ArrowUpRight /></Link>
+          <Link href="/tea" prefetch={false}><MessageCircle /><span>Read anonymous confessions<small>Pick your college’s board.</small></span><ArrowUpRight /></Link>
+          <Link href="/campus" prefetch={false}><MapPin /><span>Explore campus hubs<small>Find your university or browse by country.</small></span><ArrowUpRight /></Link>
         </div>
-        <p>Meet by text or video in Speed Discover. If you both tap the heart, you match and can keep chatting.</p>
-      </article>
-
-      <article id="feature-chat-messages" className={`${styles.scene} ${styles.games}`}>
-        <div>
-          <strong className={styles.gameLabel}>Chat &amp; built-in games</strong>
-          <h2>Skip the <span>“hey”<svg aria-hidden="true" viewBox="0 0 270 84" fill="none">
-            <path pathLength="1" d="M5 66Q110 32 258 14L28 76Q134 41 265 29" />
-          </svg></span></h2>
-          <p>Turn your <GuideLink href="/blog/how-to-text-your-college-crush-first-message-ideas">first message</GuideLink> into a game. Play <GuideLink href="/blog/how-to-make-friends-in-college-without-feeling-awkward">Two Truths and a Lie</GuideLink> with Mira.</p>
-        </div>
-        <ChatDemo />
-      </article>
-
-      <article id="feature-glimpse-capture" className={`${styles.scene} ${styles.snaps}`}>
-        <div className={styles.collage} aria-hidden="true">
-          <i /><i /><i /><i />
-        </div>
-        <div className={styles.snapCopy}>
-          <h2>Sparx</h2>
-          <p>Share the best bit of your day. Your snap <GuideLink href="/blog/zero-clout-anxiety-disappearing-stories">disappears in 24 hours</GuideLink>.</p>
-        </div>
-      </article>
-
-      <article id="feature-radio" className={`${styles.scene} ${styles.fm}`}>
-        <div>
-          <span className={styles.broadcast}>24/7 campus radio</span>
-          <h2>Sparx FM</h2>
-          <p>Listen to music together, whenever. Request a song and chat while it plays.</p>
-        </div>
-        <div className={styles.deck}>
-          <div className={styles.record} aria-hidden="true"><span>Side A</span></div>
-          <img className={styles.player} src="/landing/radio-preview.webp" width="780" height="1620"
-            alt="Sparx FM player preview with sample station data" loading="lazy" />
-        </div>
-      </article>
-
-      <article id="feature-calls" className={`${styles.scene} ${styles.calls}`}>
-        <CallArt />
-        <h2>Voice &amp; video calls</h2>
-        <p>Tap the phone or camera in chat to call your match. Your number stays private.</p>
-      </article>
-    </section>
-  );
-}
-
-function JoinCampus({ onEnter }: { onEnter: () => void }) {
-  return (
-    <section className={styles.statement}>
-      <div className={styles.spread}>
-        <div>
-          <h2><span>Your campus.</span> <span>Your people.</span> <span>Your pace.</span></h2>
-          <p>120 campus hubs <span>·</span> 10 countries <span>·</span> Free for students 18+</p>
-          <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
-        </div>
-        <svg viewBox="0 0 500 500" aria-hidden="true" className={styles.print}>
-          <defs>
-            <clipPath id="campus-ghost">
-              <path fillRule="evenodd" clipRule="evenodd" d="M90 410V205a160 160 0 1 1 320 0v205q0 27-21 10l-58-51-81 71-81-71-58 51q-21 17-21-10Z M176 210a20 24 0 1 0 40 0a20 24 0 1 0-40 0 M284 210a20 24 0 1 0 40 0a20 24 0 1 0-40 0" />
-            </clipPath>
-          </defs>
-          <g transform="rotate(13 250 250)" clipPath="url(#campus-ghost)">
-            <image href="/landing/bloom.webp" width="500" height="500" />
-          </g>
-          <g fill="#100b16">
-            <path d="M86 64Q90 117 131 120Q90 123 86 176Q82 123 41 120Q82 117 86 64M434 295Q438 343 473 347Q438 350 434 398Q430 350 395 347Q430 343 434 295"/>
-            <circle cx="129" cy="68" r="7"/><circle cx="462" cy="316" r="5"/>
-          </g>
-        </svg>
       </div>
+      <ChatDemo />
     </section>
   );
 }
 
-export const Landing: React.FC = () => {
+function StudentGuides() {
+  return (
+    <section className={styles.guides} aria-labelledby="guides-heading">
+      <div>
+        <BookOpen size={32} aria-hidden="true" />
+        <h2 id="guides-heading">Campus life,<br /><em>figured out.</em></h2>
+        <Link href="/blog" className={styles.textLink} prefetch={false}>All student guides <ArrowRight size={18} /></Link>
+      </div>
+      <ul>
+        {guides.map(([label, href]) => (
+          <li key={href}><Link href={href} prefetch={false}>{label}<ArrowUpRight size={22} aria-hidden="true" /></Link></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Landing({ campuses }: { campuses: Campus[] }) {
   const navigate = useNavigate();
   const { isAuthenticated, needsOnboarding, isLoading } = useAuth();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const onEnter = () => {
     navigate.push('/login');
     growthEvent('login_intent');
   };
-  const navItems = [
-    { name: 'Experience', link: '#experience' },
-    { name: 'Stories', link: '/blog' },
-    { name: 'Confessions', link: '/confessions' },
-    { name: 'About', link: '/about' }
-  ];
-
   const isOAuthCallback = typeof window !== 'undefined' && (
     window.location.hash.includes('access_token=') ||
     window.location.hash.includes('error=') ||
@@ -304,7 +284,16 @@ export const Landing: React.FC = () => {
       navigate.replace(needsOnboarding ? '/onboarding' : '/home');
     }
   }, [isAuthenticated, needsOnboarding, isLoading, navigate]);
-  useEffect(() => { const html = document.documentElement.style.overflow; const body = document.body.style.overflow; document.documentElement.style.overflow = 'unset'; document.body.style.overflow = 'unset'; return () => { document.documentElement.style.overflow = html; document.body.style.overflow = body; }; }, []);
+  useEffect(() => {
+    const { documentElement, body } = document;
+    const htmlOverflow = documentElement.style.overflow;
+    const bodyOverflow = body.style.overflow;
+    documentElement.style.overflow = body.style.overflow = 'unset';
+    return () => {
+      documentElement.style.overflow = htmlOverflow;
+      body.style.overflow = bodyOverflow;
+    };
+  }, []);
 
   useEffect(() => {
     if (isOAuthCallback && typeof window !== 'undefined') {
@@ -322,75 +311,34 @@ export const Landing: React.FC = () => {
   }
 
   return (
-    <div className="landing-page min-h-screen overflow-x-clip bg-[#07030d] font-sans text-white selection:bg-[#F45D9B] selection:text-white">
-      <style>{`
-        .font-geist { font-family: Geist, ui-sans-serif, system-ui, sans-serif; }
-        @media (prefers-reduced-motion: reduce) { .landing-page *, .landing-page *::before, .landing-page *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
-      `}</style>
-      <header className={styles.hero}>
-        <div className={styles.campus} aria-hidden="true">
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/landing/sunset-mobile.webp" />
-            <img src="/landing/sunset.webp" alt="" loading="eager" />
-          </picture>
-          <div className={styles.friends}><i /><i /></div>
-          <div className={styles.petals}>
-            {Array.from({ length: 9 }, (_, index) => (
-              <i key={index} style={{ left: (index * 11 + 1) + '%', animationDelay: (-index * 3.7) + 's' }} />
-            ))}
-          </div>
-        </div>
-
-        <Navbar>
-          <NavBody>
-            <NavbarLogo />
-            <NavItems items={navItems} />
-            <div className="flex items-center gap-4">
-              <NavbarButton variant="secondary" onClick={onEnter}>Log In</NavbarButton>
-              <NavbarButton variant="primary" onClick={onEnter}>Sign Up</NavbarButton>
+    <div className={styles.root}>
+      <a className={styles.skip} href="#main">Skip to content</a>
+      <Header onEnter={onEnter} />
+      <main id="main">
+        <section aria-labelledby="landing-title" className={styles.hero}>
+          <NightSky />
+          <div className={styles.intro}>
+            <h1 id="landing-title">Find your <em>people.</em></h1>
+            <p>Meet friends at your college, find a study partner and share anonymous campus confessions.</p>
+            <div className={styles.actions}>
+              <button className={styles.join} onClick={onEnter}>Join for free <ArrowRight size={19} aria-hidden="true" /></button>
+              <CampusFinder campuses={campuses} />
             </div>
-          </NavBody>
-          <MobileNav>
-            <MobileNavHeader>
-              <NavbarLogo />
-              <MobileNavToggle isOpen={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
-            </MobileNavHeader>
-            <MobileNavMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)}>
-              <div className="flex flex-col">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.link}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-between border-b border-white/5 py-3.5 text-base font-semibold text-white/90"
-                  >
-                    <span>{item.name}</span>
-                    <ArrowRight className="h-4 w-4 text-[#F45D9B]" />
-                  </Link>
-                ))}
-              </div>
-              <div className="mt-3 flex flex-col gap-3">
-                <NavbarButton variant="secondary" onClick={onEnter} className="w-full">Log In</NavbarButton>
-                <NavbarButton variant="primary" onClick={onEnter} className="w-full">Sign Up</NavbarButton>
-              </div>
-            </MobileNavMenu>
-          </MobileNav>
-        </Navbar>
-
-        <main className={styles.heroCopy}>
-          <h1>Find your <em>people.</em></h1>
-          <p>Meet, match and make plans with people on your campus.</p>
-          <div className={styles.heroActions}>
-            <MagneticButton onClick={onEnter}>Find Your People</MagneticButton>
-            <a href="#features">Explore features <ArrowDown size={17} aria-hidden="true" /></a>
+            <Link className={styles.quickQuiz} href="/vibe#quiz" prefetch={false}>
+              <Sparkles size={16} aria-hidden="true" /> Try the vibe quiz
+            </Link>
           </div>
-        </main>
-      </header>
-      <SkyScene />
-      <ProductStory />
-      <WhyOthrHalff />
-      <JoinCampus onEnter={onEnter} />
+          <a href="#experience" className={styles.down} aria-label="Try a chat game"><ArrowDown size={20} /></a>
+        </section>
+        <Explore />
+        <StudentGuides />
+        <section className={styles.close}>
+          <h2>Ready to say <em>hi?</em></h2>
+          <p>Try a text or video chat in Speed Discover. If you both tap the heart, you can keep talking.</p>
+          <button className={styles.join} onClick={onEnter}>Join OthrHalff <ArrowRight size={19} aria-hidden="true" /></button>
+        </section>
+      </main>
       <Footer signature />
     </div>
   );
-};
+}
