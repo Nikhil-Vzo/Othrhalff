@@ -34,7 +34,7 @@ const FEATURED_BOARDS = [
 
 export const metadata: Metadata = {
   title: `Campus Confession Boards – ${campusList.length} University Tea Hubs`,
-  description: `Browse anonymous campus confession boards across ${campusList.length} universities worldwide. Read campus tea, hostel stories, and local discussions or post without revealing your identity on Othrhalff.`,
+  description: `Find your college confession page by university or city. Browse ${campusList.length} campus boards and read anonymous student posts without signing in.`,
   keywords: [
     'campus confession boards',
     'anonymous college confessions',
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `Campus Confession Boards – ${campusList.length} University Tea Hubs`,
-    description: `Find your university confession board on Othrhalff. Anonymous posting without revealing your identity across ${campusList.length} campuses worldwide.`,
+    description: `Find your university among ${campusList.length} campus boards and read anonymous confessions without signing in.`,
     url: 'https://www.othrhalff.in/tea',
     type: 'website',
     images: [

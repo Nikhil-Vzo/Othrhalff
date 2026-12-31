@@ -14,11 +14,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CompatibilityPair, personalityTypes } from '../data/personalityTypes';
+import { compatibilitySlug } from '../compatibility';
 import { Footer } from '../../components/Footer';
-
-function canonicalSlug(a: string, b: string) {
-  return [a.toLowerCase(), b.toLowerCase()].sort().join('-and-');
-}
 
 function getTierBadgeClasses(tier: CompatibilityPair['chemistryTier']) {
   switch (tier) {
@@ -41,7 +38,7 @@ export const CompatibilityView: React.FC<{ pair: CompatibilityPair }> = ({ pair 
     .map((t) => ({
       code: t.code,
       label: t.name.replace(/^The\s+/i, ''),
-      slug: canonicalSlug(typeA.code, t.code),
+      slug: compatibilitySlug(typeA.code, t.code),
     }));
 
   return (
@@ -205,14 +202,14 @@ export const CompatibilityView: React.FC<{ pair: CompatibilityPair }> = ({ pair 
             </div>
 
             <p className="mt-4 text-[11px] leading-relaxed text-zinc-500">
-              Informal campus communication guide — independent of the official MBTI assessment.
+              This playful score comes from our quiz’s pairing list. It cannot predict whether a relationship will work.
             </p>
           </aside>
         </section>
 
         {/* Side-by-Side Profiles */}
         <section className="mt-16 grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-12 sm:grid-cols-2">
-          {[typeA, typeB].map((t) => (
+          {(typeA.code === typeB.code ? [typeA] : [typeA, typeB]).map((t) => (
             <article
               key={t.code}
               className="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-white/[0.025] p-6"
@@ -260,7 +257,7 @@ export const CompatibilityView: React.FC<{ pair: CompatibilityPair }> = ({ pair 
           <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-6 sm:p-7">
             <div className="flex items-center gap-2 text-[#ffbbd7]">
               <ShieldCheck size={18} aria-hidden="true" />
-              <h2 className="text-base font-semibold text-white">Shared strengths</h2>
+              <h2 className="text-base font-semibold text-white">How to study together</h2>
             </div>
             <ul className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-300">
               {strengths.map((str) => (
@@ -316,7 +313,7 @@ export const CompatibilityView: React.FC<{ pair: CompatibilityPair }> = ({ pair 
                 For {typeB.code} to ask {typeA.code}
               </span>
               <p className="mt-2 font-serif text-[17px] italic leading-relaxed text-white/90">
-                “{typeA.communicationPrompt}”
+                “{typeA.code === typeB.code ? 'What do people assume about you that they usually get wrong?' : typeA.communicationPrompt}”
               </p>
             </div>
           </div>

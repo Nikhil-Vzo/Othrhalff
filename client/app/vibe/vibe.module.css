@@ -65,6 +65,7 @@
 .article .title { gap:28px; margin:36px auto 28px; }
 .title img { flex:none; }
 .article h1 { font-size:clamp(40px,5.1vw,64px); margin-top:10px; }
+.article h1 strong { letter-spacing: normal; }
 .article .scene { font-size:clamp(20px,2.3vw,25px); color:#fff4f9; line-height:1.5; }
 .article h2 { margin:40px 0 14px; font-size:26px; }
 .article blockquote { font:italic 22px/1.5 Georgia,serif; margin:24px 0; padding-left:22px; border-left:2px solid #ff8ebd; color:#ffc3d9; }

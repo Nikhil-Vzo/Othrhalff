@@ -95,7 +95,13 @@ function getRegionalContext(campus: CampusData): string {
 function getRelatedGuides(campus: CampusData): CampusGuideLink[] {
   const guides: CampusGuideLink[] = [];
 
-  if (CHHATTISGARH_SLUGS.has(campus.slug)) {
+  if (campus.slug === 'east-west-university') {
+    guides.push({
+      label: 'EWU student guide',
+      title: 'EWU Strangers and ways to meet students in Dhaka',
+      href: '/blog/ewu-strangers-east-west-university-dhaka',
+    });
+  } else if (CHHATTISGARH_SLUGS.has(campus.slug)) {
     guides.push({
       label: 'Regional Guide',
       title: 'Chhattisgarh College Guide: NIT Raipur, Amity, IIT Bhilai & More',
@@ -180,13 +186,13 @@ export function getCampusEditorialCopy(campus: CampusData): CampusEditorialCopy 
   const seoTitle = titlePatterns[h % titlePatterns.length];
   const seoDescription = descPatterns[h % descPatterns.length];
 
-  const subline = `${campus.name} sits in ${campus.location}. Whether you spend afternoons near ${spotA}, revise around ${spotB}, or catch up with friends near ${spotC}, this independent hub organizes ${campus.shortName} topics, personality guides, and anonymous discussions in one place.`;
+  const subline = `Looking for a study partner at ${campus.name} in ${campus.location}? Try a specific invitation like “Anyone revising after class on Thursday? Let’s each bring one question.” You can also browse campus topics like ${spotA}, ${spotB} and ${spotC}.`;
   const campusContext = `${getInstitutionNuance(campus)} ${getRegionalContext(campus)}`;
 
   const highlights: CampusEditorialCopy['highlights'] = [
     {
       title: `Anonymous ${campus.shortName} Tea`,
-      detail: `Read and post campus thoughts around ${spotA} and ${spotC} without displaying your public profile name or avatar. Moderation rules and reporting tools keep threads safe from doxxing.`,
+      detail: `Share a question about ${spotA} or ${spotC} without displaying your profile name or avatar. Leave out details that identify classmates.`,
       icon: 'message',
     },
     {
@@ -196,7 +202,7 @@ export function getCampusEditorialCopy(campus: CampusData): CampusEditorialCopy 
     },
     {
       title: 'Archetype & Compatibility Guides',
-      detail: `Take the free 8-question radar with no login required to explore your social rhythm and compare communication styles across 136 canonical pairings.`,
+      detail: 'Answer eight questions about campus life, then compare how you and a friend like to study and make plans. You can play without signing in.',
       icon: 'sparkles',
     },
   ];
@@ -220,7 +226,7 @@ export function getCampusEditorialCopy(campus: CampusData): CampusEditorialCopy 
     },
   ];
 
-  const teaIntro = `This is the dedicated anonymous confession board for ${campus.name} (${campus.shortName}) in ${campus.location}. Posts tagged for ${campus.shortName} appear here without showing the author's public display name or avatar. We keep boards honest: if no posts have been submitted for ${campus.shortName} yet, the feed stays empty rather than displaying filler posts from another university. ${getInstitutionNuance(campus)}`;
+  const teaIntro = `This public board collects anonymous posts tagged for ${campus.name} in ${campus.location}. You might ask what a first-year student should know about ${spotA}, or share a memory of ${spotB}. Your profile name and avatar stay hidden, but anyone can read what you write.`;
 
   const teaGuidelines: string[] = [
     `Keep ${campus.shortName} discussions free of private students' full names, phone numbers, hostel room numbers, or identifying screenshots.`,

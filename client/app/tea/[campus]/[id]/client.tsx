@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { campusForPost, postPath } from '../../../../src/seo/campusIdentity';
 import { supabase } from '../../../../src/lib/supabase';
 import { useAuth } from '../../../../src/context/AuthContext';
-import { campusList } from '../../../../src/seo/data/campuses';
 import { VideoPlayer } from '../../../../src/components/VideoPlayer';
 import { Confession } from '../../../../src/types';
 import { AuthPromptModal } from '../../../../src/components/AuthPromptModal';
@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 
 interface Props {
-  campusSlug: string;
   confessionId: string;
 }
 
@@ -29,17 +28,10 @@ function parseUniversity(univString?: string) {
   };
 }
 
-export default function TeaPageClient({ campusSlug, confessionId }: Props) {
+export default function TeaPageClient({ confessionId }: Props) {
   const { currentUser } = useAuth();
-  const campus = campusList.find(c => c.slug === campusSlug) || {
-    name: campusSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-    shortName: campusSlug.toUpperCase(),
-    slug: campusSlug,
-    location: 'India',
-    popularTopics: ['CampusLife', 'Confessions', 'Crushes', 'Exams']
-  };
-
   const [confession, setConfession] = useState<Confession | null>(null);
+  const campus = campusForPost(confession?.university) ?? { name: 'the public feed', shortName: 'Global' };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [newComment, setNewComment] = useState('');
@@ -257,7 +249,7 @@ export default function TeaPageClient({ campusSlug, confessionId }: Props) {
   };
 
   const handleShare = async () => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const shareUrl = window.location.origin + postPath(confession?.university, confessionId);
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({

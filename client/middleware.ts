@@ -1,10 +1,23 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { compatibilitySlug } from './src/seo/compatibility';
 
 export function middleware(request: NextRequest) {
-  // Preserve shared campus links when only the canonical slug is pre-rendered.
+  // Preserve shared links when only the canonical slug is pre-rendered.
   const path = request.nextUrl.pathname;
-  if (/^\/(campus|tea)\/[a-zA-Z0-9-]+$/.test(path) && path !== path.toLowerCase()) {
+  const pair = path.match(/^\/compatibility\/([ie][ns][tf][jp])-and-([ie][ns][tf][jp])$/i);
+  if (pair) {
+    const canonical = '/compatibility/' + compatibilitySlug(pair[1], pair[2]);
+    if (path !== canonical) {
+      const url = request.nextUrl.clone();
+      url.pathname = canonical;
+      return NextResponse.redirect(url, 308);
+    }
+  }
+
+  if (path !== path.toLowerCase() && (
+    /^\/(campus|tea)\/[a-zA-Z0-9-]+$/.test(path) || /^\/vibe\/[ie][ns][tf][jp]$/i.test(path)
+  )) {
     const url = request.nextUrl.clone();
     url.pathname = path.toLowerCase();
     return NextResponse.redirect(url, 308);

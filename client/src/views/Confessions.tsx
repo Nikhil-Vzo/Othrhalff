@@ -15,6 +15,7 @@ import { LoadingState } from '../components/LoadingState';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 import { CHHATTISGARH_COLLEGES, BRANCH_CATEGORIES } from '../constants';
 import { ensureProfileExists } from '../lib/profileHelper';
+import { postPath } from '../seo/campusIdentity';
 
 type SortOption = 'newest' | 'oldest' | 'popular' | 'discussed';
 
@@ -159,11 +160,7 @@ export const Confessions: React.FC = () => {
     };
 
     const handleShareConfession = async (conf: Confession) => {
-        const { college } = parseUniversity(conf.university);
-        const cleanCollege = college
-            ? college.split(',')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
-            : 'global';
-        const shareUrl = `${window.location.origin}/tea/${encodeURIComponent(cleanCollege)}/${conf.id}`;
+        const shareUrl = window.location.origin + postPath(conf.university, conf.id);
         const shareText = conf.text.length > 120 ? conf.text.substring(0, 120) + '...' : conf.text;
 
         if (typeof navigator !== 'undefined' && navigator.share) {
@@ -936,6 +933,20 @@ export const Confessions: React.FC = () => {
 
             {/* Feed */}
             <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-48 relative z-10">
+                {!currentUser && (
+                    <section className="mx-auto max-w-2xl text-sm leading-relaxed text-zinc-300">
+                        <p>Read anonymous posts from college students across campuses. For one university, choose its{' '}
+                            <Link href="/tea" className="text-pink-300 underline">confession board</Link>.
+                            Posts are public even when your profile name is hidden.</p>
+                        <details className="mt-2">
+                            <summary className="cursor-pointer text-pink-300">What should I leave out of a confession?</summary>
+                            <p className="mt-2">Leave out names, room numbers and screenshots. A course, a time and a location together can also identify someone. See{' '}
+                                <Link href="/blog/anonymous-college-confessions-india-guide" className="text-pink-300 underline">an example of how to rewrite a post</Link>{' '}
+                                or read the <Link href="/guidelines" className="text-pink-300 underline">community rules</Link>.
+                            </p>
+                        </details>
+                    </section>
+                )}
                 {isLoading && <LoadingOverlay />}
 
                 {!isLoading && (

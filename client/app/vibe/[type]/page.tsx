@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ShareType } from '../../../src/components/ViralArchetypeQuiz';
 import { personalityTypes } from '../../../src/seo/data/personalityTypes';
 import { stories } from '../../../src/seo/data/campusStories';
+import { compatibilitySlug } from '../../../src/seo/compatibility';
 import { blogPosts } from '../../../src/data/blogPosts';
 import css from '../vibe.module.css';
 
@@ -19,8 +20,8 @@ function getType(slug: string) {
   if (!type) notFound();
   const story = stories[type.code];
   const url = 'https://www.othrhalff.in/vibe/' + slug;
-  const title = type.code + ' Personality in College – ' + type.name;
-  const description = story.scene + ' Explore ' + type.code + ' friendships and study habits.';
+  const title = type.code + ' in College – Friends, Study Habits & Compatibility';
+  const description = `How can an ${type.code} make friends in college? ${story.friends.split('. ')[0]}. Explore study habits and compatibility.`;
   return { type, story, title, description, url };
 }
 
@@ -60,7 +61,7 @@ export default function TypePage({ params }: Props) {
       <Link href="/vibe#types"><ArrowLeft size={16} /> All 16 personalities</Link>
       <div className={css.title}>
         <img width="155" height="155" src={'/vibe-art/' + params.type + '.svg'} alt="" />
-        <div><strong>{type.code} personality in college</strong><h1>{type.name}</h1></div>
+        <h1><strong className="block mb-2">{type.code} in college</strong> {type.name}</h1>
       </div>
       <p className={css.scene}>{story.scene}</p>
       <div className={css.links}>
@@ -74,14 +75,18 @@ export default function TypePage({ params }: Props) {
       <blockquote>“{story.invitation}”</blockquote>
       <h2>{type.code} study habits</h2>
       <p>{story.study}</p>
+      <Link href="/blog/how-to-find-study-partners-in-college">How to ask a classmate to study together <ArrowRight size={16}/></Link>
       <h2>{type.code} compatibility</h2>
       <p>Compare communication habits with a friend. Use each pairing to pick a question to ask each other.</p>
       <div className={css.pairs}>
-        {type.bestMatches.map(code => <Link key={code} href={'/compatibility/' + [params.type, code.toLowerCase()].sort().join('-and-')}>{type.code} &amp; {code}</Link>)}
+        {type.bestMatches.map(code => <Link key={code} href={'/compatibility/' + compatibilitySlug(type.code, code)}>{type.code} &amp; {code}</Link>)}
       </div>
       <Link href="/compatibility">Compare another pair <ArrowRight size={16}/></Link>
       <section className={css.section}>
         <h2>Read next</h2>
+        {(type.code === 'INFJ' || type.code === 'INFP') && (
+          <p><Link href="/blog/infj-vs-infp-college-friendships">INFJ vs INFP in college friendships <ArrowRight size={18}/></Link></p>
+        )}
         <Link href={'/blog/' + guide.slug}>{guide.title} <ArrowRight size={18}/></Link>
         <div className={css.links}><Link href="/vibe#guides">All personality guides</Link><Link href={'/login?archetype=' + type.code}>Join OthrHalff</Link></div>
       </section>

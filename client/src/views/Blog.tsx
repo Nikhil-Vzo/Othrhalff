@@ -510,7 +510,7 @@ export const Blog: React.FC<{ posts: Preview[] }> = ({ posts }) => {
                 Explore the rest of OthrHalff
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-                Browse 95 university hubs, compare safer alternatives to random chat apps, or read candid campus walls—and sign in with Google or an email magic link when you are ready.
+                Find your university, compare random chat apps or read your campus confession board. You can browse before signing in.
               </p>
             </div>
 

@@ -24,6 +24,7 @@ import { VideoPlayer } from '../../../src/components/VideoPlayer';
 import { AuthPromptModal } from '../../../src/components/AuthPromptModal';
 import { useAuth } from '../../../src/context/AuthContext';
 import { Footer } from '../../../src/components/Footer';
+import { campusPostFilter, campusForPost } from '../../../src/seo/campusIdentity';
 
 interface Props {
   campusSlug: string;
@@ -62,7 +63,8 @@ export default function CampusTeaClient({ campusSlug, editorial }: Props) {
 
   useEffect(() => {
     async function loadCampusConfessions() {
-      if (!supabase) {
+      const filter = campusPostFilter(campusSlug);
+      if (!supabase || !filter) {
         setLoading(false);
         return;
       }
@@ -77,12 +79,12 @@ export default function CampusTeaClient({ campusSlug, editorial }: Props) {
             confession_reactions (emoji),
             confession_comments (id)
           `)
-          .ilike('university', `%${campus.shortName}%`)
+          .or(filter)
           .order('created_at', { ascending: false })
           .limit(15);
 
         if (!error && data && data.length > 0) {
-          formatAndSetConfessions(data);
+          formatAndSetConfessions(data.filter(row => campusForPost(row.university)?.slug === campusSlug));
         } else {
           setConfessions([]);
         }
@@ -128,7 +130,7 @@ export default function CampusTeaClient({ campusSlug, editorial }: Props) {
     }
 
     loadCampusConfessions();
-  }, [campus.shortName]);
+  }, [campusSlug]);
 
   const handleShare = async (confId: string, confText: string) => {
     const shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/tea/${campus.slug}/${confId}`;

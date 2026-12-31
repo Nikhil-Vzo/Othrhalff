@@ -23,6 +23,7 @@ import { personalityTypes } from '../../../src/seo/data/personalityTypes';
 import { readingLinks } from '../../../src/data/readingLinks';
 import { competitorList } from '../../../src/seo/data/competitors';
 import { blogPosts } from '../../../src/data/blogPosts';
+import { campusList } from '../../../src/seo/data/campuses';
 import { Footer } from '../../../src/components/Footer';
 
 export const dynamicParams = false;
@@ -66,8 +67,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
           alt: post.title,
         },
       ],
@@ -81,9 +80,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const resourceLabels: Record<string, string> = {
+  '/campus': 'the campus directory',
+  '/tea': 'college confession boards',
+  '/vibe': 'the free personality quiz',
+  '/vs': 'student app comparisons',
+  '/vs/omegle': 'how OthrHalff compares with Omegle',
+  '/blog/how-to-find-study-partners-in-college': 'how to find a study partner',
+  '/blog/best-study-partner-by-personality-type': 'finding a study partner by personality type',
+  '/blog/dealing-with-hostel-loneliness-and-exam-burnout': 'our guide to hostel loneliness and exam burnout',
+  '/blog/how-to-text-your-college-crush-first-message-ideas': '20 first messages for a college crush',
+};
+
 function renderFormattedText(text: string): React.ReactNode[] {
-  const segments = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const segments = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|othrhalff\.in\/[a-z0-9/-]+)/g);
   return segments.map((segment, index) => {
+    if (segment.startsWith('othrhalff.in/')) {
+      const href = segment.slice('othrhalff.in'.length);
+      if (resourceLabels[href]) return (
+        <Link key={index} href={href} prefetch={false} className="text-pink-300 underline underline-offset-4">
+          {resourceLabels[href]}
+        </Link>
+      );
+    }
     if (segment.startsWith('**') && segment.endsWith('**') && segment.length > 4) {
       return (
         <strong key={index} className="font-semibold text-zinc-100">
@@ -148,7 +167,7 @@ function getCoverDisplayMode(src: string): CoverDisplayMode {
 }
 
 const discoveryLinks = [
-  { href: '/campus', label: 'Campuses', desc: '95 university hubs', icon: Building2 },
+  { href: '/campus', label: 'Campuses', desc: `${campusList.length} university hubs`, icon: Building2 },
   { href: '/tea', label: 'Campus Tea', desc: 'College boards', icon: Flame },
   { href: '/confessions', label: 'Confessions', desc: 'Anonymous feed', icon: MessageSquare },
   { href: '/vs', label: 'Comparisons', desc: 'App alternatives', icon: Scale },
@@ -190,6 +209,7 @@ export default function BlogPostPage({ params }: Props) {
     (block): block is { type: 'heading'; text: string; id: string } => block.type === 'heading'
   );
 
+  const editorialTeam = post.author.organization || post.author.name === 'Othrhalff Editorial Team';
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -202,9 +222,9 @@ export default function BlogPostPage({ params }: Props) {
     datePublished: post.publishedDate,
     dateModified: post.modifiedDate,
     author: {
-      '@type': post.author.organization ? 'Organization' : 'Person',
+      '@type': editorialTeam ? 'Organization' : 'Person',
       name: post.author.name,
-      jobTitle: post.author.organization ? undefined : post.author.role,
+      jobTitle: editorialTeam ? undefined : post.author.role,
       url: 'https://www.othrhalff.in/team',
     },
     publisher: {

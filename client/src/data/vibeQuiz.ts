@@ -1,4 +1,5 @@
 import { personalityTypes } from '../seo/data/personalityTypes';
+import { compatibilitySlug } from '../seo/compatibility';
 
 export const partnerAdvice: Record<string, string> = {
   INFP: 'You may click with someone who asks about the stories behind your favourite songs and gives you time to open up. Try a quiet walk after class.',
@@ -68,5 +69,5 @@ export function scoreQuiz(answers: string[]) {
 }
 
 export function pairing(a: string, b: string) {
-  return '/compatibility/' + [a, b].sort().join('-and-').toLowerCase();
+  return '/compatibility/' + compatibilitySlug(a, b);
 }

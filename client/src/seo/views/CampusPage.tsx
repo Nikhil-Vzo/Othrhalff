@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { campusList, type CampusData } from '../data/campuses';
+import { relatedCampuses } from '../relatedCampuses';
 import { getCampusEditorialCopy } from '../data/campusCopy';
 import { Footer } from '../../components/Footer';
 
@@ -32,9 +33,7 @@ export const CampusPage: React.FC<{ campusSlug?: string }> = ({ campusSlug }) =>
   const slug = campusSlug || 'delhi-university';
   const campus = campusList.find((c) => c.slug === slug) || campusList[0];
   const copy = getCampusEditorialCopy(campus);
-  const sameCountry = campusList
-    .filter((c) => c.country === campus.country && c.slug !== campus.slug)
-    .slice(0, 12);
+  const sameCountry = relatedCampuses(campus, 12);
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#0c0c10] font-sans text-[#faf9fc] selection:bg-[#ffbbd7] selection:text-[#151017]">

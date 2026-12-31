@@ -582,7 +582,7 @@ export const blogPosts: BlogPost[] = [
       "college students"
     ],
     publishedDate: '2026-12-20',
-    modifiedDate: '2026-12-21',
+    modifiedDate: '2026-12-31',
     readTime: '2 min read',
     author: {
       name: 'Othrhalff Editorial Team',
@@ -593,6 +593,8 @@ export const blogPosts: BlogPost[] = [
     featuredImage: '/blog/covers/safe-omegle-alternative-for-college-students-india.png',
     excerpt: 'The original Omegle closed in November 2023. Searching its name now can lead to services run by different people. Decide what you miss about the old experience before granting a new site access to your camera.',
     content: [
+      "### Choosing between a public board, a private chat and a video call",
+      "If you want several answers to a question, start with othrhalff.in/tea. For a one-to-one conversation, see othrhalff.in/vs/omegle and check when you can reconnect with the same person. For a video call, check what is in frame before you join.",
       "### If you miss talking to someone unexpected",
       "Try a question with a wide audience. “What does everyone in your college eat after the last exam?” works across campuses. On OthrHalff, Global opens the conversation beyond your own college.",
       "For a question about the location of tomorrow’s lab, choose Campus instead. Check course information against the department notice.",
@@ -618,7 +620,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'anonymous-college-confessions-india-guide',
     title: 'How to use a college confession page in India',
-    metaTitle: 'Anonymous college confessions in India and campus tea',
+    metaTitle: 'College Confessions in India – How to Post Anonymously',
     metaDescription: 'Choose a campus or global audience, edit identifying details and decide when to report a post. Includes a before-and-after example.',
     keywords: [
       "Before you post",
@@ -715,7 +717,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'best-apps-to-make-friends-in-college-india',
     title: 'Which app should you use to make friends in college in India?',
-    metaTitle: 'Apps to make college friends in India by activity',
+    metaTitle: 'Apps to Make Friends in College in India',
     metaDescription: 'Choose an app for a study partner, campus event or regular group chat. Compare OthrHalff, Discord and dating apps with a simple one-week test.',
     keywords: [
       "Find your people",
@@ -763,8 +765,8 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'random-video-chat-alternatives-ometv-azar-monkey-safety',
     title: 'OmeTV, Azar or Monkey? What to check before opening your camera',
-    metaTitle: 'OmeTV vs Azar vs Monkey for college students',
-    metaDescription: 'Compare OmeTV friends, Azar filter costs and Monkey Squad video. Use a short camera and privacy checklist before your first conversation.',
+    metaTitle: 'OmeTV Alternatives – Azar, Monkey or Campus Chat?',
+    metaDescription: 'Compare OmeTV, Azar and Monkey for solo calls, group video and filters. See when a text conversation with another student might fit better.',
     keywords: [
       "Before the call",
       "OmeTV",
@@ -775,7 +777,7 @@ export const blogPosts: BlogPost[] = [
       "college students"
     ],
     publishedDate: '2026-12-20',
-    modifiedDate: '2026-12-21',
+    modifiedDate: '2026-12-31',
     readTime: '2 min read',
     author: {
       name: 'Othrhalff Editorial Team',
@@ -786,6 +788,8 @@ export const blogPosts: BlogPost[] = [
     featuredImage: '/blog/covers/random-video-chat-alternatives-ometv-azar-monkey-safety.png',
     excerpt: 'You are ready to join a call. Your roommate is changing behind you and your college ID is hanging from the cupboard. The most important setting right now is where the camera points.',
     content: [
+      "### Which OmeTV alternative fits your plans?",
+      "If a friend wants to join the call, start with the section on Monkey Squad. If you want a particular region, check the Azar filter price first. If you want someone to revise with next week, try a text invitation that names your course and the topic you want to cover.",
       "### OmeTV — decide whether to sign in",
       "OmeTV describes profiles and friends as benefits of signing in. Before you connect, check which details become visible and how to remove a contact. If the only thing you need is a quick conversation, decide what you are comfortable sharing first.",
       "### Azar — check the filter cost",
@@ -794,7 +798,7 @@ export const blogPosts: BlogPost[] = [
       "Monkey offers Squad video with a friend. Decide who can appear on screen, agree on a signal to end the call and avoid introducing a roommate who has not agreed to take part.",
       "### Before any random video chat",
       "Check the preview for names, documents and reflections. Find the leave, block and report controls. Assume another person could record what they see. Leave if someone pressures you to move to another app, share private images or send money.",
-      "If you really want a study partner, a text introduction through OthrHalff lets you ask about a course before deciding whether to call."
+      "For a course-specific conversation, see othrhalff.in/blog/how-to-find-study-partners-in-college. It includes three messages you can adapt before deciding whether to call."
     ],
     faqs: [
       {
@@ -1420,8 +1424,8 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'signs-someone-likes-you-in-college-without-making-it-weird',
     title: '7 Real Signs Someone Likes You in College (Without Overthinking Every Text)',
-    metaTitle: 'Signs Someone Likes You in College (Honest Guide)',
-    metaDescription: 'Wondering if a classmate likes you back? Look past confusing mixed signals and spot 7 realistic signs someone genuinely enjoys spending time with you on campus.',
+    metaTitle: '7 Signs a Classmate Likes You in College',
+    metaDescription: 'A classmate saves you a seat, keeps texting or suggests meeting after class. Read seven examples and try a low-pressure way to ask how they feel.',
     keywords: [
       'signs someone likes you in college',
       'does my classmate like me',
@@ -1430,7 +1434,7 @@ export const blogPosts: BlogPost[] = [
       'college crush advice'
     ],
     publishedDate: '2026-12-21',
-    modifiedDate: '2026-12-21',
+    modifiedDate: '2026-12-31',
     readTime: '5 min read',
     author: {
       name: 'Othrhalff Editorial Team',
@@ -1439,7 +1443,7 @@ export const blogPosts: BlogPost[] = [
     },
     category: 'Campus Culture',
     featuredImage: '/halftone_connecting_hands.webp',
-    excerpt: 'One borrowed pen or a polite smile in the corridor proves nothing. Consistent small effort over a few weeks tells you almost everything you need to know.',
+    excerpt: 'One borrowed pen or a polite smile in the corridor proves nothing. Look for repeated effort and give the other person room to tell you what they want.',
     content: [
       'Overanalyzing a single reaction emoji at 2 AM is practically a college rite of passage. When someone is friendly by nature, it is easy to mistake ordinary politeness for interest—or miss genuine warmth because it looks understated.',
       '### 1. They find small reasons to sit or walk near you',
@@ -1455,7 +1459,10 @@ export const blogPosts: BlogPost[] = [
       '### 6. Body language stays open in group settings',
       'In a crowded circle, notice who laughs and glances your way first when something funny happens. It is a quiet reflex most people never notice they are doing.',
       '### 7. You stop feeling like you are carrying everything alone',
-      'The simplest check is reciprocity. If you have started the last four conversations and suggested the last three plans, pause gently and see whether they step forward too. Real interest moves both ways—and keeping things light saves both of you from awkwardness.'
+      'The simplest check is reciprocity. If you have started the last four conversations and suggested the last three plans, pause gently and see whether they step forward too. Real interest moves both ways.',
+      '### What if it is just friendship?',
+      'Each of these signs can also happen between friends. If you want a date, give the other person an easy way to say no. Try “I like spending time with you. Would you want to go on a date after exams?” Accept their answer and let class carry on as usual.',
+      'If you have only spoken in class, try one of these othrhalff.in/blog/how-to-text-your-college-crush-first-message-ideas.'
     ],
     faqs: [
       {
@@ -1474,9 +1481,9 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'how-to-text-your-college-crush-first-message-ideas',
-    title: 'How to Text Your College Crush: 20 Natural First Messages That Never Feel Cringe',
-    metaTitle: 'How to Text Your College Crush (First Message Ideas)',
-    metaDescription: 'Skip the boring hey. Use 20 natural, low-pressure first text ideas for college classmates, club peers, and campus crushes that actually spark replies.',
+    title: '20 first texts to send your college crush, from class to coffee',
+    metaTitle: 'How to Text Your College Crush – 20 First Messages',
+    metaDescription: 'Pick a first text for a classmate, a club friend or someone you met at a college fest. Get 20 examples and see how to follow up when they reply.',
     keywords: [
       'how to text your college crush',
       'first text to crush college',
@@ -1485,8 +1492,8 @@ export const blogPosts: BlogPost[] = [
       'non cringe openers'
     ],
     publishedDate: '2026-12-21',
-    modifiedDate: '2026-12-21',
-    readTime: '6 min read',
+    modifiedDate: '2026-12-31',
+    readTime: '3 min read',
     author: {
       name: 'Othrhalff Editorial Team',
       role: 'Campus Community Lead',
@@ -1496,17 +1503,33 @@ export const blogPosts: BlogPost[] = [
     featuredImage: '/chat_thread_mockup.webp',
     excerpt: 'The best first text rarely sounds like a scripted pickup line. It sounds like something a normal, observant classmate would actually say on a Tuesday afternoon.',
     content: [
-      'Most first messages stall out for one simple reason: “hey” puts all the conversational work on the other person. A great opener gives them an easy, playful hook to respond to in five seconds.',
-      '### Openers tied to a shared class or lab',
-      'Reference something you both actually lived through: “Tell me I am not the only one who zoned out during the last twenty minutes of that lecture.” · “Quick question—did the professor actually mean all five chapters for Friday?” · “Your notes looked way calmer than mine today. Any chance you understood question three?”',
-      '### Light observations & campus humor',
-      'Play off shared college life: “Serious debate: is the canteen chai actually good or are we all just exhausted?” · “You looked like the only person who enjoyed that 8 AM class. Teach me your secret.” · “Saw a playlist or book moment that reminded me of what you mentioned in club practice.”',
-      '### Openers that invite a quick opinion',
-      'People love answering tiny low-stakes debates: “Worst spot on campus during afternoon heat—pick one.” · “If you had to skip one fest event to eat somewhere good nearby, where are we going?” · “Unpopular campus opinion—go.”',
-      '### Turning the chat into an easy plan',
-      'Once you have traded a few lively messages, do not trap the whole connection in text forever. Anchor a simple real-world moment: “I am grabbing chai between labs at 3—want to join for fifteen minutes?” Short plans feel safe and effortless.',
-      '### Two habits that beat any clever line',
-      'First, match their energy and pacing—keep replies concise instead of sending five paragraphs upfront. Second, explore how different communication styles prefer to break the ice inside our canonical compatibility guides at othrhalff.in/compatibility, or take the quick quiz at othrhalff.in/vibe.'
+      'Pick a detail from the last conversation you had and ask one question. If you have never texted before, say who you are. Use these examples with someone who has shared their contact details with you. Swap in a detail you both remember.',
+      '### After a lecture or lab',
+      '**1.** “Did you get the same answer for question three? I got 12 and my calculator is losing my trust.”',
+      '**2.** “You mentioned a podcast after class. Which episode would you start with?”',
+      '**3.** “I liked your point about the ending. Did you think the narrator knew all along?”',
+      '**4.** “Be honest. Did the demo make more sense from your side of the lab?”',
+      '**5.** “That example you gave finally made it click for me. How did you come up with it?”',
+      '### After meeting at a club or college fest',
+      '**6.** “It’s Anya from the ticket desk. Did you ever get to see the band we spent all day setting up for?”',
+      '**7.** “I found the song we were trying to name. Want the link?”',
+      '**8.** “Your photo of the empty stage was my favourite. Did you shoot it on your phone?”',
+      '**9.** “I’m still thinking about our debate at rehearsal. Would you change the last scene?”',
+      '**10.** “You made my first club meeting a lot less awkward. Are you going again next week?”',
+      '### When you already have a running joke',
+      '**11.** “I tried your canteen chai order. I owe you an apology.”',
+      '**12.** “The library cat has taken my seat again. Should I start booking two?”',
+      '**13.** “I found a quieter study spot. The catch is that it closes in ten minutes.”',
+      '**14.** “You were right about the shortcut. Do I have to admit that in the group chat too?”',
+      '**15.** “Our team finally picked a name. Want to guess which terrible one won?”',
+      '### When you want to meet again',
+      '**16.** “I’m grabbing chai between labs at three. Want to join me for fifteen minutes?”',
+      '**17.** “I’m doing two practice questions at the library tomorrow. Fancy comparing answers?”',
+      '**18.** “You said you wanted to try the film club. Want to go together on Friday?”',
+      '**19.** “I liked talking to you yesterday. Would you like to get coffee after class?”',
+      '**20.** “I’d love to take you on a date. Would Saturday lunch work for you?”',
+      '### What to say after the first reply',
+      'If they reply “I’m going next week too”, try “Great, want to meet outside five minutes before it starts?” If they decline, “No worries, see you around” is enough. If they leave it unanswered, give them space.'
     ],
     faqs: [
       {
@@ -1536,7 +1559,7 @@ export const blogPosts: BlogPost[] = [
       'stay awake studying healthy'
     ],
     publishedDate: '2026-12-21',
-    modifiedDate: '2026-12-21',
+    modifiedDate: '2026-12-31',
     readTime: '5 min read',
     author: {
       name: 'Nikhil Yadav',
@@ -1557,7 +1580,7 @@ export const blogPosts: BlogPost[] = [
       '### Eat and hydrate smarter after midnight',
       'Heavy fried snacks and endless energy drinks trigger a nasty crash two hours later. Stick to water, light snacks, fruit, nuts, or simple tea—and taper caffeine at least four hours before you plan to sleep.',
       '### Close the loop with active recall before sleeping',
-      'Spend the last 15 minutes listing the five core formulas or concepts you are most likely to forget, close your laptop, and get even 5–6 hours of real sleep so memory actually locks in. Need a calm soundtrack or study community tips? Read our guide to finding your best study partner by personality type at othrhalff.in/blog/best-study-partner-by-personality-type.'
+      'Spend the last 15 minutes listing the five concepts you want to revisit in the morning. Close your laptop and leave time for sleep. Planning to revise with someone tomorrow? Read about othrhalff.in/blog/best-study-partner-by-personality-type.'
     ],
     faqs: [
       {
@@ -1614,7 +1637,7 @@ export const blogPosts: BlogPost[] = [
       '### 7. Call home before you need something',
       'A quick ten-minute call on an ordinary evening matters more than you realize during your first year away.',
       '### 8. Everyone else feels a little lost too',
-      'Even the loud seniors and confident toppers remember doubting themselves in semester one. Start small, explore your campus hub at othrhalff.in/campus, and give yourself room to grow.'
+      'Even the loud seniors and confident toppers remember doubting themselves in semester one. Start small, browse othrhalff.in/campus, and give yourself room to grow.'
     ],
     faqs: [
       {
@@ -1667,7 +1690,7 @@ export const blogPosts: BlogPost[] = [
       '### Reading, PDFs & quick scanning',
       'Keep a lightweight document scanner and Google Drive backup ready for handwritten lab records and last-minute submissions so you never lose work when a phone resets.',
       '### Campus community & discovering peers',
-      'For reading university-specific thoughts, discovering campus hubs, or taking an informal archetype quiz without installing another bloated app, browser-first spaces like othrhalff.in/campus, othrhalff.in/tea, and othrhalff.in/vibe work cleanly on any screen.'
+      'From a browser, try othrhalff.in/campus, othrhalff.in/tea or othrhalff.in/vibe. You can explore all three without installing an app.'
     ],
     faqs: [
       {
@@ -1716,7 +1739,7 @@ export const blogPosts: BlogPost[] = [
       '### Where anonymous boards fit in',
       'Not every honest thought belongs in a named family-and-classmates group chat. Moderated anonymous confession boards give students a pressure valve for humor, advice, and candid questions—without attaching permanent clout scores to every sentence.',
       '### Building digital spaces that feel calm again',
-      'The next generation of student apps borrows from neighborhood cafes rather than stadiums: fast, calm pages, clear rules, honest empty states, and simple ways to go from reading to meeting a real peer. Browse how different campus communities work at othrhalff.in/campus and othrhalff.in/vs.'
+      'The next generation of student apps borrows from neighborhood cafes rather than stadiums: fast, calm pages, clear rules, honest empty states, and simple ways to go from reading to meeting a real peer. Explore othrhalff.in/campus or read our othrhalff.in/vs.'
     ],
     faqs: [
       {
@@ -1765,7 +1788,7 @@ export const blogPosts: BlogPost[] = [
       '### Set simple gym-buddy rules early',
       'Agree on three quick details: how long sessions last (so nobody runs late to labs), whether you are alternating sets on the same machine or running separate routines together, and how to handle exam weeks when schedules slip.',
       '### Why fitness makes a great friendship foundation',
-      'Walking to and from the gym removes awkward eye-contact pressure and builds trust naturally—plus it gives both of you an easy routine away from screens. Looking for more campus connection ideas? Check othrhalff.in/campus or explore how different personalities handle routines at othrhalff.in/vibe.'
+      'Walking to and from the gym removes awkward eye-contact pressure and builds trust naturally—plus it gives both of you an easy routine away from screens. Looking for more campus connection ideas? Check othrhalff.in/campus or try othrhalff.in/vibe.'
     ],
     faqs: [
       {
@@ -1814,7 +1837,7 @@ export const blogPosts: BlogPost[] = [
       '### Turn off non-human notifications',
       'Keep alerts on for real humans—family, roommates, lab partners, project teams. Mute algorithmically generated reminders, streak nudges, and promotional pings that just pull you back into loops.',
       '### Replace passive scrolling with one active break',
-      'Whenever boredom hits between classes, try a tiny active swap: a ten-minute walk, tea with a friend, stretching, reading five pages, or checking a calm, finite page instead of an endless feed. If you are also dealing with hostel fatigue, read our honest guide at othrhalff.in/blog/dealing-with-hostel-loneliness-and-exam-burnout.'
+      'Whenever boredom hits between classes, try a tiny active swap: a ten-minute walk, tea with a friend, stretching, reading five pages, or checking a calm, finite page instead of an endless feed. If you are also dealing with hostel fatigue, read othrhalff.in/blog/dealing-with-hostel-loneliness-and-exam-burnout.'
     ],
     faqs: [
       {

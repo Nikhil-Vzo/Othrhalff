@@ -13,8 +13,9 @@ test('homepage links to indexable guides and comparisons without hydration', () 
   const home = page('index');
   assert.match(home.querySelector('h1').textContent, /Find your people/i);
   const links = new Set(Array.from(home.querySelectorAll('a[href]'), a => a.getAttribute('href')));
-  assert.ok(links.has('/vs/yikyak'));
-  assert.ok([...links].some(path => path.startsWith('/blog/')));
+  for (const path of ['/campus', '/tea', '/vs/yikyak', '/vs/omegle', '/blog/how-to-find-study-partners-in-college']) {
+    assert.ok(links.has(path), 'Missing crawlable homepage link to ' + path);
+  }
   for (const path of links) {
     if (!/^\/(blog|vs)\//.test(path)) continue;
     assert.ok(sitemap.has(path), path);
@@ -22,6 +23,34 @@ test('homepage links to indexable guides and comparisons without hydration', () 
     assert.equal(target.querySelector('link[rel="canonical"]').href, 'https://www.othrhalff.in' + path);
     assert.doesNotMatch(target.querySelector('meta[name="robots"]')?.content || '', /noindex/i);
   }
+});
+
+test('the compatibility directory only builds canonical pairs and shows every type', () => {
+  const files = require('node:fs').readdirSync('client/.next/server/app/compatibility');
+  const built = files.filter(f => f.endsWith('.html')).map(f => '/compatibility/' + f.slice(0,-5)).sort();
+  assert.deepEqual(built, [...sitemap].filter(path => path.startsWith('/compatibility/')).sort());
+  assert.equal(built.length, 136);
+  for (const path of sitemap) {
+    if (!path.startsWith('/vibe/')) continue;
+    const type = page(path.slice(1));
+    assert.ok(type.querySelector('h1').textContent.includes(path.slice(6).toUpperCase()), path);
+    assert.ok(type.querySelector('a[href="/blog/how-to-find-study-partners-in-college"]'), path);
+  }
+});
+
+test('student guides deliver their examples and link to relevant reference pages in the rendered article', () => {
+  const guide = page('blog/how-to-text-your-college-crush-first-message-ideas');
+  const numbered = Array.from(guide.querySelectorAll('p strong'), el => el.textContent)
+    .filter(label => /^\d+\.$/.test(label));
+  assert.deepEqual(numbered, Array.from({ length: 20 }, (_, i) => (i + 1) + '.'));
+  const author = Array.from(guide.querySelectorAll('script[type="application/ld+json"]'))
+    .flatMap(script => JSON.parse(script.textContent)).find(item => item['@type'] === 'BlogPosting').author;
+  assert.equal(author['@type'], 'Organization');
+  const calls = page('blog/random-video-chat-alternatives-ometv-azar-monkey-safety');
+  assert.ok(calls.querySelector('p a[href="/blog/how-to-find-study-partners-in-college"]'));
+  const india = page('blog/safe-omegle-alternative-for-college-students-india');
+  assert.ok(india.querySelector('p a[href="/vs/omegle"]'));
+  assert.ok(india.querySelector('p a[href="/tea"]'));
 });
 
 test('campus boards describe a collection, without inventing a post', () => {

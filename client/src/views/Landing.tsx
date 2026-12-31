@@ -76,7 +76,7 @@ function WhyOthrHalff() {
       <dl>
         <div>
           <dt>Talk before you match.</dt>
-          <dd>Start with a quick conversation in Speed Discover. You both decide whether to keep the chat.</dd>
+          <dd>Start with a quick conversation in Speed Discover. <GuideLink href="/vs/omegle">See how it compares to Omegle</GuideLink>.</dd>
         </div>
         <div>
           <dt>Hear what your campus is thinking.</dt>
@@ -204,7 +204,7 @@ function ProductStory() {
           <div><span>Arjun</span></div>
           <b>♥</b>
         </div>
-        <p>Meet by text or video in Speed Discover. If you both tap the heart, you match and can keep chatting.</p>
+        <p>Meet a friend or <GuideLink href="/blog/how-to-find-study-partners-in-college">find a study partner</GuideLink> in Speed Discover. If you both tap the heart, you can keep chatting.</p>
       </article>
 
       <article id="feature-chat-messages" className={`${styles.scene} ${styles.games}`}>

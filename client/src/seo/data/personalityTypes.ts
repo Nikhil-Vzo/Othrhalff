@@ -1,3 +1,6 @@
+import { orderedTypeCodes } from '../compatibility';
+import { stories } from './campusStories';
+
 export interface PersonalityType {
   code: string;
   name: string;
@@ -217,10 +220,12 @@ export interface CompatibilityPair {
 }
 
 export function calculateCompatibility(codeA: string, codeB: string): CompatibilityPair {
-  const normA = (codeA || '').toUpperCase().trim();
-  const normB = (codeB || '').toUpperCase().trim();
-  const typeA = personalityTypes.find(t => t.code === normA) || personalityTypes[0];
-  const typeB = personalityTypes.find(t => t.code === normB) || personalityTypes[1];
+  // The match lists are directional. Use the published guide's order for either input.
+  const [first, second] = orderedTypeCodes(codeA, codeB);
+  const typeA = personalityTypes.find(t => t.code === first) || personalityTypes[0];
+  const typeB = personalityTypes.find(t => t.code === second) || personalityTypes[1];
+  const normA = typeA.code;
+  const normB = typeB.code;
 
   let score = 75;
   if (typeA.bestMatches.includes(normB)) score = 94;
@@ -233,21 +238,40 @@ export function calculateCompatibility(codeA: string, codeB: string): Compatibil
   else if (score >= 70) chemistryTier = 'Complementary Balance';
   else chemistryTier = 'Growth Catalyst';
 
+  const sameType = normA === normB;
+  const plans = normA[3] !== normB[3]
+    ? 'Agree on a time to meet and leave the activity open. One of you gets a plan and the other gets room to improvise.'
+    : normA[3] === 'J'
+      ? 'Put a regular study session on the calendar and agree on how to reschedule during exams.'
+      : 'Keep two options open for the weekend, then pick one over lunch on Friday.';
+  const social = normA[0] !== normB[0]
+    ? 'Meet before the club gathering so you get a quiet conversation as well as time with the group.'
+    : normA[0] === 'I'
+      ? 'A quiet library table and a short break together give you time to warm up without filling every silence.'
+      : 'Try a group event together, then take a walk so you can finish the conversation you started there.';
+  const decisions = normA[2] !== normB[2]
+    ? 'When a classmate vents, ask “Do you want ideas or would you like me to listen?”'
+    : normA[2] === 'T'
+      ? 'Before settling a disagreement with a pros and cons list, ask what each person would miss about the other option.'
+      : 'If you are both saying “anything works”, each write down one thing you actually want before you decide.';
+  const attention = normA[1] !== normB[1]
+    ? 'Try an example from a past paper, then explain the idea that connects it to the next chapter.'
+    : normA[1] === 'N'
+      ? 'Trade possible explanations for a tricky topic. Test your favourite against a specific example.'
+      : 'Compare worked examples line by line. Take turns explaining why each step follows.';
   return {
     typeA,
     typeB,
     score,
     chemistryTier,
-    summary: `${typeA.name} (${typeA.code}) and ${typeB.name} (${typeB.code}) share a ${chemistryTier.toLowerCase()} bond. While ${typeA.code} brings ${typeA.traits[0].toLowerCase()} energy, ${typeB.code} balances with ${typeB.traits[0].toLowerCase()} perspective.`,
+    summary: sameType
+      ? `Two ${normA}s can share a preference and still want different things from a friendship. ${social}`
+      : `For an ${normA} and an ${normB}, a good first experiment is planning one afternoon together. ${social}`,
     strengths: [
-      `Mutual appreciation for authentic 1-on-1 connection`,
-      `Natural balance between ${typeA.archetype} and ${typeB.archetype}`,
-      `High conversational curiosity without superficial small talk`
+      `${normA} study idea. ${stories[normA].study}`,
+      sameType ? 'Try the same task separately, then compare where each of you got stuck.' : `${normB} study idea. ${stories[normB].study}`,
+      attention,
     ],
-    communicationTips: [
-      `Allow ${typeA.code} time to articulate complex feelings without rushing`,
-      `Create explicit moments for ${typeB.code} to share spontaneous ideas`,
-      `Use Othrhalff's daily 8PM speed chats to spark low-pressure real-time banter`
-    ]
+    communicationTips: [plans, decisions]
   };
 }

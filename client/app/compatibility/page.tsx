@@ -6,12 +6,13 @@ import {
   personalityTypes,
 } from '../../src/seo/data/personalityTypes';
 import { CompatibilityDirectoryClient } from '../../src/seo/views/CompatibilityDirectoryClient';
+import { compatibilitySlug } from '../../src/seo/compatibility';
 import { Footer } from '../../src/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Personality Compatibility Index – All 136 Archetype Pairings',
   description:
-    'Explore all 136 canonical personality compatibility pairings across the 16 archetypes. Compare synergy scores, communication styles, and conversation prompts on Othrhalff.',
+    'Pick two personality types to compare how you study, make plans and handle disagreements. Try a conversation starter for any of the 136 pairings.',
   alternates: {
     canonical: 'https://www.othrhalff.in/compatibility',
   },
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Personality Compatibility Index – All 136 Archetype Pairings',
     description:
-      'Browse all 136 canonical personality compatibility pairings and take the campus archetype quiz on Othrhalff.',
+      'Browse all 136 personality pairings and take the campus archetype quiz on OthrHalff.',
     images: ['https://www.othrhalff.in/og-image.webp'],
   },
 };
@@ -48,7 +49,7 @@ export default function CompatibilityHubPage() {
   const groupedPairs = sortedTypes.map((typeA, i) => ({
     typeA,
     pairs: sortedTypes.slice(i).map((typeB) => ({
-      slug: `${typeA.code.toLowerCase()}-and-${typeB.code.toLowerCase()}`,
+      slug: compatibilitySlug(typeA.code, typeB.code),
       pair: calculateCompatibility(typeA.code, typeB.code),
     })),
   }));
@@ -61,7 +62,7 @@ export default function CompatibilityHubPage() {
       {
         '@type': 'CollectionPage',
         name: 'Othrhalff Personality Compatibility Index',
-        description: `Browse all ${totalPairs} canonical unordered personality compatibility pairings across the 16 personality archetypes.`,
+        description: `Browse all ${totalPairs} pairings across the 16 personality types.`,
         url: 'https://www.othrhalff.in/compatibility',
       },
       {

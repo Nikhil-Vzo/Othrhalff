@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { CompatibilityPair, PersonalityType } from '../data/personalityTypes';
+import { compatibilitySlug } from '../compatibility';
 
 interface PairEntry {
   slug: string;
@@ -41,10 +42,6 @@ function getTierBadgeClasses(tier: CompatibilityPair['chemistryTier']) {
   }
 }
 
-function canonicalSlug(a: string, b: string) {
-  return [a.toLowerCase(), b.toLowerCase()].sort().join('-and-');
-}
-
 export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClientProps> = ({
   types,
   groupedPairs,
@@ -59,7 +56,7 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
     [groupedPairs]
   );
 
-  const selectedSlug = canonicalSlug(pickA, pickB);
+  const selectedSlug = compatibilitySlug(pickA, pickB);
   const selectedMatch = useMemo(() => {
     const direct = allPairs.find((p) => p.slug === selectedSlug);
     return direct?.pair || null;
@@ -69,14 +66,19 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
     if (activeType === 'All' && activeTier === 'All') {
       return groupedPairs;
     }
-    return groupedPairs
-      .filter((g) => activeType === 'All' || g.typeA.code === activeType)
+    // Each URL appears once in the directory. A type can be on either side of a pair.
+    const selected = types.find(t => t.code === activeType);
+    const groups = selected ? [{
+      typeA: selected,
+      pairs: allPairs.filter(({ pair }) => pair.typeA.code === activeType || pair.typeB.code === activeType),
+    }] : groupedPairs;
+    return groups
       .map((g) => ({
         ...g,
         pairs: g.pairs.filter((p) => activeTier === 'All' || p.pair.chemistryTier === activeTier),
       }))
       .filter((g) => g.pairs.length > 0);
-  }, [groupedPairs, activeType, activeTier]);
+  }, [groupedPairs, allPairs, types, activeType, activeTier]);
 
   const shownCount = useMemo(
     () => filteredGroups.reduce((sum, g) => sum + g.pairs.length, 0),
@@ -236,7 +238,7 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
         <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] px-6 py-12 text-center">
           <p className="text-base font-semibold text-white">No pairings match those filters</p>
           <p className="mt-2 text-sm text-zinc-400">
-            Reset the filters to view all 136 canonical archetype combinations.
+            Reset the filters to view all 136 pairings.
           </p>
           <button
             type="button"
@@ -292,7 +294,9 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {pairs.map(({ slug, pair }) => (
+                {pairs.map(({ slug, pair }) => {
+                  const partner = pair.typeA.code === typeA.code ? pair.typeB : pair.typeA;
+                  return (
                   <Link
                     key={slug}
                     href={`/compatibility/${slug}`}
@@ -301,7 +305,7 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <img
-                          src={`/vibe-art/${pair.typeB.code.toLowerCase()}.svg`}
+                          src={`/vibe-art/${partner.code.toLowerCase()}.svg`}
                           alt=""
                           width={24}
                           height={24}
@@ -309,7 +313,7 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
                           className="shrink-0"
                         />
                         <span className="font-mono text-xs font-semibold text-white">
-                          {pair.typeA.code} + {pair.typeB.code}
+                          {typeA.code} + {partner.code}
                         </span>
                       </div>
                       <span
@@ -320,7 +324,7 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
                         {pair.score}%
                       </span>
                     </div>
-                    <p className="mt-2.5 truncate text-xs text-zinc-400">{pair.typeB.name}</p>
+                    <p className="mt-2.5 truncate text-xs text-zinc-400">{partner.name}</p>
                     <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-500 transition-colors group-hover:text-[#ffbbd7]">
                       <span className="truncate">{pair.chemistryTier}</span>
                       <ArrowRight
@@ -330,7 +334,8 @@ export const CompatibilityDirectoryClient: React.FC<CompatibilityDirectoryClient
                       />
                     </div>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             </section>
           ))}

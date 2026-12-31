@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { campusList } from '../../../../src/seo/data/campuses';
+import { campusForPost, postPath } from '../../../../src/seo/campusIdentity';
 import TeaPageClient from './client';
 
 export const revalidate = 300;
@@ -55,18 +55,15 @@ async function fetchConfessionForMetadata(id: string): Promise<ConfessionMetaRow
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const campus = campusList.find(c => c.slug.toLowerCase() === params.campus.toLowerCase());
-  const campusName =
-    campus?.name ||
-    params.campus.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-  const campusShortName = campus?.shortName || campusName;
-
   const confession = await fetchConfessionForMetadata(params.id);
-  const url = `https://www.othrhalff.in/tea/${params.campus}/${params.id}`;
+  const campus = campusForPost(confession?.university);
+  const url = 'https://www.othrhalff.in' + postPath(confession?.university, params.id);
 
-  if (!confession) {
-    const title = `Anonymous Confession at ${campusShortName}`;
-    const description = `Read anonymous student confessions from ${campusName} on Othrhalff. This post could not be found or is no longer available.`;
+  if (!confession || !campus) {
+    const title = 'Anonymous college confession';
+    const description = confession
+      ? 'Read a student post on the public OthrHalff confessions feed.'
+      : 'This post could not be found or is no longer available.';
 
     return {
       title,
@@ -75,9 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         index: false,
         follow: true,
       },
-      alternates: {
-        canonical: url,
-      },
+      alternates: confession ? { canonical: url } : undefined,
       openGraph: {
         title,
         description,
@@ -94,6 +89,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const { name: campusName, shortName: campusShortName } = campus;
   const rawText = (confession.text || '').trim();
   const title = rawText
     ? `${campusShortName} Confession: ${truncateText(rawText, 55)}`
@@ -129,5 +125,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function Page({ params }: Props) {
-  return <TeaPageClient campusSlug={params.campus} confessionId={params.id} />;
+  return <TeaPageClient confessionId={params.id} />;
 }

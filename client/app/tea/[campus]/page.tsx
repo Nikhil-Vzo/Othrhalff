@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { campusList } from '../../../src/seo/data/campuses';
+import { relatedCampuses } from '../../../src/seo/relatedCampuses';
 import { getCampusEditorialCopy } from '../../../src/seo/data/campusCopy';
 import CampusTeaClient from './CampusTeaClient';
 
@@ -82,9 +83,7 @@ export default function Page({ params }: Props) {
   }
 
   const copy = getCampusEditorialCopy(campus);
-  const siblingCampuses = campusList
-    .filter((c) => c.country === campus.country && c.slug !== campus.slug)
-    .slice(0, 8)
+  const siblingCampuses = relatedCampuses(campus, 8)
     .map(({ slug, shortName, location }) => ({ slug, shortName, location }));
 
   const jsonLd = {

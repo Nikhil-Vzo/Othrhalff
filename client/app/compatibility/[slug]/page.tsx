@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { personalityTypes, calculateCompatibility } from '../../../src/seo/data/personalityTypes';
+import { compatibilitySlug } from '../../../src/seo/compatibility';
 import { CompatibilityView } from '../../../src/seo/views/CompatibilityView';
+
+export const dynamicParams = false;
 
 interface Props {
   params: { slug: string };
@@ -27,21 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const { typeA, typeB, score, chemistryTier } = pair;
-  const codeA = typeA.code.toLowerCase();
-  const codeB = typeB.code.toLowerCase();
-  const isCanonical = codeA <= codeB;
-  const canonicalSlug = isCanonical ? `${codeA}-and-${codeB}` : `${codeB}-and-${codeA}`;
-  const canonicalUrl = `https://www.othrhalff.in/compatibility/${canonicalSlug}`;
+  const canonicalUrl = `https://www.othrhalff.in/compatibility/${compatibilitySlug(typeA.code, typeB.code)}`;
   const title = `${typeA.code} and ${typeB.code} Compatibility (${score}% ${chemistryTier})`;
-  const description = `Informal archetype compatibility guide for ${typeA.name} (${typeA.code}) and ${typeB.name} (${typeB.code}). Interaction dynamics, communication prompts, and campus connection ideas.`;
+  const description = `How do ${typeA.code} and ${typeB.code} get along in college? Compare communication styles, try a conversation starter and find something to do together on campus.`;
 
   return {
     title,
     description,
-    robots: {
-      index: isCanonical,
-      follow: true,
-    },
     alternates: {
       canonical: canonicalUrl,
     },
@@ -69,13 +64,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-  const params: { slug: string }[] = [];
-  for (const t1 of personalityTypes) {
-    for (const t2 of personalityTypes) {
-      params.push({ slug: `${t1.code.toLowerCase()}-and-${t2.code.toLowerCase()}` });
-    }
-  }
-  return params;
+  const codes = personalityTypes.map(type => type.code).sort();
+  return codes.flatMap((first, i) =>
+    codes.slice(i).map(second => ({ slug: compatibilitySlug(first, second) }))
+  );
 }
 
 export default function Page({ params }: Props) {
@@ -84,10 +76,7 @@ export default function Page({ params }: Props) {
     notFound();
   }
 
-  const codeA = pair.typeA.code.toLowerCase();
-  const codeB = pair.typeB.code.toLowerCase();
-  const canonicalSlug = codeA <= codeB ? `${codeA}-and-${codeB}` : `${codeB}-and-${codeA}`;
-  const canonicalUrl = `https://www.othrhalff.in/compatibility/${canonicalSlug}`;
+  const canonicalUrl = `https://www.othrhalff.in/compatibility/${compatibilitySlug(pair.typeA.code, pair.typeB.code)}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -98,7 +87,7 @@ export default function Page({ params }: Props) {
         description: pair.summary,
         author: {
           '@type': 'Organization',
-          name: 'Othrhalff Research',
+          name: 'OthrHalff',
           url: 'https://www.othrhalff.in',
         },
         publisher: {
