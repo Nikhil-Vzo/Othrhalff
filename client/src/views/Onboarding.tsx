@@ -39,6 +39,25 @@ function initialDetails(profile: UserProfile) {
 }
 type Details = ReturnType<typeof initialDetails>;
 
+// Only recognize an established profile from stored answers. A Google display
+// name on a brand new account is not evidence of completed setup.
+function missingDetails(profile: UserProfile, storedName?: string) {
+  const name = storedName?.trim();
+  const college = profile.university.trim();
+  if (!name || /^(campus student|campus user)$/i.test(name) ||
+      !college || /^(global|unspecified|other)$/i.test(college) ||
+      !genders.includes(profile.gender) || profile.branch.trim()) return null;
+
+  const hasAge = validAge(profile.age) || (profile.age == null &&
+    !['2000-01-01', '2002-01-01'].includes(profile.dob.trim()) && profileAge(profile) !== null);
+  if (hasAge) return 'course';
+  const hasAnswers = [profile.interests, profile.lookingFor].some(answers =>
+    Array.isArray(answers) && answers.some(answer => typeof answer === 'string' && answer.trim()));
+  return profile.bio.trim() || hasAnswers ? 'courseAndAge' : null;
+}
+
+type SetupProfile = UserProfile & { updatedAt: string | null; missing: ReturnType<typeof missingDetails> };
+
 function restore(profile: UserProfile) {
   const fresh = { details: initialDetails(profile), step: 1 };
   try {
@@ -55,7 +74,7 @@ function restore(profile: UserProfile) {
 export function Onboarding() {
   const navigate = useRouter();
   const { isLoading, currentUser, needsOnboarding, acceptProfile } = useAuth();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<SetupProfile | null>(null);
   const [failure, setFailure] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const id = currentUser?.id;
@@ -81,7 +100,8 @@ export function Onboarding() {
       if (['Campus User', 'Campus Student'].includes(existing.realName.trim())) {
         existing.realName = user.user_metadata?.full_name || user.user_metadata?.name || '';
       }
-      setProfile(existing);
+      setProfile({ ...existing, updatedAt: result.data?.updated_at ?? null,
+        missing: missingDetails(existing, result.data?.real_name) });
     }
     setFailure(false);
     load().catch(() => { if (!stale) setFailure(true); });
@@ -101,9 +121,13 @@ export function Onboarding() {
   return <Setup key={profile.id} profile={profile} />;
 }
 
-function Setup({ profile }: { profile: UserProfile }) {
+function Setup({ profile }: { profile: SetupProfile }) {
   const { acceptProfile } = useAuth();
-  const [draft, setDraft] = useState(() => restore(profile));
+  const returning = !!profile.missing;
+  const needsAge = profile.missing === 'courseAndAge';
+  const [draft, setDraft] = useState(() => returning
+    ? { details: { ...initialDetails(profile), age: '', branch: '' }, step: 1 }
+    : restore(profile));
   const { details, step } = draft;
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -121,9 +145,10 @@ function Setup({ profile }: { profile: UserProfile }) {
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 480);
       return () => clearTimeout(timer);
     }
+    if (returning) return;
     try { sessionStorage.setItem(draftKey(profile.id), JSON.stringify(draft)); }
     catch { clearDraft(profile.id); }
-  }, [draft, profile.id, saved, acceptProfile]);
+  }, [draft, profile.id, saved, acceptProfile, returning]);
 
   function change(patch: Partial<Details>) {
     setDraft(prev => ({ ...prev, details: { ...prev.details, ...patch } }));
@@ -178,26 +203,35 @@ function Setup({ profile }: { profile: UserProfile }) {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (busy.current || uploading) return;
-    if (step === 2 && (!valid.name || !valid.age || !valid.gender)) { go(1); return; }
-    if (!valid.name) return warn('Enter your name or nickname.', 'displayName');
-    if (!valid.age) return warn('Enter an age from 18 to 120.', 'age');
-    if (!valid.gender) return warn('Choose your gender.', 'gender0');
-    if (step === 1) { go(2); return; }
-    if (!valid.college) return warn('Enter your college name.', 'college');
+    if (!returning) {
+      if (step === 2 && (!valid.name || !valid.age || !valid.gender)) { go(1); return; }
+      if (!valid.name) return warn('Enter your name or nickname.', 'displayName');
+      if (!valid.age) return warn('Enter an age from 18 to 120.', 'age');
+      if (!valid.gender) return warn('Choose your gender.', 'gender0');
+      if (step === 1) { go(2); return; }
+      if (!valid.college) return warn('Enter your college name.', 'college');
+    }
     if (!valid.branch) return warn('Enter your field of study.', 'branch');
-    if (!valid.year) return warn('Select your year.', 'year');
-    if (!valid.goals) return warn('Pick at least one connection preference.', 'goal0');
+    if (needsAge && !valid.age) return warn('Enter an age from 18 to 120.', 'age');
+    if (!returning && !valid.year) return warn('Select your year.', 'year');
+    if (!returning && !valid.goals) return warn('Pick at least one connection preference.', 'goal0');
     busy.current = true;
     setSaving(true);
     setError('');
     try {
-      const row = await authService.saveOnboarding(profile.id, {
+      const answers = returning ? (needsAge ? { branch, age } : { branch }) : {
         real_name: realName, age, gender, avatar, year, branch, looking_for: lookingFor,
         university: colleges.find(c => c.toLowerCase() === university.toLowerCase()) || university
-      });
-      if (row.id !== profile.id || !isProfileComplete(row)) throw new Error('Incomplete response');
+      };
+      const { row, written } = await authService.saveOnboarding(profile.id, answers, profile.updatedAt);
+      if (returning && !written && !isProfileComplete(row)) {
+        busy.current = false;
+        setSaving(false);
+        return warn('Your profile changed. Refresh this page to see your latest details.');
+      }
+      if (row?.id !== profile.id || !isProfileComplete(row)) throw new Error('Incomplete response');
       setSaved(mapProfileToAppUser(row));
-      growthEvent('onboarding_complete');
+      if (written && !returning) growthEvent('onboarding_complete');
     } catch {
       busy.current = false;
       setSaving(false);
@@ -214,6 +248,20 @@ function Setup({ profile }: { profile: UserProfile }) {
     change({ lookingFor: chosen.includes(option) ? chosen.filter(x => x !== option) : [...chosen, option] });
   }
 
+  const ageInput = (
+    <label><Calendar aria-hidden="true" />Age
+      <input id="age" type="text" inputMode="numeric" maxLength={3} placeholder="18+" value={details.age}
+        onChange={e => change({ age: e.target.value })} />
+    </label>
+  );
+  const courseInput = (
+    <label>Field of study
+      <input id="branch" list="subjects" autoComplete="off" maxLength={80} value={details.branch}
+        onChange={e => change({ branch: e.target.value })} />
+      <datalist id="subjects">{fields.map(f => <option key={f} value={f} />)}</datalist>
+    </label>
+  );
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -222,17 +270,20 @@ function Setup({ profile }: { profile: UserProfile }) {
 
       <div className={styles.layout}>
         <form ref={form} onSubmit={submit} noValidate className={styles.form}>
-          <div className={styles.progress} role="progressbar" aria-label="Profile setup"
+          {!returning && <div className={styles.progress} role="progressbar" aria-label="Profile setup"
             aria-valuemin={0} aria-valuemax={2} aria-valuenow={step} aria-valuetext={'Step ' + step + ' of 2'}>
             <span>{step} of 2</span>
             <div className={styles.track}><i style={{ width: (step * 50) + '%' }} /></div>
-          </div>
+          </div>}
           <fieldset disabled={saving} key={step} className={styles.step}>
             <div className={styles.heading}>
               {step === 2 && <button aria-label="Back to your details" type="button" onClick={() => go(1)}><ArrowLeft /></button>}
-              <h1 tabIndex={-1} ref={title}>{step === 1 ? 'About you' : 'Your campus'}</h1>
+              <h1 tabIndex={-1} ref={title}>{returning ? 'Welcome back' : step === 1 ? 'About you' : 'Your campus'}</h1>
             </div>
-            {step === 1 ? <>
+            {returning ? <>
+              {courseInput}
+              {needsAge && ageInput}
+            </> : step === 1 ? <>
               <div className={styles.photo}>
                 <label>
                   <img src={details.avatar} alt="Profile" referrerPolicy="no-referrer" onError={e => { if (!e.currentTarget.src.endsWith('/auth-mascot.webp')) e.currentTarget.src = '/auth-mascot.webp'; }} />
@@ -246,10 +297,7 @@ function Setup({ profile }: { profile: UserProfile }) {
                   <input id="displayName" autoComplete="nickname" maxLength={50} value={details.realName}
                     onChange={e => change({ realName: e.target.value })} />
                 </label>
-                <label><Calendar aria-hidden="true" />Age
-                  <input id="age" type="text" inputMode="numeric" maxLength={3} placeholder="18+" value={details.age}
-                    onChange={e => change({ age: e.target.value })} />
-                </label>
+                {ageInput}
               </div>
               <fieldset className={styles.choices}>
                 <legend><Users aria-hidden="true" />Gender</legend>
@@ -265,11 +313,7 @@ function Setup({ profile }: { profile: UserProfile }) {
                 <datalist id="colleges">{colleges.map(c => <option key={c} value={c} />)}</datalist>
               </label>
               <div className={styles.pair}>
-                <label>Field of study
-                  <input id="branch" list="subjects" autoComplete="off" maxLength={80} value={details.branch}
-                    onChange={e => change({ branch: e.target.value })} />
-                  <datalist id="subjects">{fields.map(f => <option key={f} value={f} />)}</datalist>
-                </label>
+                {courseInput}
                 <label>Year
                   <select id="year" value={details.year} onChange={e => change({ year: e.target.value })}>
                     <option value="" disabled>Select</option>
@@ -291,7 +335,7 @@ function Setup({ profile }: { profile: UserProfile }) {
           <footer className={styles.actions}>
             {error && <p role="alert">{error}</p>}
             <button type="submit" disabled={uploading || saving}>
-              {saved ? 'You’re in!' : saving ? 'Saving…' : step === 1 ? 'Continue' : 'Enter OthrHalff'}
+              {saved ? 'You’re in!' : saving ? 'Saving…' : returning ? 'Save and continue' : step === 1 ? 'Continue' : 'Enter OthrHalff'}
               {saved ? <HopGuide /> : saving ? <Loader2 /> : <ArrowRight />}
             </button>
           </footer>

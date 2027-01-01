@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../src/context/AuthContext';
 import { LoadingState } from '../../../src/components/LoadingState';
+import { getAuthErrorRedirect, LOGIN_CALLBACK_FAILURE } from '../../../src/lib/authRedirect';
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -12,14 +13,24 @@ export default function AuthCallbackPage() {
   const { currentUser, needsOnboarding, isLoading } = useAuth();
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      const state = url.searchParams.get('state') || new URLSearchParams(window.location.hash.substring(1)).get('state');
-      const storedState = sessionStorage.getItem('oauth_state');
-      
-      if (state && storedState && state !== storedState) {
-        console.error("OAuth state mismatch detected. Rejecting session.");
-        router.replace('/login?error=Invalid_State');
+    const url = new URL(window.location.href);
+    const errorRedirect = getAuthErrorRedirect(url);
+    if (errorRedirect) {
+      router.replace(errorRedirect);
+      return;
+    }
+
+    const state = url.searchParams.get('state') || new URLSearchParams(url.hash.slice(1)).get('state');
+    if (state) {
+      let storedState: string | null;
+      try {
+        storedState = sessionStorage.getItem('oauth_state');
+      } catch {
+        router.replace(LOGIN_CALLBACK_FAILURE);
+        return;
+      }
+      if (storedState && state !== storedState) {
+        router.replace(LOGIN_CALLBACK_FAILURE);
         return;
       }
     }
@@ -33,7 +44,7 @@ export default function AuthCallbackPage() {
         }
         router.replace(target);
       } else {
-        router.replace('/login');
+        router.replace(LOGIN_CALLBACK_FAILURE);
       }
     }
   }, [currentUser, needsOnboarding, isLoading, router]);

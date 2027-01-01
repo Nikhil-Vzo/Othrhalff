@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Gamepad2, Mic, PhoneOff, Video } from 'lucide-re
 import styles from './LandingStory.module.css';
 import Link from 'next/link';
 import { useRouter as useNavigate } from 'next/navigation';
+import { getAuthErrorRedirect, LOGIN_CALLBACK_FAILURE } from '../lib/authRedirect';
 import { useAuth } from '../context/AuthContext';
 import { LoadingState } from '../components/LoadingState';
 
@@ -293,29 +294,22 @@ export const Landing: React.FC = () => {
     { name: 'About', link: '/about' }
   ];
 
-  const isOAuthCallback = typeof window !== 'undefined' && (
-    window.location.hash.includes('access_token=') ||
-    window.location.hash.includes('error=') ||
-    window.location.search.includes('code=')
-  );
-
+  // Older sign-in links can return here. Let Supabase finish reading the
+  // token before navigating, even on a slow connection.
+  const [isOAuthCallback, setIsOAuthCallback] = useState(false);
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    const url = new URL(window.location.href);
+    const errorRedirect = getAuthErrorRedirect(url);
+    const callback = url.searchParams.has('code') || new URLSearchParams(url.hash.slice(1)).has('access_token');
+    if (callback || errorRedirect) setIsOAuthCallback(true);
+    if (isLoading) return;
+    if (isAuthenticated) {
       navigate.replace(needsOnboarding ? '/onboarding' : '/home');
+    } else if (errorRedirect || callback || isOAuthCallback) {
+      navigate.replace(errorRedirect || LOGIN_CALLBACK_FAILURE);
     }
-  }, [isAuthenticated, needsOnboarding, isLoading, navigate]);
+  }, [isAuthenticated, needsOnboarding, isLoading, isOAuthCallback, navigate]);
   useEffect(() => { const html = document.documentElement.style.overflow; const body = document.body.style.overflow; document.documentElement.style.overflow = 'unset'; document.body.style.overflow = 'unset'; return () => { document.documentElement.style.overflow = html; document.body.style.overflow = body; }; }, []);
-
-  useEffect(() => {
-    if (isOAuthCallback && typeof window !== 'undefined') {
-      const timer = setTimeout(() => {
-        if (window.location.hash.includes('access_token=')) {
-          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-        }
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isOAuthCallback]);
 
   if (isOAuthCallback || (isLoading && isAuthenticated)) {
     return <LoadingState message="Signing you in..." className="bg-[#05000a] fixed inset-0 z-[999]" />;

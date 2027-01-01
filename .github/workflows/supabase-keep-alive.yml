@@ -18,9 +18,6 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Dependencies
-        run: npm install @supabase/supabase-js --no-audit --no-fund
-
       - name: Run Keep-Alive Script
         run: node scripts/supabase_keep_alive.mjs
         env:

@@ -32,11 +32,15 @@ jest.mock('../../src/lib/supabase', () => ({
       select() { return this; },
       eq() { return this; },
       maybeSingle: () => mockRead(),
-      update: (payload: unknown) => ({
-        eq: (key: string, id: string) => ({
-          select: () => ({ single: () => mockUpdate(payload, key, id), maybeSingle: () => mockUpdate(payload, key, id) })
-        })
-      }),
+      update: (payload: unknown) => {
+        const filters: Record<string, string | null> = {};
+        const execute = () => mockUpdate(payload, filters);
+        return {
+          eq(key: string, value: string) { filters[key] = value; return this; },
+          is(key: string, value: null) { filters[key] = value; return this; },
+          select: () => ({ single: execute, maybeSingle: execute })
+        };
+      },
       upsert: (payload: unknown, options: unknown) => mockBootstrap(payload, options),
       insert: (payload: unknown) => ({ select: () => ({ single: () => mockInsert(payload) }) })
     })
@@ -46,7 +50,7 @@ jest.mock('../../src/lib/supabase', () => ({
 const initial = {
   id: mockUser.id, real_name: 'Campus Student', university: 'Global', branch: 'General',
   year: '1st Year', gender: 'Other', dob: '2002-01-01', bio: 'Existing bio', interests: ['Art'],
-  university_email: mockUser.email, anonymous_id: 'User#1234'
+  university_email: mockUser.email, anonymous_id: 'User#1234', updated_at: '2026-01-02T03:04:05.123456+00:00'
 };
 const full = { ...initial, real_name: 'Ashi', university: 'My College', branch: 'Design', dob: '2001-03-09' };
 function mount() { return render(<AuthProvider><Onboarding /></AuthProvider>); }
@@ -101,7 +105,7 @@ test('Google prefill, explicit gender and college, custom university, no optiona
   expect(mockUpdate).toHaveBeenCalledTimes(1);
   expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
     real_name: 'Ashi', age: 21, university: 'My College', looking_for: ['Study Partner'], branch: 'Robotics'
-  }), 'id', 'student');
+  }), { id: mockUser.id, updated_at: initial.updated_at });
   const fields = mockUpdate.mock.calls[0][0];
   for (const name of ['dob', 'id', 'bio', 'username', 'interests', 'is_admin', 'is_verified', 'university_email']) {
     expect(fields).not.toHaveProperty(name);
@@ -135,6 +139,149 @@ test('existing complete accounts bypass setup without writing to Supabase', asyn
   expect(mockUpdate).not.toHaveBeenCalled();
   expect(mockInsert).not.toHaveBeenCalled();
   expect(mockBootstrap).not.toHaveBeenCalled();
+});
+
+test('an established student with a birthday only fills in their course', async () => {
+  const legacy = { ...full, branch: null, age: null, year: '3rd Year', looking_for: ['Study Partner'] };
+  mockRead.mockResolvedValue({ data: legacy });
+  mockUpdate.mockImplementation(async fields => ({ data: { ...legacy, ...fields } }));
+  window.gtag = jest.fn();
+  mount();
+  await screen.findByText('Welcome back');
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(screen.queryByLabelText(/^Age$/)).toBeNull();
+  expect(screen.queryByLabelText(/Display name/)).toBeNull();
+  expect(screen.queryByLabelText(/Year/)).toBeNull();
+  expect(screen.getByLabelText(/Field of study/)).toHaveValue('');
+  enter(/Field of study/, 'General');
+  click('Save and continue');
+  expect(screen.getByRole('alert')).toHaveTextContent('field of study');
+  expect(mockUpdate).not.toHaveBeenCalled();
+  enter(/Field of study/, ' Design ');
+  click('Save and continue');
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(mockUpdate).toHaveBeenCalledWith({ branch: 'Design', updated_at: expect.any(String) },
+    { id: legacy.id, updated_at: legacy.updated_at });
+  expect(authService.getCurrentUser()).toMatchObject({
+    age: null, dob: legacy.dob, interests: legacy.interests, lookingFor: legacy.looking_for, year: legacy.year
+  });
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(window.gtag).not.toHaveBeenCalledWith('event', 'onboarding_complete', {});
+  Reflect.deleteProperty(window, 'gtag');
+});
+
+test('a returning student with only interests as evidence must also supply an adult age', async () => {
+  const legacy = { ...full, branch: '', age: null, dob: null, bio: '', looking_for: [], interests: ['Coding'] };
+  mockRead.mockResolvedValue({ data: legacy });
+  mockUpdate.mockImplementation(async fields => ({ data: { ...legacy, ...fields } }));
+  mount();
+  await screen.findByText('Welcome back');
+  expect(screen.getByLabelText(/^Age$/)).toHaveValue('');
+  expect(screen.queryByLabelText(/College/)).toBeNull();
+  expect(screen.queryByText('Gender')).toBeNull();
+  enter(/Field of study/, 'Design');
+  enter(/^Age$/, '17');
+  click('Save and continue');
+  expect(screen.getByRole('alert')).toHaveTextContent('18');
+  expect(mockUpdate).not.toHaveBeenCalled();
+  enter(/^Age$/, '20');
+  click('Save and continue');
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(mockUpdate).toHaveBeenCalledWith({ branch: 'Design', age: 20, updated_at: expect.any(String) },
+    { id: legacy.id, updated_at: legacy.updated_at });
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(authService.getCurrentUser()).toMatchObject({ age: 20, branch: 'Design', interests: ['Coding'] });
+});
+
+test.each([
+  { real_name: null }, { real_name: 'Campus Student' }, { branch: 'General' }, { university: 'Global' },
+  { gender: '' }, { dob: '2002-01-01', bio: '', interests: [] }
+])('regular setup remains required with incomplete evidence %j', async overrides => {
+  mockRead.mockResolvedValue({ data: { ...full, branch: null, ...overrides } });
+  mount();
+  await screen.findByText('About you');
+  expect(screen.queryByText('Welcome back')).toBeNull();
+});
+
+test('a returning student cannot recreate a deleted profile from partial answers', async () => {
+  mockRead.mockResolvedValue({ data: { ...full, branch: null } });
+  mount();
+  await screen.findByText('Welcome back');
+  mockRead.mockResolvedValue({ data: null });
+  mockUpdate.mockResolvedValueOnce({ data: null });
+  enter(/Field of study/, 'Design');
+  click('Save and continue');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Refresh');
+  expect(mockUpdate).toHaveBeenCalledTimes(1);
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+});
+
+test('a stale tab keeps the profile completed on another device and goes home', async () => {
+  window.gtag = jest.fn();
+  mount();
+  await about();
+  campus();
+  const latest = { ...full, updated_at: '2026-01-02T03:05:06+00:00', real_name: 'Asha', bio: 'Latest bio' };
+  mockRead.mockResolvedValue({ data: latest });
+  mockUpdate.mockImplementation(async (fields, filters) => ({
+    data: filters.updated_at === initial.updated_at ? null : { ...latest, ...fields }
+  }));
+
+  click('Enter OthrHalff');
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(mockUpdate).toHaveBeenCalledTimes(1);
+  expect(mockUpdate).toHaveBeenCalledWith(expect.anything(), { id: mockUser.id, updated_at: initial.updated_at });
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(authService.getCurrentUser()).toMatchObject({ realName: 'Asha', branch: 'Design', bio: 'Latest bio' });
+  expect(sessionStorage.length).toBe(0);
+  expect(window.gtag).not.toHaveBeenCalledWith('event', 'onboarding_complete', {});
+  Reflect.deleteProperty(window, 'gtag');
+});
+
+test('a missing profile bootstrapped during setup can still be completed in one submission', async () => {
+  mockRead.mockResolvedValue({ data: null });
+  mount();
+  await about();
+  campus();
+  mockRead.mockResolvedValue({ data: initial });
+  mockUpdate.mockResolvedValueOnce({ data: null });
+  click('Enter OthrHalff');
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(mockUpdate).toHaveBeenNthCalledWith(1, expect.anything(), { id: mockUser.id, updated_at: null });
+  expect(mockUpdate).toHaveBeenNthCalledWith(2, expect.anything(), { id: mockUser.id, updated_at: initial.updated_at });
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(authService.getCurrentUser()).toMatchObject({ realName: 'Alex', branch: 'Robotics' });
+});
+
+test('a concurrent insert wins even if the original profile was missing', async () => {
+  mockRead.mockResolvedValue({ data: null });
+  mount();
+  await about();
+  campus();
+  mockUpdate.mockResolvedValueOnce({ data: null });
+  mockInsert.mockImplementationOnce(async () => {
+    mockRead.mockResolvedValue({ data: full });
+    return { error: { code: '23505' } };
+  });
+  click('Enter OthrHalff');
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/home'));
+  expect(mockInsert).toHaveBeenCalledTimes(1);
+  expect(mockUpdate).toHaveBeenCalledTimes(1);
+  expect(authService.getCurrentUser()).toMatchObject({ realName: 'Ashi', branch: 'Design' });
+});
+
+test('a failed read after a conflicting save keeps the draft and never attempts an insert', async () => {
+  mount();
+  await about();
+  campus();
+  mockUpdate.mockResolvedValueOnce({ data: null });
+  mockRead.mockResolvedValueOnce({ error: { message: 'offline' } });
+  click('Enter OthrHalff');
+  await screen.findByRole('alert');
+  expect(mockInsert).not.toHaveBeenCalled();
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(/Field of study/)).toHaveValue('Robotics');
 });
 
 test('incomplete accounts retain custom entries across back and refresh', async () => {
@@ -186,7 +333,7 @@ test('an account change during setup cannot save the previous draft', async () =
 });
 
 test('a failed profile read offers retry and never bootstraps a replacement', async () => {
-  mockRead.mockResolvedValue({ error: { message: 'offline' } });
+  mockRead.mockResolvedValueOnce({ data: initial }).mockResolvedValueOnce({ error: { message: 'offline' } });
   mount();
   await screen.findByText('Try again');
   expect(mockBootstrap).not.toHaveBeenCalled();
@@ -222,7 +369,7 @@ test('optional details can be added later with one profile update', async () => 
   await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
   expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
     age: 32, username: 'ashi123', interests: ['Coding'], bio: 'I write music', looking_for: ['Study Partner']
-  }), 'id', mockUser.id);
+  }), { id: mockUser.id });
   await screen.findByText('Edit Profile Details');
   expect(screen.queryByText('Complete your profile')).toBeNull();
   expect(screen.queryByText('Finish your profile')).toBeNull();

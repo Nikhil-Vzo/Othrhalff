@@ -59,7 +59,8 @@ export const Footer = ({ signature = false }: { signature?: boolean }) => (
             />
           </a>
         )}
-        <span>© {new Date().getFullYear()} OthrHalff</span>
+        {/* A pre-rendered page may be opened after the year changes. */}
+        <span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> OthrHalff</span>
         <div className="flex items-center gap-5">
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>

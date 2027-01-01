@@ -1,5 +1,6 @@
 import { UserProfile } from '../types';
-import { supabase } from '../lib/supabase';
+import { isProfileComplete } from '../lib/profileHelper';
+import { supabase, SUPABASE_AUTH_STORAGE_KEY } from '../lib/supabase';
 
 const LOCAL_STORAGE_KEY = 'otherhalf_session';
 
@@ -8,23 +9,46 @@ export const authService = {
   saveOnboarding: async (id: string, fields: {
     real_name: string; age: number; gender: string; university: string;
     branch: string; year: string; looking_for: string[]; avatar: string;
-  }) => {
+  } | { branch: string; age?: number }, initialUpdatedAt: string | null) => {
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user?.email || user.id !== id) {
       throw new Error('Your session changed. Sign in again before saving.');
     }
     const updates = { ...fields, updated_at: new Date().toISOString() };
-    const result = await supabase.from('profiles').update(updates).eq('id', id).select('*').maybeSingle();
-    if (result.error) throw result.error;
-    if (result.data) return result.data;
+    const readLatest = async () => {
+      const latest = await supabase.from('profiles').select('*').eq('id', id).maybeSingle();
+      if (latest.error) throw latest.error;
+      return latest.data;
+    };
+
+    // Match the exact database timestamp, including any fractional seconds.
+    // A signup trigger may have filled in a blank row while the form was open.
+    let version = initialUpdatedAt;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const query = supabase.from('profiles').update(updates).eq('id', id);
+      const guarded = version === null ? query.is('updated_at', null) : query.eq('updated_at', version);
+      const result = await guarded.select('*').maybeSingle();
+      if (result.error) throw result.error;
+      if (result.data) return { row: result.data, written: true };
+
+      const latest = await readLatest();
+      // A returning student's partial form must never recreate a missing row
+      // or write over a more recent answer. Let the view check the latest row.
+      if (!('real_name' in fields)) return { row: latest, written: false };
+      if (!latest) break;
+      if (isProfileComplete(latest)) return { row: latest, written: false };
+      if (attempt === 1 || version === latest.updated_at) throw new Error('Profile changed during setup');
+      version = latest.updated_at ?? null;
+    }
 
     // Normally the signup trigger creates the row. Never overwrite a concurrent insert.
     const inserted = await supabase.from('profiles').insert({
       ...updates, id, university_email: user.email,
       anonymous_id: 'User#' + id.replace(/-/g, '').slice(0, 8).toUpperCase()
     }).select('*').single();
+    if (inserted.error?.code === '23505') return { row: await readLatest(), written: false };
     if (inserted.error || !inserted.data) throw inserted.error || new Error('Missing profile');
-    return inserted.data;
+    return { row: inserted.data, written: true };
   },
 
   getCurrentUser: (): UserProfile | null => {
@@ -43,20 +67,25 @@ export const authService = {
   },
 
   logout: async () => {
-    localStorage.removeItem(LOCAL_STORAGE_KEY);
-    if (supabase) {
-      try {
-        await supabase.auth.signOut();
-      } catch (err) {
-        console.error('Supabase signOut error:', err);
-      } finally {
-        Object.keys(localStorage).forEach(key => {
-          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
-            localStorage.removeItem(key);
-          }
-        });
-      }
+    // Storage may be disabled even when Supabase has an in-memory session.
+    try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch { /* best effort */ }
+    let previousSession: string | null = null;
+    try { previousSession = localStorage.getItem(SUPABASE_AUTH_STORAGE_KEY); } catch { /* best effort */ }
+
+    try {
+      const result = await supabase.auth.signOut();
+      if (result?.error) console.warn('[Auth] Remote sign-out failed.');
+    } catch {
+      console.warn('[Auth] Unable to complete sign-out through Supabase.');
     }
+
+    // Supabase normally clears its own session. Only remove a leftover copy
+    // if another tab has not replaced it with a new sign-in in the meantime.
+    try {
+      if (previousSession !== null && localStorage.getItem(SUPABASE_AUTH_STORAGE_KEY) === previousSession) {
+        localStorage.removeItem(SUPABASE_AUTH_STORAGE_KEY);
+      }
+    } catch { /* Storage access is optional. */ }
   },
   /**
    * Compress and resize an image before converting to base64

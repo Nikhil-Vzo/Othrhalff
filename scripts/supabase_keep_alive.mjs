@@ -16,76 +16,69 @@ try {
 
 const SUPABASE_URL = (
   process.env.VITE_SUPABASE_URL ||
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
   process.env.SUPABASE_URL ||
   'https://cthyiegohnvqtepzoqjf.supabase.co'
 ).trim();
 
 const SUPABASE_ANON_KEY = (
   process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   process.env.SUPABASE_ANON_KEY ||
   ''
 ).trim();
 
-let supabase = null;
-if (SUPABASE_ANON_KEY) {
-  try {
-    const { createClient } = await import('@supabase/supabase-js');
-    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } catch (e) {
-    console.warn('[Keep-Alive Notice] @supabase/supabase-js not installed. Falling back to HTTP pings.');
-  }
-} else {
-  console.warn('[Keep-Alive Notice] VITE_SUPABASE_ANON_KEY is not configured in GitHub repository secrets.');
-  console.warn('[Keep-Alive Notice] Skipping direct database table queries; continuing with public health and site pings.');
-}
-
 async function sendKeepAliveRequests() {
   console.log(`[${new Date().toISOString()}] Starting Supabase Keep-Alive & Site Ping...`);
 
-  // 1. Table REST API Queries (if client and key are available)
-  if (supabase) {
-    const tables = ['confessions', 'matches', 'messages', 'profiles'];
-    for (const table of tables) {
-      try {
-        const { data, error, status } = await supabase.from(table).select('*').limit(1);
-        if (error) {
-          console.log(`  ✓ Table '${table}': HTTP ${status} (Response: ${error.message})`);
-        } else {
-          console.log(`  ✓ Table '${table}': HTTP ${status} (Fetched ${data ? data.length : 0} record)`);
-        }
-      } catch (err) {
-        console.warn(`  ✗ Table '${table}' request skipped:`, err?.message || err);
-      }
+  // Probe availability without downloading student data or requiring a user session.
+  let authHealthy = false;
+  if (SUPABASE_ANON_KEY) {
+    const headers = { apikey: SUPABASE_ANON_KEY };
+    // The public board is sufficient to wake the database. Private tables
+    // require a signed-in student and are unsuitable for a scheduled probe.
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/confessions?select=id&limit=1`, {
+        headers, method: 'HEAD', signal: AbortSignal.timeout(10000), redirect: 'error'
+      });
+      console.log(`  Public board (HEAD): HTTP ${res.status}`);
+      if (!res.ok) process.exitCode = 1;
+    } catch {
+      console.error('  Public board probe unavailable.');
+      process.exitCode = 1;
     }
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+        headers, signal: AbortSignal.timeout(10000), redirect: 'error'
+      });
+      authHealthy = res.ok;
+      console.log(`  Supabase Auth Health Ping: HTTP ${res.status}`);
+    } catch {
+      console.error('  Supabase Auth health check unavailable.');
+    }
+  } else {
+    console.error('Missing public Supabase key. Configure VITE_SUPABASE_ANON_KEY in GitHub Actions.');
   }
 
-  // 2. Auth API Endpoint Health Ping
-  try {
-    const headers = {};
-    if (SUPABASE_ANON_KEY) {
-      headers['apikey'] = SUPABASE_ANON_KEY;
-      headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
-    }
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers });
-    console.log(`  ✓ Supabase Auth Health Ping: HTTP ${res.status}`);
-  } catch (err) {
-    console.warn('  ✗ Auth API Ping skipped/failed:', err?.message || err);
-  }
-
-  // 3. Frontend Site Ping (wakes up client and server)
+  // Frontend Site Ping (wakes up client and server)
   const siteUrls = ['https://othrhalff.in', 'https://othrhalff.vercel.app'];
   for (const siteUrl of siteUrls) {
     try {
       const res = await fetch(siteUrl, {
+        signal: AbortSignal.timeout(15000),
         headers: { 'User-Agent': 'Othrhalff-Supabase-KeepAliveBot/1.0' }
       });
-      console.log(`  ✓ Site Ping (${siteUrl}): HTTP ${res.status}`);
+      console.log(`  Site Ping (${siteUrl}): HTTP ${res.status}`);
     } catch (err) {
       console.warn(`  ✗ Site Ping (${siteUrl}) failed:`, err?.message || err);
     }
   }
 
-  console.log(`[${new Date().toISOString()}] Keep-Alive completed successfully.\n`);
+  if (!authHealthy) {
+    process.exitCode = 1;
+    console.error('Supabase Auth health check failed.');
+  }
 }
 
 // Execute immediately

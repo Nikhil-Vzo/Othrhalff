@@ -47,6 +47,54 @@ describe('Login Component Auth Flow', () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    window.history.replaceState(null, '', '/login');
+  });
+
+  it.each<[string, RegExp]>([
+    ['?error=otp_expired', /expired or was already used/i],
+    ['#error=access_denied&error_code=otp_expired', /get a new link/i],
+    ['#error_description=Email+link+is+invalid+or+has+expired', /get a new link/i],
+    ['?error=cancelled', /sign-in was cancelled/i],
+    ['?error=auth_failed', /couldn’t sign you in/i],
+    ['#error_description=private%25%zz', /couldn’t sign you in/i],
+  ])('shows a safe, one-time alert for %s', (suffix, message) => {
+    window.history.replaceState(null, '', '/login' + suffix);
+    render(<Login />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private');
+    expect(window.location.search + window.location.hash).toBe('');
+    fireEvent.change(screen.getByPlaceholderText(/name@example.com/i), { target: { value: 'a' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps Google provider details out of the alert and allows another attempt', async () => {
+    (authService.signInWithGoogle as jest.Mock).mockRejectedValueOnce(new Error('private provider details'));
+    render(<Login />);
+    const button = screen.getByRole('button', { name: /Continue with Google/i });
+    fireEvent.click(button);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t start Google sign-in/i);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private');
+    expect(button).toBeEnabled();
+  });
+
+  it.each<[{ message: string; code?: string }, RegExp]>([
+    [{ message: 'private provider details' }, /couldn’t send your magic link/i],
+    [{ code: 'over_email_send_rate_limit', message: 'private details' }, /wait a few minutes/i],
+  ])('handles magic link failures without displaying provider data (%#)', async (failure, message) => {
+    (authService.signInWithMagicLink as jest.Mock).mockRejectedValueOnce(failure);
+    render(<Login />);
+    fireEvent.change(screen.getByPlaceholderText(/name@example.com/i), { target: { value: 'student@harvard.edu' } });
+    fireEvent.click(screen.getByText(/Send Magic Link/i));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private');
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss error/i }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('renders Google and Magic Link options', () => {
     render(<Login />);
     expect(screen.getByText(/Continue with Google/i)).toBeInTheDocument();

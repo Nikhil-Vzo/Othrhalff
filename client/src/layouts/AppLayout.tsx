@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { LoadingState } from '../components/LoadingState';
 import { ProfileDot } from '../components/ProfileReminder';
 import { profileCompletion } from '../lib/profileCompletion';
 import { useAuth } from '../context/AuthContext';
@@ -44,12 +45,14 @@ function replayNavMotion(event: React.MouseEvent<HTMLElement>) {
   button.classList.add(motion.tapped);
 }
 
+const PUBLIC_ROUTES = ['/', '/login', '/confessions', '/about', '/privacy', '/terms', '/guidelines', '/contact', '/safety', '/maintenance', '/blog', '/vs-omegle', '/careers', '/reddit', '/developers', '/team', '/faq', '/how-verification-works', '/vibe', '/campus', '/tea', '/vs', '/compatibility'];
+
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { currentUser, needsOnboarding, isLoading } = useAuth();
+  const { currentUser, needsOnboarding, isLoading, authError, retryAuth, logout } = useAuth();
   const { 
     isCallActive, 
     appId, 
@@ -104,43 +107,21 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     router.prefetch('/notifications');
   }, [router, currentUser?.id, needsOnboarding, isLoading]);
 
-  // Enforce auth & onboarding routing
+  // Keep public articles and campus pages accessible while sign-in recovers.
+  const isPublicSEOPath = pathname.startsWith('/vibe/') || pathname.startsWith('/vs/') || pathname.startsWith('/campus/') || pathname.startsWith('/tea/') || pathname.startsWith('/blog/') || pathname.startsWith('/compatibility/');
+  const protectedRoute = !PUBLIC_ROUTES.includes(pathname) && !isPublicSEOPath && pathname !== '/auth/callback';
+
   useEffect(() => {
-    if (!mounted || isLoading) return;
-
-    const PUBLIC_ROUTES = ['/', '/login', '/confessions', '/about', '/privacy', '/terms', '/guidelines', '/contact', '/safety', '/maintenance', '/blog', '/vs-omegle', '/careers', '/reddit', '/developers', '/team', '/faq', '/how-verification-works', '/vibe', '/campus', '/tea', '/vs', '/compatibility'];
-    // SEO-01: blog article URLs (/blog/<slug>) are public, same as the /blog
-    // index. PUBLIC_ROUTES only exact-matches, so without this prefix check
-    // guests were redirected to /login even though the sitemap lists the posts.
-    // SEO-02: same for compatibility pages (/compatibility/<type>-and-<type>).
-    // They are generic, precomputed pair results; the only login-gated action
-    // is the "find your match" CTA, which stays a link to /login.
-    const isPublicSEOPath = pathname.startsWith('/vibe/') || pathname.startsWith('/vs/') || pathname.startsWith('/campus/') || pathname.startsWith('/tea/') || pathname.startsWith('/blog/') || pathname.startsWith('/compatibility/');
-
-    // If unauthenticated and accessing a protected view, send to login
-    if (!currentUser && !PUBLIC_ROUTES.includes(pathname) && !isPublicSEOPath && pathname !== '/onboarding') {
+    // The login and callback pages handle their own redirects and error messages.
+    if (!mounted || isLoading || authError || !protectedRoute) return;
+    if (!currentUser) {
       router.replace('/login');
-      return;
-    }
-
-    // If authenticated and visiting login page, redirect to home or onboarding
-    if (currentUser && pathname === '/login') {
-      const target = needsOnboarding ? '/onboarding' : '/home';
-      router.replace(target);
-      return;
-    }
-
-    // If authenticated and visiting onboarding page when already completed onboarding, redirect to home
-    if (currentUser && !needsOnboarding && pathname === '/onboarding') {
-      router.replace('/home');
-      return;
-    }
-
-    // If needs onboarding and attempting to access a protected route, redirect to onboarding
-    if (currentUser && needsOnboarding && !PUBLIC_ROUTES.includes(pathname) && !isPublicSEOPath && pathname !== '/onboarding') {
+    } else if (needsOnboarding && pathname !== '/onboarding') {
       router.replace('/onboarding');
+    } else if (!needsOnboarding && pathname === '/onboarding') {
+      router.replace('/home');
     }
-  }, [mounted, isLoading, currentUser, needsOnboarding, pathname, router]);
+  }, [mounted, isLoading, authError, protectedRoute, currentUser, needsOnboarding, pathname, router]);
 
   const [showAuthModal, setShowAuthModal] = useState(false);
 
@@ -170,6 +151,24 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     ['/home', '/matches', '/notifications', '/confessions', '/discover', '/vs-omegle'].includes(pathname) ||
     pathname.startsWith('/campus') ||
     pathname.startsWith('/vs');
+
+  if (authError && (protectedRoute || ['/', '/login', '/auth/callback'].includes(pathname))) {
+    return (
+      <main className="grid min-h-[100dvh] place-items-center bg-black px-6 text-center text-white">
+        <div className="max-w-sm">
+          <Ghost aria-hidden="true" className="mx-auto mb-5 h-10 w-10 text-neon" />
+          <h1 role="alert" className="text-xl font-bold">Couldn’t load your profile</h1>
+          <p className="mt-2 text-sm text-gray-300">Your saved details are safe. Check your connection and try again.</p>
+          <button className="mt-6 w-full rounded-full bg-neon py-3 font-semibold text-black" onClick={retryAuth}>Try again</button>
+          <button className="mt-2 px-4 py-3 text-sm text-gray-300" onClick={logout}>Sign out</button>
+        </div>
+      </main>
+    );
+  }
+
+  if (protectedRoute && (isLoading || !currentUser || (needsOnboarding && pathname !== '/onboarding'))) {
+    return <LoadingState message="Loading your profile…" className="fixed inset-0 bg-black" />;
+  }
 
   if (!mounted || (!currentUser && !isPublicConfessions) || !isAuthenticatedPath) {
     return <>{children}</>;

@@ -32,6 +32,7 @@ export const Profile: React.FC = () => {
     const [ageInput, setAgeInput] = useState('');
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<Partial<UserProfile>>({});
+    const [invalidField, setInvalidField] = useState<'name' | 'branch' | null>(null);
     const [showVerification, setShowVerification] = useState(false);
     const [verifyStep, setVerifyStep] = useState(1);
     const [verifyData, setVerifyData] = useState({ college: '', email: '', file: null as File | null });
@@ -167,6 +168,7 @@ export const Profile: React.FC = () => {
         if (currentUser) {
             setAgeInput(String(profileAge(currentUser) ?? ''));
             setEditForm({ ...currentUser });
+            setInvalidField(null);
             setIsEditing(true);
         }
     };
@@ -220,6 +222,22 @@ export const Profile: React.FC = () => {
 
     const saveProfile = async () => {
         if (!editForm || !currentUser || !supabase) return;
+        // Keep signup placeholders out of saved profiles. Leave unchanged legacy
+        // fields and the non-editable university untouched when saving other edits.
+        const realName = editForm.realName?.trim() ?? '';
+        const branch = editForm.branch?.trim() ?? '';
+        const nameChanged = realName !== currentUser.realName;
+        const branchChanged = branch !== currentUser.branch;
+        if (nameChanged && (!realName || /^(campus user|campus student)$/i.test(realName))) {
+            setInvalidField('name');
+            document.getElementById('profile-name')?.focus();
+            return;
+        }
+        if (branchChanged && (!branch || /^(general|other)$/i.test(branch))) {
+            setInvalidField('branch');
+            document.getElementById('profile-branch')?.focus();
+            return;
+        }
         setSaving(true);
 
         try {
@@ -229,10 +247,9 @@ export const Profile: React.FC = () => {
             }
             // 1. Prepare DB Payload (snake_case)
             const updates: any = {
-                real_name: editForm.realName?.trim() || currentUser.realName,
+                ...(nameChanged ? { real_name: realName } : {}),
                 gender: editForm.gender || currentUser.gender,
-                university: editForm.university?.trim() || currentUser.university,
-                branch: editForm.branch?.trim() || currentUser.branch,
+                ...(branchChanged ? { branch } : {}),
                 year: editForm.year || currentUser.year,
                 bio: editForm.bio || '',
                 avatar: editForm.avatar || currentUser.avatar,
@@ -265,10 +282,9 @@ export const Profile: React.FC = () => {
             // 3. Update Local Context (camelCase only — never leak snake_case DB keys into UserProfile)
             updateProfile({
                 id: currentUser.id,
-                realName: updates.real_name,
+                ...(nameChanged ? { realName } : {}),
                 gender: updates.gender,
-                university: updates.university,
-                branch: updates.branch,
+                ...(branchChanged ? { branch } : {}),
                 year: updates.year,
                 bio: updates.bio,
                 ...('age' in updates ? { age: updates.age } : {}),
@@ -512,8 +528,14 @@ export const Profile: React.FC = () => {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div>
-                                            <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Display name</label>
-                                            <NeonInput value={editForm.realName || ''} onChange={e => setEditForm({ ...editForm, realName: e.target.value })} />
+                                            <label htmlFor="profile-name" className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Display name</label>
+                                            <NeonInput id="profile-name" value={editForm.realName || ''} aria-invalid={invalidField === 'name'}
+                                                aria-describedby={invalidField === 'name' ? 'profile-name-error' : undefined}
+                                                onChange={e => {
+                                                    if (invalidField === 'name') setInvalidField(null);
+                                                    setEditForm({ ...editForm, realName: e.target.value });
+                                                }} />
+                                            {invalidField === 'name' && <p id="profile-name-error" role="alert" className="mt-1 text-sm text-pink-300">Enter your name or nickname.</p>}
                                             <p className="text-[9px] text-zinc-500 mt-1.5 flex items-center gap-1">
                                                 <Lock className="w-3 h-3 text-neon" /> Your first name appears on your card.
                                             </p>
@@ -541,8 +563,14 @@ export const Profile: React.FC = () => {
                                                 onChange={e => setEditForm({ ...editForm, username: sanitizeUsername(e.target.value) })} />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Branch / Major</label>
-                                            <NeonInput value={editForm.branch || ''} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} />
+                                            <label htmlFor="profile-branch" className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Branch / Major</label>
+                                            <NeonInput id="profile-branch" value={editForm.branch || ''} aria-invalid={invalidField === 'branch'}
+                                                aria-describedby={invalidField === 'branch' ? 'profile-branch-error' : undefined}
+                                                onChange={e => {
+                                                    if (invalidField === 'branch') setInvalidField(null);
+                                                    setEditForm({ ...editForm, branch: e.target.value });
+                                                }} />
+                                            {invalidField === 'branch' && <p id="profile-branch-error" role="alert" className="mt-1 text-sm text-pink-300">Enter your field of study.</p>}
                                         </div>
                                         <div>
                                             <label className="text-[10px] text-zinc-500 font-bold block mb-2 uppercase">Year of Study</label>

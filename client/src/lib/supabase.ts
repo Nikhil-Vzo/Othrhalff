@@ -11,8 +11,10 @@ if (!supabaseUrl || !supabaseKey) {
 // Create the Supabase client
 // Fixed storageKey so auth sessions persist even if the URL changes
 // (e.g., switching between supabase.co and jiobase.com proxy)
+export const SUPABASE_AUTH_STORAGE_KEY = 'sb-cthyiegohnvqtepzoqjf-auth-token';
+
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
-    storageKey: 'sb-cthyiegohnvqtepzoqjf-auth-token',
+    storageKey: SUPABASE_AUTH_STORAGE_KEY,
   },
 });

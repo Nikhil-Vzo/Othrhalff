@@ -9,6 +9,7 @@ import { authService } from '../services/auth';
 import { growthEvent } from '../utils/growth';
 import { useAuth } from '../context/AuthContext';
 import { validateEmail } from '../utils/emailSanitizer';
+import { getAuthErrorMessage } from '../lib/authRedirect';
 
 export const Login: React.FC = () => {
   const { currentUser, needsOnboarding, isLoading: isAuthLoading } = useAuth();
@@ -38,21 +39,17 @@ export const Login: React.FC = () => {
     }
   }, [success]);
 
-  // Check for OAuth errors in URL hash
+  // Consume callback errors once, including older links that land here directly.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash;
-      if (hash.includes('error_description=')) {
-        const params = new URLSearchParams(hash.replace('#', '?'));
-        const desc = params.get('error_description');
-        if (desc) setError(decodeURIComponent(desc).replace(/\+/g, ' '));
-      }
+    const message = getAuthErrorMessage(new URL(window.location.href));
+    if (message) {
+      setError(message);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
     }
   }, []);
 
-  // Update suggestions & clear error when email changes
+  // Update suggestions when email changes
   useEffect(() => {
-    if (error) setError(null);
     if (!email.trim()) {
       setSuggestion(null);
       return;
@@ -108,13 +105,13 @@ export const Login: React.FC = () => {
       growthEvent('login_start', 'MagicLink');
       setSuccess(`Magic Link sent to ${finalEmail}! Check your inbox (or spam) to sign in instantly.`);
       setSuggestion(null);
-    } catch (err: any) {
-      console.error('Magic link error:', err);
-      const msg = err.message || '';
-      if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('over_email_send_rate_limit')) {
+    } catch (err) {
+      const failure = err as { status?: number; code?: string; message?: string } | null;
+      if (failure?.status === 429 || failure?.code === 'over_email_send_rate_limit' ||
+          /rate limit|over_email_send_rate_limit/i.test(failure?.message ?? '')) {
         setError('Email rate limit exceeded for magic links. Please sign in using "Continue with Google" or wait a few minutes before trying again.');
       } else {
-        setError(msg || 'Failed to send magic link. Please try again.');
+        setError('We couldn’t send your magic link. Please try again.');
       }
     } finally {
       setIsLoading(false);
@@ -133,9 +130,8 @@ export const Login: React.FC = () => {
     try {
       await authService.signInWithGoogle();
       growthEvent('login_start', 'Google');
-    } catch (err: any) {
-      console.error('Google login error:', err);
-      setError(err.message || 'Failed to initialize Google login. Please try again.');
+    } catch {
+      setError('We couldn’t start Google sign-in. Please try again.');
       setIsLoading(false);
     }
   };
@@ -185,10 +181,10 @@ export const Login: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 animate-fade-in">
+            <div role="alert" className="mb-5 flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 animate-fade-in">
               <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-400" />
               <p className="flex-1 text-sm text-red-300">{error}</p>
-              <button onClick={() => setError(null)} className="text-red-400 transition-colors hover:text-red-300">
+              <button aria-label="Dismiss error" onClick={() => setError(null)} className="text-red-400 transition-colors hover:text-red-300">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -251,7 +247,10 @@ export const Login: React.FC = () => {
                 type="email"
                 placeholder="name@example.com"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={e => {
+                  setEmail(e.target.value);
+                  setError(null);
+                }}
                 required
                 disabled={isLoading}
                 className="h-14 rounded-2xl border-gray-800 bg-[#111522] pl-12 placeholder:text-gray-500 focus:border-neon/80"
