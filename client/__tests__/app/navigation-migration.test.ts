@@ -359,8 +359,10 @@ describe('Notifications.tsx migration (src/views/Notifications.tsx)', () => {
     expect(source).toContain("navigate.push('/matches')");
   });
 
-  it('uses navigate.push() to navigate to chat', () => {
-    expect(source).toContain('navigate.push(`/chat/');
+  it('uses the same chat URL for Next navigation and the recovery link', () => {
+    expect(source).toContain("const url = '/chat/' + chatId");
+    expect(source).toContain('navigate.push(url)');
+    expect(source).toContain('setChatLink(url)');
   });
 
   it('does not use navigate(-1)', () => {

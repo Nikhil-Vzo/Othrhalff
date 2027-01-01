@@ -45,6 +45,8 @@ const Inbox = ({ userId }: { userId: string }) => {
   const requests = useRef(new Map<string, AbortController>());
   const intent = useRef(0);
   const warmed = useRef(false);
+  const recoveryTimer = useRef<ReturnType<typeof setTimeout>>();
+  const [chatLink, setChatLink] = useState<string | null>(null);
   const unread = notifications.filter(n => !n.read).length;
 
   useEffect(() => {
@@ -59,10 +61,25 @@ const Inbox = ({ userId }: { userId: string }) => {
     const active = requests.current;
     return () => {
       intent.current++;
+      clearTimeout(recoveryTimer.current);
       active.forEach(request => request.abort());
       active.clear();
     };
   }, []);
+
+  const openChat = (chatId: string) => {
+    if (!isUuid(chatId)) return;
+    const url = '/chat/' + chatId;
+    const navigation = intent.current;
+    clearTimeout(recoveryTimer.current);
+    setChatLink(null);
+    // The like may already be dismissed when a slow route fails to load.
+    // Keep a normal link available without repeating the Accept request.
+    recoveryTimer.current = setTimeout(() => {
+      if (navigation === intent.current) setChatLink(url);
+    }, 2500);
+    navigate.push(url);
+  };
 
   const findChat = async (sender: string) => {
     if (!isUuid(sender) || sender === userId) return null;
@@ -146,7 +163,7 @@ const Inbox = ({ userId }: { userId: string }) => {
       // The chat is confirmed. Dismiss in the background even after navigation.
       finish(undefined, result.matchId);
       dismissMatchedLike(id);
-      if (navigation === intent.current) navigate.push(`/chat/${result.matchId}`);
+      if (navigation === intent.current) openChat(result.matchId);
     } catch {
       const message = action === 'ignore' ? 'Couldn’t dismiss this like. Try again.'
         : action === 'profile' ? 'Couldn’t load this profile. Try again.'
@@ -165,7 +182,7 @@ const Inbox = ({ userId }: { userId: string }) => {
       <button disabled={!!active} onClick={() => {
         intent.current++;
         dismissMatchedLike(notif.id);
-        navigate.push(`/chat/${existing}`);
+        openChat(existing);
       }} className="w-full flex items-center justify-center gap-2 min-h-11 rounded-xl bg-pink-400 text-black text-sm font-bold hover:bg-pink-300 active:scale-95 transition disabled:opacity-60">
         <MessageCircle className="w-4 h-4" /> Open chat
       </button>
@@ -204,7 +221,7 @@ const Inbox = ({ userId }: { userId: string }) => {
     const navigation = ++intent.current;
     void markAsRead(notif.id);
     if (isUuid(notif.matchedChatId)) {
-      navigate.push(`/chat/${notif.matchedChatId}`);
+      openChat(notif.matchedChatId);
       return;
     }
     if (!notif.fromUserId) {
@@ -213,7 +230,10 @@ const Inbox = ({ userId }: { userId: string }) => {
     }
     try {
       const chatId = await findChat(notif.fromUserId);
-      if (navigation === intent.current) navigate.push(chatId ? `/chat/${chatId}` : '/matches');
+      if (navigation === intent.current) {
+        if (isUuid(chatId)) openChat(chatId);
+        else navigate.push('/matches');
+      }
     } catch {
       if (navigation === intent.current) navigate.push('/matches');
     }
@@ -243,6 +263,12 @@ const Inbox = ({ userId }: { userId: string }) => {
 
       {/* List */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3 pb-24 md:pb-4">
+        {chatLink && (
+          <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-2 text-sm text-gray-300">
+            Chat taking a while?
+            <a href={chatLink} className="inline-flex min-h-11 items-center font-bold text-pink-300">Open chat directly</a>
+          </div>
+        )}
         {loadFailed && !loading && (
           <div role="alert" className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 text-sm text-gray-200">
             Couldn’t refresh notifications.

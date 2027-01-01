@@ -467,7 +467,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
       />
-      <PushNotificationModal />
+      {!isDiscoverMatchmaking && !isCallActive && !incomingCall && !outgoingCall &&
+        pathname !== '/notifications' && pathname !== '/matches' && !pathname.startsWith('/chat/') &&
+        <PushNotificationModal />}
       <FloatingMusicMiniPlayer />
     </div>
   );

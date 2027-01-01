@@ -282,6 +282,20 @@ test('slow cleanup cannot delay a confirmed chat', async () => {
   expect(button('Open chat')).toBeEnabled();
 });
 
+test('a stalled navigation keeps a direct link even after dismissing the accepted like', async () => {
+  jest.useFakeTimers();
+  mount();
+  const control = await screen.findByText('Accept');
+  await act(async () => { fireEvent.click(control); });
+  expect(mockPush).toHaveBeenCalledWith('/chat/' + chat);
+  list.mockResolvedValue({ data: [] });
+  expect(screen.queryByRole('link', { name: 'Open chat directly' })).toBeNull();
+  await act(async () => { jest.advanceTimersByTime(2500); });
+  expect(screen.queryByText('Accept')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Open chat directly' })).toHaveAttribute('href', '/chat/' + chat);
+  expect(accept).toHaveBeenCalledTimes(1);
+});
+
 test('a slow preview does not block other likes or take over a newer preview', async () => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   HTMLDialogElement.prototype.close = function () { this.open = false; };

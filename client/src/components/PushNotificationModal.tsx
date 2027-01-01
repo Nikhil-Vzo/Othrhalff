@@ -16,7 +16,7 @@ export const PushNotificationModal: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!currentUser || typeof window === 'undefined') return;
+    if (isOpen || !currentUser || typeof window === 'undefined') return;
 
     // 1. Check if browser supports push
     if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
@@ -31,13 +31,21 @@ export const PushNotificationModal: React.FC = () => {
     const cooldown = localStorage.getItem(PUSH_COOLDOWN_KEY);
     if (cooldown && Date.now() < parseInt(cooldown, 10)) return;
 
-    // Show modal after 2 seconds on mount
-    const timer = setTimeout(() => {
-      setIsOpen(true);
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [currentUser]);
+    // Never cover a swipe or steal the next tap in a run of decisions.
+    let timer: ReturnType<typeof setTimeout>;
+    const defer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setIsOpen(true), 8000);
+    };
+    defer();
+    window.addEventListener('pointerdown', defer, true);
+    window.addEventListener('keydown', defer, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', defer, true);
+      window.removeEventListener('keydown', defer, true);
+    };
+  }, [currentUser?.id, isOpen]);
 
   const handleDismiss = (neverAgain = false) => {
     setIsOpen(false);
