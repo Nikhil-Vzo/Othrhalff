@@ -63,7 +63,13 @@ export const Discover: React.FC = () => {
 
   // Like State
   const [hasLiked, setHasLiked] = useState(false);
+  const [sendingLike, setSendingLike] = useState(false);
   const [partnerLiked, setPartnerLiked] = useState(false);
+  const [likeFailed, setLikeFailed] = useState(false);
+  const [matchFailed, setMatchFailed] = useState(false);
+  const [matchAttempt, setMatchAttempt] = useState(0);
+  const [confirmedChat, setConfirmedChat] = useState<string | null>(null);
+  const savedLike = useRef<string | null>(null);
 
   // Recent skipped partners to avoid immediate re-matching
   const recentSkippedPartnersRef = useRef<Map<string, number>>(new Map());
@@ -147,7 +153,7 @@ export const Discover: React.FC = () => {
       return;
     }
     try {
-      ch.send({
+      return ch.send({
         type: 'broadcast',
         event,
         payload
@@ -178,6 +184,13 @@ export const Discover: React.FC = () => {
 
   // Cleanup helper (Idempotent)
   const cleanupAndResetState = useCallback((nextState: DiscoverState = 'SEARCHING') => {
+    callInfoRef.current = null;
+    savedLike.current = null;
+    setSendingLike(false);
+    setLikeFailed(false);
+    setMatchFailed(false);
+    setConfirmedChat(null);
+    setMatchAttempt(0);
     setHasLiked(false);
     setPartnerLiked(false);
     setCallInfo(null);
@@ -193,52 +206,94 @@ export const Discover: React.FC = () => {
     if (callInfoRef.current) {
       const partnerId = callInfoRef.current.partnerId;
       recentSkippedPartnersRef.current.set(partnerId, Date.now() + 25000); // Avoid for 25s
-      safeBroadcast('SKIP', { targetId: partnerId });
+      safeBroadcast('SKIP', { targetId: partnerId, senderId: currentUser?.id, channelName: callInfoRef.current.channelName });
     }
     cleanupAndResetState('SEARCHING');
-  }, [cleanupAndResetState, safeBroadcast]);
+  }, [cleanupAndResetState, safeBroadcast, currentUser?.id]);
 
-  // Like partner
-  const handleLike = useCallback(async () => {
-    if (hasLiked || !callInfoRef.current || !currentUser) return;
-    setHasLiked(true);
+  // A broadcast signals interest only. A persisted chat is the sole source
+  // of truth for the match screen, for either order of the two likes.
+  const handleLike = async () => {
+    const call = callInfoRef.current;
+    if (hasLiked || sendingLike || !call || !currentUser || isPartnerDisconnected) return;
+    setSendingLike(true);
+    setLikeFailed(false);
+    const status = await safeBroadcast('LIKE', {
+      targetId: call.partnerId, senderId: currentUser.id, channelName: call.channelName
+    });
+    if (callInfoRef.current === call) {
+      setSendingLike(false);
+      setHasLiked(status === 'ok');
+      setLikeFailed(status !== 'ok');
+    }
+  };
 
-    safeBroadcast('LIKE', { targetId: callInfoRef.current.partnerId });
+  const viewerId = currentUser?.id;
+  useEffect(() => {
+    if (!hasLiked || !partnerLiked || !viewerId || !callInfo || isPartnerDisconnected || state !== 'CONNECTED') return;
+    const { partnerId, channelName } = callInfo;
+    if (!partnerId || partnerId === viewerId) return;
+    const key = JSON.stringify([viewerId, partnerId, channelName]);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const { signal } = controller;
+    let stopped = false;
+    setMatchFailed(false);
 
-    if (partnerLiked) {
-      setState('MATCHED');
+    async function confirm() {
       try {
-        await supabase.from('swipes').upsert({
-          liker_id: currentUser.id,
-          target_id: callInfoRef.current.partnerId,
-          action: 'like',
-          created_at: new Date().toISOString()
-        }, { onConflict: 'liker_id, target_id' });
-      } catch (err) {
-        console.warn('Error saving mutual match:', err);
+        // Repeat the signal in case the peer's connection opened after our tap.
+        safeBroadcast('LIKE', { targetId: partnerId, senderId: viewerId, channelName });
+        if (savedLike.current !== key) {
+          const { error } = await supabase.from('swipes').upsert({
+            liker_id: viewerId, target_id: partnerId, action: 'like'
+          }, { onConflict: 'liker_id,target_id' }).abortSignal(signal);
+          if (error) throw error;
+          if (stopped || callInfoRef.current !== callInfo) return;
+          savedLike.current = key;
+        }
+        // Both devices write their own like. The first writer may have to
+        // wait briefly for the other transaction to create the match.
+        for (const delay of [0, 250, 650, 1350, 2500]) {
+          if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+          if (stopped || callInfoRef.current !== callInfo) return;
+          if (signal.aborted) break;
+          const { data, error } = await supabase.from('matches').select('id')
+            .or(`and(user_a.eq.${viewerId},user_b.eq.${partnerId}),and(user_a.eq.${partnerId},user_b.eq.${viewerId})`)
+            .order('id').limit(1).abortSignal(signal);
+          if (error) throw error;
+          if (stopped || callInfoRef.current !== callInfo) return;
+          if (data?.[0]?.id) {
+            setConfirmedChat(data[0].id);
+            setState('MATCHED');
+            return;
+          }
+        }
+        if (!stopped) setMatchFailed(true);
+      } catch {
+        if (!stopped && callInfoRef.current === callInfo) setMatchFailed(true);
+      } finally {
+        clearTimeout(timeout);
       }
     }
-  }, [hasLiked, partnerLiked, currentUser, safeBroadcast]);
 
-  // Mutual match reaction
-  useEffect(() => {
-    if (hasLiked && partnerLiked && state === 'CONNECTED' && currentUser && callInfoRef.current) {
-      setState('MATCHED');
-      const partnerId = callInfoRef.current.partnerId;
-      (async () => {
-        try {
-          await supabase.from('swipes').upsert({
-            liker_id: currentUser.id,
-            target_id: partnerId,
-            action: 'like',
-            created_at: new Date().toISOString()
-          }, { onConflict: 'liker_id, target_id' });
-        } catch (err) {
-          console.warn('Error saving mutual swipe:', err);
-        }
-      })();
-    }
-  }, [hasLiked, partnerLiked, state, currentUser]);
+    void confirm();
+    return () => {
+      stopped = true;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [hasLiked, partnerLiked, viewerId, callInfo, isPartnerDisconnected, state, matchAttempt, safeBroadcast]);
+
+  const matchStatus = !isPartnerDisconnected && (likeFailed || (hasLiked && partnerLiked)) ? (
+    <div className="flex items-center justify-center gap-3 bg-zinc-950/95 px-4 py-2 text-sm text-white" role="status">
+      {likeFailed ? 'Couldn’t send your like.' : matchFailed ? 'Couldn’t confirm your match.' : 'Confirming your match…'}
+      {(likeFailed || matchFailed) && (
+        <button className="min-h-10 font-semibold text-pink-300"
+          onClick={likeFailed ? handleLike : () => setMatchAttempt(n => n + 1)}>Retry</button>
+      )}
+    </div>
+  ) : null;
 
   // Send text message
   const myTypingTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -259,25 +314,23 @@ export const Discover: React.FC = () => {
     setMessages(prev => [...prev, newMessage]);
     if (textToSend === undefined) setChatInput('');
 
-    safeBroadcast('CHAT_MESSAGE', {
-      targetId: callInfoRef.current.partnerId,
-      message: newMessage
-    });
-
-    safeBroadcast('TYPING_STOP', { targetId: callInfoRef.current.partnerId });
+    const recipient = {
+      targetId: callInfoRef.current.partnerId, senderId: currentUser.id, channelName: callInfoRef.current.channelName
+    };
+    safeBroadcast('CHAT_MESSAGE', { ...recipient, message: newMessage });
+    safeBroadcast('TYPING_STOP', recipient);
   }, [chatInput, currentUser, isPartnerDisconnected, safeBroadcast]);
 
   const handleTyping = (e: React.ChangeEvent<HTMLInputElement>) => {
     setChatInput(e.target.value);
-    if (!callInfoRef.current) return;
-
-    safeBroadcast('TYPING_START', { targetId: callInfoRef.current.partnerId });
+    const call = callInfoRef.current;
+    if (!call || !currentUser) return;
+    const recipient = { targetId: call.partnerId, senderId: currentUser.id, channelName: call.channelName };
+    safeBroadcast('TYPING_START', recipient);
 
     if (myTypingTimerRef.current) clearTimeout(myTypingTimerRef.current);
     myTypingTimerRef.current = setTimeout(() => {
-      if (callInfoRef.current) {
-        safeBroadcast('TYPING_STOP', { targetId: callInfoRef.current.partnerId });
-      }
+      if (callInfoRef.current === call) safeBroadcast('TYPING_STOP', recipient);
     }, 1500);
   };
 
@@ -330,6 +383,7 @@ export const Discover: React.FC = () => {
       if (!isPolling || stateRef.current !== 'SEARCHING') return;
       try {
         const { data: { session } } = await supabase.auth.getSession();
+        if (!isPolling || stateRef.current !== 'SEARCHING') return;
         const res = await fetch(`${apiUrl}/api/matchmaking/queue`, {
           method: 'POST',
           headers: {
@@ -347,6 +401,7 @@ export const Discover: React.FC = () => {
           })
         });
 
+        if (!isPolling || stateRef.current !== 'SEARCHING') return;
         // Auth expired — stop the radar instead of spinning forever.
         if (res.status === 401 || res.status === 403) {
           console.warn('[Matchmaking] Auth rejected, stopping search.');
@@ -361,7 +416,7 @@ export const Discover: React.FC = () => {
           delay = Math.min(Math.max(delay, 2000) * 2, 5000);
         } else if (res.ok) {
           const data = await res.json();
-          if (data.status === 'MATCHED' && stateRef.current === 'SEARCHING') {
+          if (isPolling && data.status === 'MATCHED' && stateRef.current === 'SEARCHING') {
             console.log('[Matchmaking] Server matched partner:', data.partnerName);
             setCallInfo({
               appId: data.appId || '',
@@ -474,15 +529,19 @@ export const Discover: React.FC = () => {
     });
 
     // Chat & In-Call Interaction Broadcasts
+    const isCurrentPartner = (payload: { targetId: string; senderId: string; channelName: string }) =>
+      stateRef.current === 'CONNECTED' && !!callInfoRef.current && payload?.targetId === currentUser.id &&
+      payload.senderId === callInfoRef.current.partnerId && payload.channelName === callInfoRef.current.channelName;
+
     newChannel.on('broadcast', { event: 'CHAT_MESSAGE' }, ({ payload }) => {
-      if (payload.targetId === currentUser.id && stateRef.current === 'CONNECTED') {
+      if (isCurrentPartner(payload) && payload.message?.senderId === payload.senderId) {
         setMessages(prev => [...prev, payload.message]);
         setIsPartnerTyping(false);
       }
     });
 
     newChannel.on('broadcast', { event: 'TYPING_START' }, ({ payload }) => {
-      if (payload.targetId === currentUser.id && stateRef.current === 'CONNECTED') {
+      if (isCurrentPartner(payload)) {
         setIsPartnerTyping(true);
         if (partnerTypingTimerRef.current) clearTimeout(partnerTypingTimerRef.current);
         partnerTypingTimerRef.current = setTimeout(() => setIsPartnerTyping(false), 2500);
@@ -490,19 +549,20 @@ export const Discover: React.FC = () => {
     });
 
     newChannel.on('broadcast', { event: 'TYPING_STOP' }, ({ payload }) => {
-      if (payload.targetId === currentUser.id && stateRef.current === 'CONNECTED') {
+      if (isCurrentPartner(payload)) {
         setIsPartnerTyping(false);
       }
     });
 
     newChannel.on('broadcast', { event: 'SKIP' }, ({ payload }) => {
-      if (payload.targetId === currentUser.id && stateRef.current === 'CONNECTED') {
+      if (isCurrentPartner(payload)) {
+        const previous = callInfoRef.current;
         setIsPartnerDisconnected(true);
         if (callInfoRef.current?.partnerId) {
           recentSkippedPartnersRef.current.set(callInfoRef.current.partnerId, Date.now() + 25000);
         }
         setTimeout(() => {
-          if (stateRef.current === 'CONNECTED') {
+          if (stateRef.current === 'CONNECTED' && callInfoRef.current === previous) {
             cleanupAndResetState('SEARCHING');
           }
         }, 1200);
@@ -510,7 +570,7 @@ export const Discover: React.FC = () => {
     });
 
     newChannel.on('broadcast', { event: 'LIKE' }, ({ payload }) => {
-      if (payload.targetId === currentUser.id && stateRef.current === 'CONNECTED') {
+      if (isCurrentPartner(payload)) {
         setPartnerLiked(true);
       }
     });
@@ -751,7 +811,7 @@ export const Discover: React.FC = () => {
   // =========================================================================
   // RENDER: MATCHED CELEBRATION MODAL
   // =========================================================================
-  if (state === 'MATCHED' && callInfo) {
+  if (state === 'MATCHED' && callInfo && confirmedChat) {
     return (
       <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex flex-col items-center justify-center p-6 text-center select-none animate-in fade-in zoom-in-95 duration-300">
         <div className="relative mb-6">
@@ -765,15 +825,15 @@ export const Discover: React.FC = () => {
           It's a <span className="bg-clip-text text-transparent bg-gradient-to-r from-neon to-pink-400">Match!</span>
         </h1>
         <p className="text-gray-300 text-sm max-w-sm mb-8">
-          You and <span className="text-white font-bold">{callInfo.partnerName}</span> liked each other! You can now chat permanently in your matches.
+          You and <span className="text-white font-bold">{callInfo.partnerName}</span> liked each other! Your chat is ready.
         </p>
 
         <div className="flex flex-col gap-3 w-full max-w-xs">
           <button
-            onClick={() => router.push('/matches')}
+            onClick={() => router.push('/chat/' + confirmedChat)}
             className="w-full py-4 bg-gradient-to-r from-neon to-pink-600 text-white font-extrabold rounded-full uppercase tracking-wider text-xs shadow-lg shadow-neon/30 hover:scale-105 active:scale-95 transition-all"
           >
-            Go to Messages
+            Open chat
           </button>
           <button
             onClick={() => cleanupAndResetState('SEARCHING')}
@@ -826,6 +886,7 @@ export const Discover: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleLike}
+              disabled={sendingLike || hasLiked || isPartnerDisconnected}
               className={`w-9 h-9 md:w-10 md:h-10 rounded-full border flex items-center justify-center transition-all ${hasLiked
                 ? 'bg-neon border-neon text-white shadow-lg shadow-neon/40'
                 : 'bg-black/60 border-white/10 text-gray-400 hover:text-white'
@@ -846,10 +907,11 @@ export const Discover: React.FC = () => {
           </div>
         </div>
 
+        {matchStatus}
         {/* Mutual Like Floating Banner */}
         {partnerLiked && !hasLiked && (
           <div className="w-full bg-neon/15 border-b border-neon/30 py-1.5 px-4 text-center text-xs text-neon font-bold flex items-center justify-center gap-1.5 animate-pulse">
-            <Heart className="w-3.5 h-3.5 fill-current" /> Partner liked you! Tap ❤️ to match permanently.
+            <Heart className="w-3.5 h-3.5 fill-current" /> Your partner liked you. Tap the heart to match.
           </div>
         )}
 
@@ -954,14 +1016,14 @@ export const Discover: React.FC = () => {
           appId={callInfo.appId}
           channelName={callInfo.channelName}
           token={callInfo.token}
-          onLeave={() => setState('IDLE')}
+          onLeave={() => cleanupAndResetState('IDLE')}
           onPartnerDisconnect={() => {
             setIsPartnerDisconnected(true);
             if (callInfoRef.current?.partnerId) {
               recentSkippedPartnersRef.current.set(callInfoRef.current.partnerId, Date.now() + 25000);
             }
             setTimeout(() => {
-              cleanupAndResetState('SEARCHING');
+              if (stateRef.current === 'CONNECTED' && callInfoRef.current === callInfo) cleanupAndResetState('SEARCHING');
             }, 1000);
           }}
           partnerName={callInfo.partnerName}
@@ -980,6 +1042,7 @@ export const Discover: React.FC = () => {
               </button>
               <button
                 onClick={handleLike}
+                disabled={sendingLike || hasLiked || isPartnerDisconnected}
                 className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-all shrink-0 ${hasLiked
                   ? 'bg-neon shadow-[0_0_25px_rgba(255,0,127,0.8)] scale-105'
                   : 'bg-black/60 border border-white/10 hover:bg-neon/30'
@@ -1000,6 +1063,7 @@ export const Discover: React.FC = () => {
           </div>
         )}
 
+        {matchStatus && <div className="absolute inset-x-0 top-20 z-[140]">{matchStatus}</div>}
         {partnerLiked && !hasLiked && !isPartnerDisconnected && (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 bg-black/60 backdrop-blur-md px-6 py-2 rounded-full border border-neon/30 z-[120]">
             <span className="text-neon font-bold text-xs flex items-center gap-2">

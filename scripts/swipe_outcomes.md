@@ -8,7 +8,7 @@ The prevention migration is independent of the optional history repair. It perfo
 - A new one-sided like creates at most one pending unread like alert. Pass creates no alert. Retrying a like does not create another alert or reopen a previously removed match.
 - A reciprocal like creates a sorted match and two match alerts in the same transaction. The first like remains available for the client to dismiss. Existing matches in either direction are preserved.
 - The server endpoint uses a service-only RPC to check the incoming like and return a confirmed chat ID. Missing or withdrawn likes and blocked pairs fail closed. Ignore still dismisses the notification without changing the swipe.
-- The browser currently writes swipes directly. It gets the trigger protections but does not call the service-only RPC. Check the service worker API origin before testing background Accept. The current worker routes to a testing host.
+- The feed writes swipes directly. The notification inbox sends Accept through the authenticated `POST /api/accept-match` route, which calls the service-only RPC. An existing match opens its chat without replaying a swipe. Ignore dismisses the request without sending a pass. Check the service worker API origin before testing background Accept.
 
 ## Local verification
 

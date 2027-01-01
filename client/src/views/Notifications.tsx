@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useRouter as useNavigate } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications, type NotificationItem } from '../context/NotificationContext';
@@ -8,6 +8,7 @@ import { Bell, Heart, MessageCircle, Zap, Check, X, Loader2 } from 'lucide-react
 import { supabase } from '../lib/supabase';
 import { ProfilePreviewModal, type ProfileData } from '../components/ProfilePreviewModal';
 import { formatMessageSnippet } from '../utils/messagePreview';
+import { isUuid } from '../utils/realtime';
 
 // Relative time formatter for notifications
 function formatNotificationTime(timestamp: number): string {
@@ -23,47 +24,98 @@ function formatNotificationTime(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
+type Action = 'accept' | 'ignore' | 'profile';
+type ActionState = { pending?: Action; slow?: boolean; error?: string; chatId?: string };
+
+const actionKey = (notif: NotificationItem) => notif.fromUserId || notif.id;
+const apiUrl = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_SERVER_URL || 'https://testing-of.onrender.com').trim().replace(/\/+$/, '');
+
 export const Notifications: React.FC = () => {
   const { currentUser } = useAuth();
+  // Unmount the previous inbox, including its preview and any in-flight actions.
+  return currentUser ? <Inbox key={currentUser.id} userId={currentUser.id} /> : null;
+};
+
+const Inbox = ({ userId }: { userId: string }) => {
   const { notifications, loading, loadFailed, fetchNotifications, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
   const navigate = useNavigate();
-  const [pending, setPending] = useState<{ id: string; action: 'accept' | 'ignore' | 'profile' } | null>(null);
-  const [failure, setFailure] = useState<{ id: string; message: string } | null>(null);
-  const [preview, setPreview] = useState<{ profile: ProfileData; notification: NotificationItem } | null>(null);
-  const busy = useRef(false);
+  const [states, setStates] = useState<Record<string, ActionState>>({});
+  const [preview, setPreview] = useState<{ profile: ProfileData; id: string } | null>(null);
+  const selected = preview && notifications.find(n => n.id === preview.id && n.fromUserId === preview.profile.id);
+  const requests = useRef(new Map<string, AbortController>());
+  const intent = useRef(0);
+  const warmed = useRef(false);
   const unread = notifications.filter(n => !n.read).length;
 
+  useEffect(() => {
+    // Wake a sleeping API while the student reads the request, without sending credentials.
+    if (warmed.current || !notifications.some(n => n.type === 'like' && !n.matchedChatId &&
+      isUuid(n.fromUserId) && n.fromUserId !== userId)) return;
+    warmed.current = true;
+    void fetch(`${apiUrl}/api/health`, { cache: 'no-store' }).catch(() => {});
+  }, [notifications, userId]);
+
+  useEffect(() => {
+    const active = requests.current;
+    return () => {
+      intent.current++;
+      active.forEach(request => request.abort());
+      active.clear();
+    };
+  }, []);
+
   const findChat = async (sender: string) => {
-    if (!currentUser) return null;
+    if (!isUuid(sender) || sender === userId) return null;
     const { data, error } = await supabase.from('matches').select('id')
-      .or(`and(user_a.eq.${sender},user_b.eq.${currentUser.id}),and(user_a.eq.${currentUser.id},user_b.eq.${sender})`)
+      .or(`and(user_a.eq.${sender},user_b.eq.${userId}),and(user_a.eq.${userId},user_b.eq.${sender})`)
       .limit(1);
     if (error) throw error;
     return data?.[0]?.id ?? null;
   };
 
-  const respond = async (notif: NotificationItem, action: 'accept' | 'ignore' | 'profile') => {
-    if (busy.current || !currentUser) return;
-    busy.current = true;
+  const dismissMatchedLike = (id: string) => {
+    void deleteNotification(id).catch(() => console.warn('Could not dismiss matched like'));
+    setPreview(prev => prev?.id === id ? null : prev);
+  };
+
+  const respond = async (notif: NotificationItem, action: Action) => {
+    const key = actionKey(notif);
+    // A sender can have duplicate rows and two sets of buttons in the preview.
+    if (requests.current.has(key)) return;
     const { id, fromUserId: sender } = notif;
-    setPending({ id, action });
-    setFailure(null);
+    const controller = new AbortController();
+    const { signal } = controller;
+    requests.current.set(key, controller);
+    const navigation = action === 'ignore' ? null : ++intent.current;
+    setStates(prev => ({ ...prev, [key]: { pending: action } }));
+    const finish = (error?: string, chatId?: string) => {
+      if (requests.current.get(key) !== controller) return;
+      requests.current.delete(key);
+      setStates(prev => ({ ...prev, [key]: { error, chatId } }));
+    };
+    const slow = action === 'accept' ? setTimeout(() => {
+      setStates(prev => ({ ...prev, [key]: { pending: action, slow: true } }));
+    }, 3000) : undefined;
+    const timer = setTimeout(() => {
+      controller.abort();
+      finish('This is taking too long. Try again.');
+    }, action === 'accept' ? 40000 : 15000);
+    const stopTimers = () => { clearTimeout(timer); clearTimeout(slow); };
+    signal.addEventListener('abort', stopTimers, { once: true });
     try {
       if (action === 'ignore') {
-        await deleteNotification(id);
-        setPreview(null);
+        await deleteNotification(id, signal);
+        if (!signal.aborted) setPreview(prev => prev?.id === id ? null : prev);
         return;
       }
-      if (!sender) {
-        setFailure({ id, message: 'This profile is no longer available.' });
-        return;
-      }
+      if (!isUuid(sender) || sender === userId) return finish('This profile is no longer available.');
       if (action === 'profile') {
         const { data, error } = await supabase.from('profiles')
           .select('id, anonymous_id, avatar, university, year, branch, bio, interests, is_verified')
-          .eq('id', sender).single();
-        if (error || !data) throw error || new Error('Missing profile');
-        setPreview({ notification: notif, profile: {
+          .eq('id', sender).abortSignal(signal).single();
+        if (signal.aborted || navigation !== intent.current) return;
+        if (error || data?.id !== sender) throw error || new Error('Missing profile');
+        setPreview({ id, profile: {
           id: data.id, anonymousId: data.anonymous_id, avatar: data.avatar,
           university: data.university, year: data.year, branch: data.branch,
           bio: data.bio, interests: data.interests || [], isVerified: data.is_verified
@@ -72,81 +124,98 @@ export const Notifications: React.FC = () => {
         return;
       }
 
-      let chatId = await findChat(sender);
-      if (!chatId) {
-        // Replaying a like triggers fresh notifications, even on an UPDATE.
-        const { data, error } = await supabase.from('swipes').select('action')
-          .eq('liker_id', currentUser.id).eq('target_id', sender).maybeSingle();
-        if (error) throw error;
-        if (data?.action !== 'like') {
-          const result = await supabase.from('swipes').upsert({
-            liker_id: currentUser.id, target_id: sender, action: 'like'
-          }, { onConflict: 'liker_id,target_id' });
-          if (result.error) throw result.error;
-        }
-        // Match creation runs inside the swipe transaction. Confirm before dismissing.
-        chatId = await findChat(sender);
+      // The authenticated endpoint checks the incoming like, blocks and existing
+      // matches together. A stale notification must never send an outgoing like.
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (signal.aborted) return;
+      if (error || !session?.access_token || session.user.id !== userId) {
+        return finish('Your session changed. Sign in again to accept this like.');
       }
-      if (!chatId) {
-        setFailure({ id, message: 'No match yet. Your like is saved. Tap Accept to check again.' });
-        return;
-      }
-      // A cleanup failure should never block access to a confirmed chat.
-      await deleteNotification(id).catch(() => console.warn('Could not dismiss matched like'));
-      setPreview(null);
-      navigate.push(`/chat/${chatId}`);
+      const response = await fetch(`${apiUrl}/api/accept-match`, {
+        method: 'POST', signal,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ myId: userId, targetId: sender })
+      });
+      if (signal.aborted) return;
+      if (response.status === 403) return finish('This like is no longer available. Tap Ignore to dismiss it.');
+      if (response.status === 401) return finish('Your session expired. Sign in again to accept this like.');
+      if (!response.ok) throw new Error('Match not confirmed');
+      const result = await response.json();
+      if (signal.aborted) return;
+      if (result?.success !== true || !isUuid(result?.matchId)) throw new Error('Missing chat');
+      // The chat is confirmed. Dismiss in the background even after navigation.
+      finish(undefined, result.matchId);
+      dismissMatchedLike(id);
+      if (navigation === intent.current) navigate.push(`/chat/${result.matchId}`);
     } catch {
       const message = action === 'ignore' ? 'Couldn’t dismiss this like. Try again.'
         : action === 'profile' ? 'Couldn’t load this profile. Try again.'
         : 'Couldn’t confirm the match. Tap Accept to retry.';
-      setFailure({ id, message });
+      finish(message);
     } finally {
-      busy.current = false;
-      setPending(null);
+      stopTimers();
+      finish();
     }
   };
 
   const actions = (notif: NotificationItem) => {
-    const active = pending?.id === notif.id ? pending.action : null;
+    const { pending: active, error, slow, chatId } = states[actionKey(notif)] || {};
+    const existing = notif.matchedChatId || chatId;
+    if (isUuid(existing)) return (
+      <button disabled={!!active} onClick={() => {
+        intent.current++;
+        dismissMatchedLike(notif.id);
+        navigate.push(`/chat/${existing}`);
+      }} className="w-full flex items-center justify-center gap-2 min-h-11 rounded-xl bg-pink-400 text-black text-sm font-bold hover:bg-pink-300 active:scale-95 transition disabled:opacity-60">
+        <MessageCircle className="w-4 h-4" /> Open chat
+      </button>
+    );
     return (
       <div className="space-y-2">
         <div className="flex gap-2">
-          <button onClick={() => respond(notif, 'accept')} disabled={!!pending || !notif.fromUserId}
+          <button onClick={() => respond(notif, 'accept')} disabled={!!active || !isUuid(notif.fromUserId) || notif.fromUserId === userId}
             aria-busy={active === 'accept'}
             className="flex-1 flex items-center justify-center gap-1.5 min-h-11 rounded-xl bg-pink-400 text-black text-sm font-bold hover:bg-pink-300 active:scale-95 transition disabled:opacity-60">
             {active === 'accept' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             Accept
           </button>
-          <button onClick={() => respond(notif, 'ignore')} disabled={!!pending}
+          <button onClick={() => respond(notif, 'ignore')} disabled={!!active}
             aria-busy={active === 'ignore'}
             className="flex-1 flex items-center justify-center gap-1.5 min-h-11 rounded-xl border border-white/15 text-gray-200 text-sm font-semibold hover:bg-white/10 active:scale-95 transition disabled:opacity-60">
             {active === 'ignore' ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
             Ignore
           </button>
         </div>
-        {failure?.id === notif.id && <p role="alert" className="text-sm text-rose-300">{failure.message}</p>}
+        {slow && <p role="status" className="text-sm text-gray-300">Still confirming your match…</p>}
+        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       </div>
     );
   };
 
-  const handleSystemClick = async (notif: NotificationItem) => {
-    await markAsRead(notif.id);
+  const handleSystemClick = (notif: NotificationItem) => {
+    intent.current++;
+    void markAsRead(notif.id);
     if (notif.actionUrl) {
       navigate.push(notif.actionUrl);
     }
   };
 
   const handleMessageClick = async (notif: NotificationItem) => {
+    const navigation = ++intent.current;
+    void markAsRead(notif.id);
+    if (isUuid(notif.matchedChatId)) {
+      navigate.push(`/chat/${notif.matchedChatId}`);
+      return;
+    }
     if (!notif.fromUserId) {
       navigate.push('/matches');
       return;
     }
     try {
       const chatId = await findChat(notif.fromUserId);
-      void markAsRead(notif.id);
-      navigate.push(chatId ? `/chat/${chatId}` : '/matches');
+      if (navigation === intent.current) navigate.push(chatId ? `/chat/${chatId}` : '/matches');
     } catch {
-      navigate.push('/matches');
+      if (navigation === intent.current) navigate.push('/matches');
     }
   };
 
@@ -188,7 +257,10 @@ export const Notifications: React.FC = () => {
             <p>All caught up!</p>
           </div>
         ) : (
-          notifications.map(notif => (
+          notifications.map(notif => {
+            const pending = states[actionKey(notif)]?.pending;
+            const available = isUuid(notif.fromUserId) && notif.fromUserId !== userId;
+            return (
             <div
               key={notif.id}
               onClick={() => {
@@ -215,7 +287,7 @@ export const Notifications: React.FC = () => {
               <div className="flex items-start gap-4">
                 {/* Avatar / Icon */}
                 {notif.type === 'like' ? (
-                  <button disabled={!!pending || !notif.fromUserId} onClick={() => respond(notif, 'profile')}
+                  <button disabled={!!pending || !available} onClick={() => respond(notif, 'profile')}
                     aria-label="Preview profile" className="shrink-0 rounded-full border border-pink-400/50 h-12 w-12 overflow-hidden grid place-items-center text-pink-400">
                     {notif.fromUser?.avatar ? <img src={notif.fromUser.avatar} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : <Heart />}
                   </button>
@@ -238,11 +310,11 @@ export const Notifications: React.FC = () => {
                         {notif.title}
                       </h4>
                       {notif.type === 'like' && (
-                        <button onClick={() => respond(notif, 'profile')} disabled={!!pending || !notif.fromUserId}
-                          aria-busy={pending?.id === notif.id && pending.action === 'profile'}
+                        <button onClick={() => respond(notif, 'profile')} disabled={!!pending || !available}
+                          aria-busy={pending === 'profile'}
                           className="text-left text-sm text-pink-300 hover:underline min-h-11 disabled:opacity-60">
                           {notif.fromUser?.anonymousId && <span className="block text-xs text-gray-400 break-all">{notif.fromUser.anonymousId}</span>}
-                          {!notif.fromUserId ? 'Profile unavailable' : pending?.id === notif.id && pending.action === 'profile' ? 'Loading…' : 'View profile'}
+                          {!available ? 'Profile unavailable' : pending === 'profile' ? 'Loading…' : 'View profile'}
                         </button>
                       )}
                     </div>
@@ -255,13 +327,13 @@ export const Notifications: React.FC = () => {
               </div>
               {notif.type === 'like' && <div className="mt-3">{actions(notif)}</div>}
             </div>
-          ))
+          )})
         )}
       </div>
 
-      {preview && (
+      {preview && selected && (
         <ProfilePreviewModal profile={preview.profile} onClose={() => setPreview(null)}>
-          {actions(preview.notification)}
+          {actions(selected)}
         </ProfilePreviewModal>
       )}
     </div>

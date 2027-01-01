@@ -243,17 +243,23 @@ describe('blockService', () => {
       );
     });
 
-    it('returns false for both if not logged in', async () => {
+    it('requires a signed-in account before declaring a conversation unblocked', async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
-      const result = await checkBlockStatus(TARGET_USER_ID);
-      expect(result).toEqual({ isBlocked: false, isBlockedBy: false });
+      await expect(checkBlockStatus(TARGET_USER_ID)).rejects.toThrow('Sign in');
+      expect(mockOr).not.toHaveBeenCalled();
     });
 
-    it('returns false for both and logs error if query fails', async () => {
+    it('treats a failed block check as unverified', async () => {
       mockOr.mockResolvedValue({ data: null, error: new Error('Status check error') });
-      const result = await checkBlockStatus(TARGET_USER_ID);
-      expect(result).toEqual({ isBlocked: false, isBlockedBy: false });
-      expect(console.error).toHaveBeenCalled();
+      await expect(checkBlockStatus(TARGET_USER_ID)).rejects.toThrow('Could not verify');
+    });
+
+    it('allows a verified empty block list without an extra user lookup', async () => {
+      mockOr.mockResolvedValue({ data: [], error: null });
+      await expect(checkBlockStatus(TARGET_USER_ID, CURRENT_USER_ID)).resolves.toEqual({
+        isBlocked: false, isBlockedBy: false,
+      });
+      expect(mockGetUser).not.toHaveBeenCalled();
     });
   });
 });

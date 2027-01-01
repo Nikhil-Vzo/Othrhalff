@@ -49,12 +49,11 @@ test('request failures offer retry instead of claiming campus is empty', async (
 test('Global shows the college and prioritizes shared interests', async () => {
   render(<Home />);
   const explore = await screen.findByRole('button', { name: 'Explore Global' });
-  // Low decks prefetch immediately. Return the same eligible rows on refresh.
   const page = { abortSignal: async () => ({ status: 200, data: [
     { id: 'other', dob: '2001-07-09', branch: 'Design', real_name: 'Sam', university: 'Other College', interests: ['Coding'] },
     { id: 'shared', age: 21, branch: 'Design', real_name: 'Jess', university: 'Music College', interests: ['Music'] }
   ] }) };
-  (supabase.rpc as jest.Mock).mockReturnValueOnce(page).mockReturnValueOnce(page);
+  (supabase.rpc as jest.Mock).mockReturnValueOnce(page);
   fireEvent.click(explore);
   await screen.findByText('Music College');
   expect(screen.getByText('21')).toBeInTheDocument();
@@ -75,10 +74,11 @@ test.each([
     { ...candidate, id: 'unfinished', real_name: 'Unfinished', age: null, dob: null },
     candidate
   ] }) };
-  (supabase.rpc as jest.Mock).mockReturnValueOnce(page).mockReturnValueOnce(page);
+  (supabase.rpc as jest.Mock).mockReturnValueOnce(page);
   render(<Home />);
   await screen.findByText(/Riya/);
   expect(screen.queryByText(/Unfinished/)).not.toBeInTheDocument();
+  expect(supabase.rpc).toHaveBeenCalledTimes(1);
   if (student === 'new') expect(screen.getByText('19')).toBeInTheDocument();
   expect(supabase.rpc).toHaveBeenCalledWith('get_potential_matches', expect.objectContaining({
     user_id: mockViewer.id, match_mode: 'campus', user_university: mockViewer.university

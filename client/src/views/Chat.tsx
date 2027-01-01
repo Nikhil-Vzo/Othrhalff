@@ -6,7 +6,7 @@ import { useParams, useRouter as useNavigate } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useCall } from '../context/CallContext';
 import { usePresence } from '../context/PresenceContext';
-import { MatchProfile, Message } from '../types';
+import { MatchProfile, Message, UserProfile } from '../types';
 import { useToast } from '../context/ToastContext';
 import { ArrowLeft, Send, Phone, Video, MoreVertical, Ghost, Shield, Clock, User, AlertTriangle, Ban, Loader2, BadgeCheck, Gamepad2, Check, CheckCheck, ArrowDown, Sparkles, Plus, Trophy, Tv, Music, Lightbulb, HelpCircle, Dices, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -20,6 +20,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, LocalMessage } from '../lib/db';
 import Dexie from 'dexie';
 import { getCachedProfile } from '../services/profileCache';
+import { cachedChatPartner, chatCacheKey, resolveChatMatch, type ChatMatch } from '../lib/chatOpen';
 import { chatVisibility, type MergeInfo } from '../utils/chatVisibility';
 import { useNotifications } from '../context/NotificationContext';
 
@@ -118,7 +119,8 @@ const ChatSkeleton = () => {
 
 const mapSupabaseMessageToLocal = (msg: any, matchId: string): LocalMessage => {
   const rawText = msg.text || msg.content;
-  const textStr = rawText ? (typeof rawText === 'object' ? (rawText.text || rawText.content || '') : rawText) : '';
+  const textStr = [rawText, rawText?.text, rawText?.content, msg.content]
+    .find(value => typeof value === 'string' && value.trim()) || '';
   return {
     id: msg.id,
     match_id: matchId,
@@ -505,23 +507,44 @@ MessageRow.displayName = 'MessageRow';
 export const Chat: React.FC = () => {
   const params = useParams();
   const id = (params?.id as string) || '';
-  const [resolvedMatchId, setResolvedMatchId] = useState<string>(id);
-  const matchId = resolvedMatchId || id;
-  const cacheKey = `otherhalf_chat_${matchId}_cupid`;
+  const { currentUser } = useAuth();
+  if (!id || !currentUser) return <ChatSkeleton />;
+  // A new conversation must never inherit the previous partner, draft or
+  // pending requests when Next reuses a route or the active account changes.
+  return <ChatThread key={currentUser.id + ':' + id} id={id} currentUser={currentUser} />;
+};
 
-  const [partner, setPartner] = useState<MatchProfile | null>(null);
-  const [visibleCount, setVisibleCount] = useState(50);
+function ChatThread({ id, currentUser }: { id: string; currentUser: UserProfile }) {
+  const userId = currentUser.id;
+  const [match, setMatch] = useState<ChatMatch | null>(null);
+  const matchId = match?.id ?? id;
+  const [partner, setPartner] = useState(() => cachedChatPartner(userId, id));
+  const [openError, setOpenError] = useState<'unavailable' | 'offline' | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [historyState, setHistoryState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [canInteract, setCanInteract] = useState(false);
+  const [readRevision, setReadRevision] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(MESSAGES_PER_PAGE);
+  const [remoteFallback, setRemoteFallback] = useState<LocalMessage[]>([]);
 
-  const liveMessages = useLiveQuery(
+  const cachedMessages = useLiveQuery(
     () => db.messages
       .where('[match_id+created_at]')
       .between([matchId, Dexie.minKey], [matchId, Dexie.maxKey])
       .reverse()
       .limit(visibleCount)
       .toArray()
-      .then(msgs => msgs.reverse()),
+      .then(msgs => msgs.reverse())
+      .catch(() => []),
     [matchId, visibleCount]
   );
+  const liveMessages = React.useMemo(() => {
+    if (!remoteFallback.length) return cachedMessages;
+    const combined = new Map(cachedMessages?.map(message => [message.id, message]));
+    for (const message of remoteFallback) combined.set(message.id, message);
+    return Array.from(combined.values()).sort((a, b) => a.created_at - b.created_at);
+  }, [cachedMessages, remoteFallback]);
 
   const [mergeInfo, setMergeInfo] = useState<MergeInfo>({});
   const [visibilityVersion, refreshVisibility] = React.useReducer(n => n + 1, 0);
@@ -532,8 +555,7 @@ export const Chat: React.FC = () => {
     if (!liveMessages) return [];
     return liveMessages
       .filter(m => {
-        const msgTime = new Date(m.created_at).getTime();
-        return visibility.visible(m.id, msgTime);
+        return m.match_id === matchId && visibility.visible(m.id, m.created_at);
       })
       .map(m => {
         const parsedGame = getParsedGame(m.id, m.text);
@@ -550,7 +572,7 @@ export const Chat: React.FC = () => {
           parsedGame
         };
       });
-  }, [liveMessages, visibility]);
+  }, [liveMessages, visibility, matchId]);
 
   const activeGame = React.useMemo(() => {
     if (!messages || messages.length === 0) return null;
@@ -570,21 +592,13 @@ export const Chat: React.FC = () => {
     return null;
   }, [messages]);
 
-  // Loading is only true if we don't have a partner yet. Messages load instantly from Dexie.
-  const [loading, setLoading] = useState(true);
-
-  const partnerRef = useRef(partner);
-  useEffect(() => { partnerRef.current = partner; }, [partner]);
-
   useEffect(() => {
+    if (!match) return;
     return () => {
-      if (matchId) {
-        sessionStorage.setItem('last_viewed_match_id', matchId);
-      }
+      try { sessionStorage.setItem('last_viewed_match_id_' + userId, matchId); } catch { /* Optional cache. */ }
     };
-  }, [matchId]);
+  }, [match, matchId, userId]);
 
-  const { currentUser } = useAuth();
   const { startCall, setOutgoingCall, setOutgoingCallSessionId, isCallActive } = useCall();
   const { subscribeToUser, unsubscribeFromUser, isUserOnline, getLastSeen } = usePresence();
   const { showToast } = useToast();
@@ -613,6 +627,7 @@ export const Chat: React.FC = () => {
   };
 
   const handleMessageDoubleClick = async (msgId: string, currentReaction?: string) => {
+    if (!canInteract || isBlocked || isBlockedByThem) return;
     const newReaction = currentReaction === '❤️' ? undefined : '❤️';
     try {
       await db.messages.update(msgId, { reaction: newReaction });
@@ -627,7 +642,7 @@ export const Chat: React.FC = () => {
   // at subscribe time. Refs keep the handler reading LIVE block status.
   const isBlockedRef = useRef(false);
   const isBlockedByThemRef = useRef(false);
-  const [hasMoreMessages, setHasMoreMessages] = useState(true);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [oldestLoaded, setOldestLoaded] = useState<number | null>(null);
 
@@ -672,299 +687,153 @@ export const Chat: React.FC = () => {
     setConfirmModal({ isOpen: true, title, message, confirmLabel, isDestructive, onConfirm: () => { onConfirm(); closeConfirmModal(); } });
   };
 
-  // Initial Load
+  // Only a verified match can enable actions. Existing conversations can
+  // immediately paint their own cached header and the last local page.
   useEffect(() => {
-    if (!currentUser || !matchId || !supabase) return;
+    let active = true;
+    const timeout = setTimeout(() => {
+      active = false;
+      setOpenError('offline');
+    }, 15000);
+    async function open() {
+      const resolved = await resolveChatMatch(id, userId);
+      if (!active) return;
+      if (!resolved) {
+        setOpenError('unavailable');
+        return;
+      }
+      const partnerId = resolved.user_a === userId ? resolved.user_b : resolved.user_a;
+      const { merged_from_id, merged_message_ids } = resolved;
+      const merge = { merged_from_id, merged_message_ids };
+      setMergeInfo(merge);
+      if (merged_from_id) {
+        try { localStorage.setItem('otherhalf_merge_' + resolved.id, JSON.stringify(merge)); } catch { /* Optional cache. */ }
+      }
 
-    let initialPartner: MatchProfile | null = null;
-    let cacheTime = 0;
-    // 1. Check Chat Cache in sessionStorage (Only for Partner Data now, Dexie handles messages)
+      setMatch(resolved);
+      // Start the profile lookup and block check together. The history effect
+      // starts as soon as the match is known and does not wait on either.
+      const cached = cachedChatPartner(userId, resolved.id);
+      const preview: MatchProfile = cached?.id === partnerId ? cached : {
+        id: partnerId, anonymousId: '', realName: 'Chat', gender: '', university: '',
+        branch: '', year: '', interests: [], bio: '', dob: '', isVerified: false,
+        matchPercentage: 0, distance: 'Connected'
+      };
+      setPartner(preview);
+      void getCachedProfile(partnerId).then(profile => {
+        if (!active || !profile || profile.id !== partnerId) return;
+        const updated = {
+          ...preview, realName: profile.real_name || 'Anonymous', anonymousId: profile.anonymous_id,
+          avatar: profile.avatar || undefined, isVerified: profile.is_verified,
+          university: profile.university || preview.university
+        };
+        setPartner(updated);
+        try { sessionStorage.setItem(chatCacheKey(userId, resolved.id), JSON.stringify({ partner: updated })); } catch { /* Optional cache. */ }
+      }).catch(() => { /* The header can keep the existing preview. */ });
+
+      const status = await checkBlockStatus(partnerId, userId);
+      if (!active) return;
+      setIsBlocked(status.isBlocked);
+      setIsBlockedByThem(status.isBlockedBy);
+      isBlockedRef.current = status.isBlocked;
+      isBlockedByThemRef.current = status.isBlockedBy;
+      setCanInteract(true);
+    }
+    void open().catch(() => {
+      if (active) setOpenError('offline');
+    }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); };
+  }, [id, userId, attempt]);
+
+  useEffect(() => {
+    if (!partner?.id) return;
+    subscribeToUser(partner.id);
+    return () => unsubscribeFromUser(partner.id);
+  }, [partner?.id, subscribeToUser, unsubscribeFromUser]);
+
+  // An exact update count avoids two full IndexedDB scans per incoming message.
+  // Concurrent read acknowledgments only count rows actually changed.
+  const markMessagesRead = React.useCallback(async () => {
     try {
-      const c = sessionStorage.getItem(cacheKey);
-      if (c) {
-        const parsed = JSON.parse(c);
-        initialPartner = parsed.partner || null;
-        cacheTime = parsed.timestamp || 0;
-      }
-    } catch (e) {
-      console.error(e);
-    }
+      const { count, error } = await supabase.from('messages')
+        .update({ is_read: true }, { count: 'exact' })
+        .eq('match_id', matchId)
+        .neq('sender_id', userId)
+        .eq('is_read', false);
+      if (!error && count) setUnreadMessageCount(prev => Math.max(0, prev - count));
+    } catch { /* Retry on the next refresh. */ }
+  }, [matchId, userId, setUnreadMessageCount]);
 
-    // 2. Fallback: Check matches cache in localStorage
-    if (!initialPartner) {
-      try {
-        const cachedMatchesStr = localStorage.getItem('otherhalf_matches_cache_v6');
-        if (cachedMatchesStr) {
-          const cachedMatches = JSON.parse(cachedMatchesStr);
-          const foundMatch = cachedMatches.find((m: any) => m.id === matchId);
-          if (foundMatch && foundMatch.partner) {
-            initialPartner = foundMatch.partner;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
+  // History and realtime can beat the block check. Acknowledge only after it
+  // succeeds, without restarting the history request or the subscription.
+  useEffect(() => {
+    if (readRevision && canInteract && !isBlocked && !isBlockedByThem) void markMessagesRead();
+  }, [readRevision, canInteract, isBlocked, isBlockedByThem, markMessagesRead]);
 
-    if (initialPartner) {
-      setPartner(initialPartner);
-      subscribeToUser(initialPartner.id);
-      setLoading(false);
-    }
-    // Auto-scroll to bottom if Dexie loaded messages instantly
-    setTimeout(() => messagesEndRef.current?.scrollIntoView(), 50);
-
-    const loadInitialData = async () => {
-      try {
-        let matchData: any = null;
-
-        // 1. Check if id is a match UUID
-        const { data: directMatch } = await supabase
-          .from('matches')
-          .select('*')
-          .eq('id', matchId)
-          .maybeSingle();
-
-        // Old bookmarks can outlive a merge. RLS restricts the alias to this pair.
-        if (!directMatch && process.env.NEXT_PUBLIC_MATCH_ALIASES === 'true') {
-          const { data: alias } = await supabase.from('matches').select('id, user_a, user_b')
-            .eq('merged_from_id', matchId).maybeSingle();
-          if (alias && (alias.user_a === currentUser.id || alias.user_b === currentUser.id)) {
-            setResolvedMatchId(alias.id);
-            navigate.replace(`/chat/${alias.id}`);
-            return;
-          }
-        }
-        if (directMatch) {
-          matchData = directMatch;
-        } else {
-          // 2. If not found by match ID, check if id is the partner's user ID
-          const { data: userMatch } = await supabase
-            .from('matches')
-            .select('id, user_a, user_b')
-            .or(`and(user_a.eq.${id},user_b.eq.${currentUser.id}),and(user_a.eq.${currentUser.id},user_b.eq.${id})`)
-            .maybeSingle();
-
-          if (userMatch) {
-            matchData = userMatch;
-          } else {
-            // 3. If no match exists yet, check if partner profile exists and auto-create baseline match
-            const partnerProfile = await getCachedProfile(id);
-            if (partnerProfile) {
-              const { data: createdMatch } = await supabase
-                .from('matches')
-                .upsert({
-                  user_a: currentUser.id < id ? currentUser.id : id,
-                  user_b: currentUser.id < id ? id : currentUser.id,
-                  created_at: new Date().toISOString()
-                }, { onConflict: 'user_a,user_b' })
-                .select('id, user_a, user_b')
-                .maybeSingle();
-
-              if (createdMatch) {
-                matchData = createdMatch;
-              }
-            }
-          }
-        }
-
-        if (!matchData) {
-          console.warn('[Chat] No valid match found for id:', id);
-          navigate.push('/matches');
-          return;
-        }
-
-        // Client-side authorization guard: check if user is actually in this match
-        if (matchData.user_a !== currentUser.id && matchData.user_b !== currentUser.id) {
-          console.warn('[Chat] Unauthorized access to match:', id);
-          navigate.push('/matches');
-          return;
-        }
-
-        if (matchData.id !== resolvedMatchId) {
-          setResolvedMatchId(matchData.id);
-          return;
-        }
-        const { merged_from_id, merged_message_ids } = matchData;
-        const merge = { merged_from_id, merged_message_ids };
-        setMergeInfo(merge);
-        if (merged_from_id) {
-          try { localStorage.setItem('otherhalf_merge_' + matchId, JSON.stringify(merge)); } catch {}
-        }
-
-        let partnerId = initialPartner?.id;
-        let activePartner: MatchProfile | null = initialPartner;
-
-        // Fetch partner ID if totally missing (direct link load)
-        if (!partnerId) {
-          partnerId = matchData.user_a === currentUser.id ? matchData.user_b : matchData.user_a;
-
-          // Retrieve from local cache or Supabase
-          const profile = await getCachedProfile(partnerId as string);
-          if (profile) {
-            activePartner = {
-              id: profile.id,
-              anonymousId: profile.anonymous_id,
-              realName: profile.real_name || 'Anonymous',
-              gender: '',
-              university: profile.university || '',
-              branch: '',
-              year: '',
-              interests: [],
-              bio: '',
-              dob: '',
-              isVerified: profile.is_verified,
-              avatar: profile.avatar || undefined,
-              matchPercentage: 0,
-              distance: 'Connected'
-            };
-            setPartner(activePartner);
-            subscribeToUser(partnerId!);
-            partnerId = activePartner.id;
-          }
-        } else {
-          // We have a partner (from State/Cache). 
-          // Refresh profile in BACKGROUND (Fire & Forget) using our cached profile check
-          getCachedProfile(partnerId!).then((profile) => {
-            if (profile) {
-              setPartner(prev => {
-                if (!prev) return prev;
-                const updated: MatchProfile = {
-                  ...prev,
-                  realName: profile.real_name || 'Anonymous',
-                  anonymousId: profile.anonymous_id,
-                  avatar: profile.avatar || undefined,
-                  isVerified: profile.is_verified,
-                  university: profile.university || prev.university
-                };
-                // Only update if changed (simple check)
-                if (JSON.stringify(prev) !== JSON.stringify(updated)) {
-                  try { sessionStorage.setItem(cacheKey, JSON.stringify({ partner: updated, timestamp: Date.now() })); } catch (e) { }
-                  return updated;
-                }
-                return prev;
-              });
-            }
+  const hasMatch = !!match;
+  useEffect(() => {
+    if (!hasMatch) return;
+    let active = true;
+    const timeout = setTimeout(() => {
+      active = false;
+      setHistoryState('error');
+    }, 15000);
+    async function loadHistory() {
+      // Always fetch one bounded, recent page. Optimistic timestamps, offline
+      // sends and missed realtime updates are unsafe as a server sync cursor.
+      const { data, error } = await supabase.from('messages')
+        .select('id, sender_id, text, created_at, is_read')
+        .eq('match_id', matchId)
+        .order('created_at', { ascending: false })
+        .limit(MESSAGES_PER_PAGE);
+      if (!active) return;
+      if (error || !data) throw new Error('History unavailable');
+      if (data.length) {
+        const page = data.map(row => mapSupabaseMessageToLocal(row, matchId));
+        setOldestLoaded(page[page.length - 1].created_at);
+        try {
+          await db.transaction('rw', db.messages, async () => {
+            const existing = await db.messages.bulkGet(page.map(row => row.id));
+            if (!active) return;
+            // A read receipt or a local reaction can arrive before the page.
+            await db.messages.bulkPut(page.map((row, index) => ({
+              ...row, is_read: row.is_read || !!existing[index]?.is_read,
+              reaction: row.reaction ?? existing[index]?.reaction
+            })));
           });
+        } catch {
+          if (active) setRemoteFallback(page.reverse());
         }
-
-        // Parallel Fetch: Messages + Block Status
-        if (partnerId) {
-          // 1. Retrieve the latest local message timestamp to perform delta sync
-          const localMessages = await db.messages.where('[match_id+created_at]').between([matchId, Dexie.minKey], [matchId, Dexie.maxKey]).toArray();
-          const latestLocalMsg = localMessages.length > 0 ? localMessages[localMessages.length - 1] : null;
-          
-          let messagesQuery;
-          // Older messages from the retired thread can predate the local sync cursor.
-          if (latestLocalMsg && !matchData.merged_from_id) {
-            // SCALING FIX: delta query previously had NO limit — a user
-            // returning after weeks offline pulled their ENTIRE backlog in a
-            // single unbounded response. Cap it (older history still loads
-            // page-by-page via the scroll-up pagination path).
-            messagesQuery = supabase.from('messages')
-              .select('id, sender_id, text, created_at, is_read')
-              .eq('match_id', matchId)
-              .gt('created_at', new Date(latestLocalMsg.created_at).toISOString())
-              .order('created_at', { ascending: false })
-              .limit(200);
-          } else {
-            messagesQuery = supabase.from('messages')
-              .select('id, sender_id, text, created_at, is_read')
-              .eq('match_id', matchId)
-              .order('created_at', { ascending: false })
-              .limit(MESSAGES_PER_PAGE);
-          }
-
-          const [blockStatus, messagesRes] = await Promise.all([
-            checkBlockStatus(partnerId, currentUser.id),
-            messagesQuery
-          ]);
-
-          setIsBlocked(blockStatus.isBlocked); setIsBlockedByThem(blockStatus.isBlockedBy);
-          isBlockedRef.current = blockStatus.isBlocked;
-          isBlockedByThemRef.current = blockStatus.isBlockedBy;
-
-          if (messagesRes.data && messagesRes.data.length > 0) {
-            const localMsgs: LocalMessage[] = messagesRes.data.map((m: any) =>
-              mapSupabaseMessageToLocal(m, matchId)
-            );
-            
-            // Sync to Dexie in background
-            try {
-              await db.messages.bulkPut(localMsgs);
-            } catch (dbErr) {
-              console.error('Failed to sync initial messages to local DB:', dbErr);
-            }
-          }
-
-          // 2. Compute final scroll positioning and paging index using combined database state
-          const updatedLocalMessages = await db.messages.where('[match_id+created_at]').between([matchId, Dexie.minKey], [matchId, Dexie.maxKey]).toArray();
-          if (updatedLocalMessages.length > 0) {
-            setOldestLoaded(updatedLocalMessages[0].created_at);
-            // If delta query returned full page limit, we might have more remote messages, otherwise we are up to date
-            setHasMoreMessages(latestLocalMsg ? true : updatedLocalMessages.length >= MESSAGES_PER_PAGE);
-            setTimeout(() => messagesEndRef.current?.scrollIntoView(), 100);
-          } else {
-            setHasMoreMessages(false);
-          }
-
-          // Update cache with latest partner (possibly updated)
-          if (activePartner) {
-            try { sessionStorage.setItem(cacheKey, JSON.stringify({ partner: activePartner, timestamp: Date.now() })); } catch (e) { }
-          }
-        }
-
-      } catch (err) { console.error('Error loading chat:', err); } finally { setLoading(false); }
-    };
-
-    loadInitialData();
-    return () => { if (partnerRef.current) unsubscribeFromUser(partnerRef.current.id); };
-  }, [matchId, currentUser]);
-
-  // === FIX BUG 3: Use Ref for markMessagesRead ===
-  // This prevents stale closure in the realtime listener
-  const markMessagesRead = async () => {
-    if (!matchId || !currentUser) return;
-    try {
-      // Count unread local messages from partner
-      const unreadCount = await db.messages
-        .where('[match_id+created_at]')
-        .between([matchId, Dexie.minKey], [matchId, Dexie.maxKey])
-        .filter(m => m.sender_id !== currentUser.id && !m.is_read)
-        .count();
-
-      if (unreadCount > 0) {
-        setUnreadMessageCount(prev => Math.max(0, prev - unreadCount));
-        
-        await db.messages
-          .where('[match_id+created_at]')
-          .between([matchId, Dexie.minKey], [matchId, Dexie.maxKey])
-          .filter(m => m.sender_id !== currentUser.id && !m.is_read)
-          .modify({ is_read: true });
       }
-    } catch (err) {
-      console.error('Error marking local messages read:', err);
+      if (!active) return;
+      setHasMoreMessages(data.length === MESSAGES_PER_PAGE);
+      setHistoryState('ready');
+      setReadRevision(n => n + 1);
     }
+    void loadHistory().catch(() => {
+      if (active) setHistoryState('error');
+    }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); };
+  }, [hasMatch, matchId, historyAttempt]);
 
-    await supabase
-      .from('messages')
-      .update({ is_read: true })
-      .eq('match_id', matchId)
-      .neq('sender_id', currentUser.id)
-      .eq('is_read', false);
-  };
-
-  const markMessagesReadRef = useRef(markMessagesRead);
-  useEffect(() => { markMessagesReadRef.current = markMessagesRead; });
-
-  // Mark on mount
   useEffect(() => {
-    if (!matchId || !currentUser) return;
-    markMessagesReadRef.current();
-  }, [matchId, currentUser?.id]);
+    if (!hasMatch) return;
+    const refresh = () => setHistoryAttempt(n => n + 1);
+    window.addEventListener('online', refresh);
+    return () => window.removeEventListener('online', refresh);
+  }, [hasMatch]);
+
+  const scrolledToLatest = useRef(false);
+  useEffect(() => {
+    if (scrolledToLatest.current || !partner || !messages.length) return;
+    messagesEndRef.current?.scrollIntoView?.();
+    scrolledToLatest.current = true;
+  }, [partner, messages.length]);
 
   // Offline Outbox Sync: Auto-retry pending outbox messages on network recovery
   useEffect(() => {
+    if (!canInteract || isBlocked || isBlockedByThem) return;
+    let active = true;
     const handleOnline = async () => {
       try {
         const pending = await db.outbox.where('status').equals('pending').toArray();
@@ -974,6 +843,8 @@ export const Chat: React.FC = () => {
         pending.sort((a, b) => a.created_at - b.created_at);
         
         for (const item of pending) {
+          if (!active) return;
+          if (item.sender_id !== userId || item.match_id !== matchId) continue;
           const { data, error } = await supabase
             .from('messages')
             .insert({ 
@@ -1027,55 +898,38 @@ export const Chat: React.FC = () => {
     if (navigator.onLine) {
       handleOnline();
     }
-    return () => window.removeEventListener('online', handleOnline);
-  }, []);
+    return () => {
+      active = false;
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [canInteract, isBlocked, isBlockedByThem, matchId, userId]);
 
   const loadMoreMessages = async () => {
-    if (!hasMoreMessages || isLoadingMore || !matchId) return;
+    if (!hasMoreMessages || isLoadingMore || !hasMatch || oldestLoaded === null) return;
     setIsLoadingMore(true);
     try {
-      // Find oldest visible message
-      const oldestVisibleTime = liveMessages && liveMessages.length > 0
-        ? liveMessages[0].created_at
-        : (oldestLoaded ?? Date.now());
-
-      // Check if we have older messages locally in Dexie
-      const localOlderCount = await db.messages
-        .where('[match_id+created_at]')
-        .between([matchId, Dexie.minKey], [matchId, oldestVisibleTime], true, false)
-        .count();
-
-      if (localOlderCount > 0) {
-        // We have older messages locally, just increase visibleCount
-        setVisibleCount(prev => prev + 50);
-      } else {
-        // No older messages locally, query Supabase
-        const { data: msgData } = await supabase.from('messages')
-          .select('id, sender_id, text, created_at, is_read')
-          .eq('match_id', matchId)
-          .lt('created_at', new Date(oldestVisibleTime).toISOString())
-          .order('created_at', { ascending: false })
-          .limit(MESSAGES_PER_PAGE);
-
-        if (msgData && msgData.length > 0) {
-          const localMsgs: LocalMessage[] = msgData.map((m: any) =>
-            mapSupabaseMessageToLocal(m, matchId)
-          );
-          try {
-            await db.messages.bulkPut(localMsgs);
-          } catch (dbErr) {
-            console.error('Failed to sync paginated messages to local DB:', dbErr);
-          }
-          const oldestTime = new Date(msgData[msgData.length - 1].created_at).getTime();
-          setOldestLoaded(oldestTime);
-          setHasMoreMessages(msgData.length === MESSAGES_PER_PAGE);
-          setVisibleCount(prev => prev + 50);
-        } else {
-          setHasMoreMessages(false);
+      // Page from the oldest confirmed row. A local page can have a gap after
+      // a long absence, and using its timestamp would skip those messages.
+      const { data, error } = await supabase.from('messages')
+        .select('id, sender_id, text, created_at, is_read')
+        .eq('match_id', matchId)
+        .lt('created_at', new Date(oldestLoaded).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(MESSAGES_PER_PAGE);
+      if (error || !data) throw new Error('History unavailable');
+      if (data.length) {
+        const page = data.map(row => mapSupabaseMessageToLocal(row, matchId));
+        try {
+          await db.messages.bulkPut(page);
+        } catch {
+          setRemoteFallback(prev => [...page, ...prev]);
         }
+        setOldestLoaded(page[page.length - 1].created_at);
+        setVisibleCount(prev => prev + MESSAGES_PER_PAGE);
       }
-    } catch (err) {
-      console.error(err);
+      setHasMoreMessages(data.length === MESSAGES_PER_PAGE);
+    } catch {
+      showToast('Couldn’t load older messages. Scroll up to retry.', 'error');
     } finally {
       setIsLoadingMore(false);
     }
@@ -1094,6 +948,9 @@ export const Chat: React.FC = () => {
 
   // Realtime
   useEffect(() => {
+    if (!hasMatch) return;
+    let active = true;
+    let disconnected = false;
     // Deterministic channel name so both users join the exact same broadcast room
     const channelName = `chat_room_${matchId}`;
     const channel = supabase.channel(channelName)
@@ -1103,14 +960,14 @@ export const Chat: React.FC = () => {
         table: 'messages',
         filter: `match_id=eq.${matchId}`
       }, (payload) => {
-        if (!payload.new) return;
+        if (!active || !payload.new) return;
 
         if (payload.eventType === 'UPDATE') {
           const updatedMsg = payload.new;
-          db.messages.update(updatedMsg.id, { 
+          db.messages.update(updatedMsg.id, {
             is_read: updatedMsg.is_read,
-            text: updatedMsg.text ? updatedMsg.text.replace('[SYSTEM]', '').trim() : undefined,
-            reaction: updatedMsg.reaction || undefined
+            ...(updatedMsg.text != null ? { text: mapSupabaseMessageToLocal(updatedMsg, matchId).text } : {}),
+            ...('reaction' in updatedMsg ? { reaction: updatedMsg.reaction || undefined } : {})
           }).catch(dbErr => {
             console.error('Failed to update message in local DB on UPDATE:', dbErr);
           });
@@ -1126,8 +983,7 @@ export const Chat: React.FC = () => {
             if (isBlockedRef.current || isBlockedByThemRef.current) return; // Don't show messages if blocked
             setPartnerIsTyping(false);
             if (partnerTypingTimeoutRef.current) clearTimeout(partnerTypingTimeoutRef.current);
-            localMsg.is_read = true;
-            markMessagesReadRef.current();
+            setReadRevision(n => n + 1);
           }
 
           db.messages.put(localMsg).then(() => {
@@ -1136,8 +992,8 @@ export const Chat: React.FC = () => {
              if (container && container.scrollHeight - container.scrollTop - container.clientHeight < 100) {
                setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
              }
-          }).catch(dbErr => {
-            console.error('Failed to insert new message into local DB:', dbErr);
+          }).catch(() => {
+            if (active) setRemoteFallback(prev => [...prev.filter(row => row.id !== localMsg.id), localMsg]);
           });
         }
       })
@@ -1160,11 +1016,20 @@ export const Chat: React.FC = () => {
           }
         }
       })
-      .subscribe();
+      .subscribe(status => {
+        if (!active) return;
+        if (status === 'SUBSCRIBED') {
+          if (disconnected) setHistoryAttempt(n => n + 1);
+          disconnected = false;
+        } else {
+          disconnected = true;
+        }
+      });
 
     channelRef.current = channel;
 
     return () => {
+      active = false;
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (partnerTypingTimeoutRef.current) clearTimeout(partnerTypingTimeoutRef.current);
       if (typingSentRef.current && channelRef.current && currentUser) {
@@ -1178,11 +1043,11 @@ export const Chat: React.FC = () => {
       supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [matchId, currentUser?.id]);
+  }, [hasMatch, matchId, userId]);
 
   const handleInputChange = (val: string) => {
     setNewMessage(val);
-    if (!channelRef.current || !currentUser) return;
+    if (!channelRef.current || !canInteract || isBlocked || isBlockedByThem) return;
 
     // If text was backspaced or cleared to empty, immediately broadcast typing: false
     if (!val.trim()) {
@@ -1227,6 +1092,7 @@ export const Chat: React.FC = () => {
   };
 
   const handleDeleteMessage = async (msgId: string) => {
+    if (!canInteract) return;
     try {
       // 1. Hide locally for this device regardless of who sent it
       const newDeleted = new Set(visibility.deletedIds);
@@ -1326,7 +1192,7 @@ export const Chat: React.FC = () => {
   };
 
   const handleSend = async (e?: React.FormEvent) => {
-    e?.preventDefault(); if (!newMessage.trim() || !currentUser || !matchId || isBlocked || isBlockedByThem) return;
+    e?.preventDefault(); if (!newMessage.trim() || !canInteract || !matchId || isBlocked || isBlockedByThem) return;
     
     // Clear typing indicator immediately
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -1390,8 +1256,9 @@ export const Chat: React.FC = () => {
         } else {
           try {
             await db.messages.put(mapSupabaseMessageToLocal(data, matchId));
-          } catch (dbErr) {
-            console.error('Failed to write final message to local DB:', dbErr);
+          } catch {
+            const delivered = mapSupabaseMessageToLocal(data, matchId);
+            setRemoteFallback(prev => [...prev.filter(row => row.id !== delivered.id), delivered]);
           }
         }
       }
@@ -1415,12 +1282,13 @@ export const Chat: React.FC = () => {
           console.error('Failed to mark message as failed in local DB:', dbErr);
         }
       } 
-      showToast('Failed to send (saved to offline outbox)', 'error'); 
+      if (!localSaved) setNewMessage(current => current || textToSend);
+      showToast(localSaved ? 'Message not sent. Check your connection.' : 'Message not sent. Try again.', 'error');
     }
   };
 
   const sendGameMessage = async (textToSend: string) => {
-    if (!currentUser || !matchId || isBlocked || isBlockedByThem) return;
+    if (!canInteract || !matchId || isBlocked || isBlockedByThem) return;
     
     const optimisticId = generateUUID();
     const optimisticLocal: LocalMessage = {
@@ -1543,6 +1411,7 @@ export const Chat: React.FC = () => {
   };
 
   const handleGuess2TL = async (msgId: string, currentState: TwoTruthsLieState, guessedOpt: string) => {
+    if (!canInteract || isBlocked || isBlockedByThem) return;
     const isCorrect = hashString(guessedOpt) === currentState.lieHash;
     const updatedState: TwoTruthsLieState = {
       ...currentState,
@@ -1569,7 +1438,7 @@ export const Chat: React.FC = () => {
   };
 
   const handleVoteWYR = async (msgId: string, currentState: WouldYouRatherState, option: 'A' | 'B') => {
-    if (!currentUser) return;
+    if (!canInteract || isBlocked || isBlockedByThem) return;
     const updatedVotes = {
       ...currentState.votes,
       [currentUser.id]: option
@@ -1616,8 +1485,19 @@ export const Chat: React.FC = () => {
   const insertSystemMessage = async (text: string) => { if (!currentUser || !matchId) return; try { await supabase.from('messages').insert({ match_id: matchId, sender_id: currentUser.id, text: text.startsWith('📞') ? text : `[SYSTEM] ${text}` }); } catch { } };
   const handleBlockUser = () => { if (!partner) return; showConfirm(isBlocked ? 'Unblock User' : 'Block User', isBlocked ? `Are you sure you want to unblock ${partner.realName || partner.anonymousId}? They will be able to message and call you again.` : `Are you sure you want to block ${partner.realName || partner.anonymousId}? They won't be able to send you messages or call you. You can unblock them anytime.`, async () => { if (isBlocked ? await unblockUser(partner.id) : await blockUser(partner.id)) { setIsBlocked(!isBlocked); isBlockedRef.current = !isBlocked; setShowMenu(false); showToast(isBlocked ? 'User unblocked' : 'User blocked', 'success'); } }, !isBlocked, isBlocked ? 'Unblock' : 'Block'); };
 
-  if (loading) return <ChatSkeleton />;
-  if (!partner) return null;
+  if (openError) return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-black px-6 text-center text-white">
+      <p role="alert">{openError === 'offline' ? 'Couldn’t open this chat.' : 'You need a match to start this chat.'}</p>
+      {openError === 'offline' && (
+        <button className="rounded-full bg-neon px-6 py-2 font-semibold text-black" onClick={() => {
+          setOpenError(null);
+          setAttempt(n => n + 1);
+        }}>Try again</button>
+      )}
+      <button className="px-4 py-2 text-sm text-gray-300" onClick={() => navigate.push('/matches')}>Back to messages</button>
+    </div>
+  );
+  if (!partner) return <ChatSkeleton />;
 
   return (
     <div className={`h-full w-full flex flex-col relative overflow-hidden transition-all duration-500 ${
@@ -1676,9 +1556,9 @@ export const Chat: React.FC = () => {
           const lastMsg = messages.length > 0 ? messages[messages.length - 1] : null;
           navigate.push('/matches');
         }} aria-label="Back to matches" className="p-2 -ml-2 text-gray-400 hover:text-white rounded-full hover:bg-gray-800"><ArrowLeft className="w-5 h-5" aria-hidden="true" /></button><div className="relative"><img src={getOptimizedUrl(partner.avatar, 64)} className="w-10 h-10 rounded-full border border-gray-700 object-cover" alt={`${partner.realName || partner.anonymousId}'s avatar`} referrerPolicy="no-referrer" onError={handleImageError} /><div className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-black ${isUserOnline(partner.id) ? 'bg-green-500' : 'bg-gray-500'}`}></div></div><div><div className="flex items-center gap-1"><h3 className="text-sm font-bold text-white">{partner.realName || partner.anonymousId}</h3>{partner.isVerified && (<BadgeCheck className="w-3.5 h-3.5 flex-shrink-0 drop-shadow-[0_0_4px_rgba(96,165,250,0.8)]" style={{ color: '#60a5fa' }} aria-hidden="true" />)}</div><span className="text-[10px] text-gray-500">{isUserOnline(partner.id) ? <span className="text-green-400">Active</span> : (getLastSeen(partner.id) ? (new Date().getTime() - getLastSeen(partner.id)!.getTime() < 60000 ? 'just now' : getLastSeen(partner.id)?.toLocaleDateString()) : 'Offline')}</span></div></div>
-        <div className="flex items-center gap-1"><button onClick={() => startVideoCall('video')} disabled={isStartingCall || isBlocked || isBlockedByThem} aria-label="Start video call" className={`p-2.5 hover:bg-gray-800 rounded-full ${isBlocked || isBlockedByThem ? 'text-gray-700 cursor-not-allowed' : 'text-gray-400 hover:text-neon'}`}><Video className="w-5 h-5" aria-hidden="true" /></button><button onClick={() => startVideoCall('audio')} disabled={isStartingCall || isBlocked || isBlockedByThem} aria-label="Start voice call" className={`p-2.5 hover:bg-gray-800 rounded-full ${isBlocked || isBlockedByThem ? 'text-gray-700 cursor-not-allowed' : 'text-gray-400 hover:text-green-400'}`}><Phone className="w-5 h-5" aria-hidden="true" /></button>
+        <div className="flex items-center gap-1"><button onClick={() => startVideoCall('video')} disabled={!canInteract || isStartingCall || isBlocked || isBlockedByThem} aria-label="Start video call" className={`p-2.5 hover:bg-gray-800 rounded-full ${isBlocked || isBlockedByThem ? 'text-gray-700 cursor-not-allowed' : 'text-gray-400 hover:text-neon'}`}><Video className="w-5 h-5" aria-hidden="true" /></button><button onClick={() => startVideoCall('audio')} disabled={!canInteract || isStartingCall || isBlocked || isBlockedByThem} aria-label="Start voice call" className={`p-2.5 hover:bg-gray-800 rounded-full ${isBlocked || isBlockedByThem ? 'text-gray-700 cursor-not-allowed' : 'text-gray-400 hover:text-green-400'}`}><Phone className="w-5 h-5" aria-hidden="true" /></button>
           <div className="relative">
-            <button onClick={() => setShowMenu(!showMenu)} aria-label="More options" aria-expanded={showMenu} className="p-2.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full"><MoreVertical className="w-5 h-5" aria-hidden="true" /></button>
+            <button onClick={() => setShowMenu(!showMenu)} disabled={!canInteract} aria-label="More options" aria-expanded={showMenu} className="p-2.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full"><MoreVertical className="w-5 h-5" aria-hidden="true" /></button>
             {showMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
@@ -1718,7 +1598,18 @@ export const Chat: React.FC = () => {
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4" onScroll={handleScroll}>
         {isLoadingMore && <div className="flex justify-center"><Loader2 className="w-5 h-5 text-gray-500 animate-spin" /></div>}
         <div className="mb-4 bg-gradient-to-r from-blue-900/10 to-purple-900/10 border border-blue-800/20 rounded-2xl p-3 backdrop-blur-sm flex gap-3"><div className="p-2 bg-blue-600/10 rounded-full h-fit"><Shield className="w-4 h-4 text-blue-400" /></div><div><h4 className="text-xs font-bold text-blue-400 flex items-center gap-2"><Clock className="w-3 h-3" /> Privacy Active</h4><p className="text-[11px] text-gray-400">Messages older than 90 days are removed from the server daily.</p></div></div>
-        {messages.length === 0 && (
+        {historyState === 'error' && (
+          <div role="alert" className="text-center text-sm text-gray-300">Couldn’t refresh messages.{' '}
+            <button className="px-2 py-2 text-neon" onClick={() => {
+              setHistoryState('loading');
+              setHistoryAttempt(n => n + 1);
+            }}>Try again</button>
+          </div>
+        )}
+        {!messages.length && historyState === 'loading' && (
+          <div role="status" className="py-6 text-center text-sm text-gray-400">Loading messages…</div>
+        )}
+        {!messages.length && historyState === 'ready' && (
           <div className="flex flex-col items-center justify-center h-[50vh] opacity-75 text-center px-4">
             <Ghost className="w-10 h-10 text-gray-600 mb-3" />
             <p className="text-sm text-gray-300 font-medium">No messages yet.</p>
@@ -1830,6 +1721,7 @@ export const Chat: React.FC = () => {
                 setSelectedGame('none');
               }}
               aria-label="Launch Icebreakers & Games"
+              disabled={!canInteract}
               aria-expanded={showGamesDrawer}
               className={`p-2 text-gray-500 hover:text-neon transition-colors rounded-full relative group ${showGamesDrawer ? 'bg-gray-800 text-neon' : ''}`}
             >
@@ -1850,6 +1742,7 @@ export const Chat: React.FC = () => {
               type="button"
               onClick={() => setShowVirtualDateModal(true)}
               aria-label="Start Virtual Date"
+              disabled={!canInteract}
               className="p-2 text-gray-500 hover:text-rose-400 transition-colors rounded-full relative group"
             >
               <Sparkles className="w-5 h-5" />
@@ -2058,7 +1951,7 @@ export const Chat: React.FC = () => {
               </>
             )}
           </div>
-          <button type="submit" disabled={!newMessage.trim()} aria-label="Send message" className="shrink-0 p-3 rounded-full bg-neon text-white shadow-lg hover:bg-[#d6006b] transition-all disabled:opacity-50">
+          <button type="submit" disabled={!canInteract || !newMessage.trim()} aria-label="Send message" className="shrink-0 p-3 rounded-full bg-neon text-white shadow-lg hover:bg-[#d6006b] transition-all disabled:opacity-50">
             <Send className="w-5 h-5 fill-current" aria-hidden="true" />
           </button>
         </form>

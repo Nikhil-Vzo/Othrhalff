@@ -24,10 +24,17 @@ export interface LocalProfile {
 
 export interface LocalMatch {
   id: string;
-  partner: any;
+  partner: import('../types').MatchProfile;
   lastMessage: string | null;
   lastMessageTime: number | null;
   unreadCount: number;
+  lastMessageId?: string;
+}
+
+// One snapshot per account. A refresh replaces removed conversations too.
+export interface LocalMatchList {
+  id: string;
+  chats: LocalMatch[];
   updated_at: number;
 }
 
@@ -52,7 +59,7 @@ export interface LocalPlaygroundSettings {
 export class ChatDatabase extends Dexie {
   messages!: Table<LocalMessage, string>;
   profiles!: Table<LocalProfile, string>;
-  matches!: Table<LocalMatch, string>;
+  matches!: Table<LocalMatchList, string>;
   outbox!: Table<LocalOutboxMessage, string>;
   playground_settings!: Table<LocalPlaygroundSettings, string>;
 

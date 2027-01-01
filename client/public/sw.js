@@ -1,5 +1,5 @@
 // OthrHalff Service Worker for PWA (Campus Update)
-const CACHE_NAME = 'othrhalff-campus-v4.1'; // Bump version when updating
+const CACHE_NAME = 'othrhalff-campus-v4.2'; // Bump version when updating
 const RUNTIME_CACHE = 'othrhalff-campus-runtime-v1';
 
 // SCALING FIX: runtime + image caches were previously unbounded. Every deploy
@@ -396,11 +396,8 @@ self.addEventListener('push', (event) => {
         body: data.body,
         icon: '/favicon.png',
         badge: '/favicon.png',
-        data: data.metadata, // Pass IDs (like requestId) here
-        actions: [
-            { action: 'accept', title: 'Accept' },
-            { action: 'reject', title: 'Reject' }
-        ]
+        data: data.metadata,
+        actions: likeActions(data.metadata)
     };
 
     event.waitUntil(
@@ -409,60 +406,67 @@ self.addEventListener('push', (event) => {
 });
 
 
-// Listener for clicking the buttons on the notification (ADDED: Action Handling)
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close(); // Immediately hide the notification
+const validId = id => typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
-    if (event.action === 'accept') {
-        const payload = event.notification.data; // Expected: { targetId: "...", myId: "..." }
+function likeActions(payload) {
+    if (!payload || (payload.type && payload.type !== 'like') ||
+        !validId(payload.myId) || !validId(payload.targetId) || payload.myId === payload.targetId) return [];
+    const buttons = [{ action: 'accept', title: 'Accept' }];
+    if (validId(payload.notificationId)) buttons.push({ action: 'ignore', title: 'Ignore' });
+    return buttons;
+}
 
-        if (!payload || !payload.targetId || !payload.myId) {
-            console.error('Missing payload data for accept action');
-            return;
-        }
+async function openNotification(url) {
+    let destination = new URL('/notifications', self.location.origin);
+    try {
+        const target = new URL(url || '/notifications', self.location.origin);
+        if (target.origin === self.location.origin) destination = target;
+    } catch { /* Fall back to the inbox. */ }
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows.find(win => win.url === destination.href);
+    if (existing) return existing.focus();
+    return clients.openWindow(destination.href);
+}
 
-        // Use the app's same-origin API rewrite instead of pinning a Render host here.
-        const apiUrl = self.location.origin;
-
-        event.waitUntil(
-            getAuthToken().then((token) => {
-                const headers = { 'Content-Type': 'application/json' };
-                if (token) headers['Authorization'] = `Bearer ${token}`;
-
-                return fetch(`${apiUrl}/api/accept-match`, {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ myId: payload.myId, targetId: payload.targetId })
-                })
-                    .then(response => {
-                        if (!response.ok) throw new Error('API Fail');
-                        // Optional: Show a confirmation toast/notification
-                        return self.registration.showNotification('It\'s a Match! 🎉', {
-                            body: 'You can now chat with them.',
-                            icon: '/favicon.png'
-                        });
-                    })
-                    .catch(err => {
-                        console.error('Mobile background fetch failed:', err);
-                        return self.registration.showNotification('Error', {
-                            body: 'Could not accept. Please open the app.',
-                        });
-                    });
-            })
-        );
-    } else {
-        // If they click the notification itself (not the button), focus existing tab or open new
-        event.waitUntil(
-            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-                for (const client of clientList) {
-                    if (client.url.includes(self.location.origin) && 'focus' in client) {
-                        return client.focus();
-                    }
-                }
-                return clients.openWindow('/');
-            })
-        );
+async function respondToLike(action, payload) {
+    if (!likeActions(payload).some(button => button.action === action)) {
+        return openNotification('/notifications');
     }
+    try {
+        const token = await getAuthToken();
+        if (!token) return openNotification('/notifications');
+        const endpoint = action === 'accept' ? 'accept-match' : 'ignore-like';
+        const { myId, targetId, notificationId } = payload;
+        const response = await fetch(self.location.origin + '/api/' + endpoint, {
+            method: 'POST', redirect: 'error',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ myId, targetId, notificationId })
+        });
+        if (!response.ok) throw new Error('Unconfirmed action');
+        const result = await response.json();
+        if (result.success !== true) throw new Error('Unconfirmed action');
+        if (action === 'ignore') return;
+        if (!validId(result.matchId)) throw new Error('Missing conversation');
+        return self.registration.showNotification('It’s a match!', {
+            body: 'Tap to open your conversation.', icon: '/favicon.png',
+            data: { url: '/chat/' + result.matchId }
+        });
+    } catch {
+        return self.registration.showNotification('Check your notifications', {
+            body: 'We couldn’t confirm that request. Tap to check it in the app.',
+            data: { url: '/notifications' }, icon: '/favicon.png'
+        });
+    }
+}
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const payload = event.notification.data;
+    const action = event.action === 'reject' ? 'ignore' : event.action;
+    event.waitUntil(action === 'accept' || action === 'ignore'
+        ? respondToLike(action, payload)
+        : openNotification(payload?.url));
 });
 
 // SCALING FIX: sweep stale cached images once per SW startup

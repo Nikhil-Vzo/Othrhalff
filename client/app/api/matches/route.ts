@@ -4,25 +4,29 @@ import { createClient } from '@supabase/supabase-js';
 export const dynamic = 'force-dynamic';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey, {
-  auth: { persistSession: false }
-}) : null;
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
-
-    if (!userId || !UUID_RE.test(userId)) {
-      return NextResponse.json({ success: false, error: 'Valid userId required' }, { status: 400 });
+    const authorization = req.headers.get('authorization');
+    if (!authorization?.startsWith('Bearer ') || !authorization.slice(7).trim()) {
+      return NextResponse.json({ success: false, error: 'Sign in required' }, { status: 401 });
+    }
+    if (!supabaseUrl || !publicKey) {
+      return NextResponse.json({ success: false, error: 'Database service unavailable' }, { status: 503 });
     }
 
-    if (!supabase) {
-      return NextResponse.json({ success: false, error: 'Database service unavailable' }, { status: 503 });
+    // Use the verified session and the caller's database permissions on every read.
+    const supabase = createClient(supabaseUrl, publicKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { headers: { Authorization: authorization }, fetch: (url, init) => fetch(url, { ...init, cache: 'no-store' }) }
+    });
+    const { data: { user }, error } = await supabase.auth.getUser(authorization.slice(7));
+    if (error || !user) return NextResponse.json({ success: false, error: 'Sign in required' }, { status: 401 });
+    const userId = user.id;
+    const requestedId = new URL(req.url).searchParams.get('userId');
+    if (requestedId && requestedId !== userId) {
+      return NextResponse.json({ success: false, error: 'Account changed' }, { status: 403 });
     }
 
     // 1. Fetch matches where user is participant
@@ -32,10 +36,7 @@ export async function GET(req: NextRequest) {
       .or(`user_a.eq.${userId},user_b.eq.${userId}`)
       .order('created_at', { ascending: false });
 
-    if (matchError) {
-      console.error('API /api/matches fetch error:', matchError);
-      return NextResponse.json({ success: false, error: matchError.message }, { status: 500 });
-    }
+    if (matchError) throw matchError;
 
     if (!matchRows || matchRows.length === 0) {
       return NextResponse.json({ success: true, matches: [] });
@@ -45,27 +46,16 @@ export async function GET(req: NextRequest) {
     const partnerIds = Array.from(new Set(matchRows.map(m => m.user_a === userId ? m.user_b : m.user_a)));
     const matchIds = matchRows.map(m => m.id);
 
-    const { data: profiles, error: profError } = await supabase
-      .from('profiles')
-      .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, is_premium, dob')
-      .in('id', partnerIds);
-
-    if (profError) {
-      console.warn('API /api/matches profile fetch warning:', profError);
-    }
-
-    const profilesMap = new Map((profiles || []).map(p => [p.id, p]));
-
-    // 3. Fetch latest messages for these matches
-    const { data: messages, error: msgError } = await supabase
-      .from('messages')
-      .select('id, match_id, sender_id, text, created_at, is_read')
-      .in('match_id', matchIds)
-      .order('created_at', { ascending: false });
-
-    if (msgError) {
-      console.warn('API /api/matches messages fetch warning:', msgError);
-    }
+    const [people, history] = await Promise.all([
+      supabase.from('profiles')
+        .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, age, dob')
+        .in('id', partnerIds),
+      supabase.from('messages').select('id, match_id, sender_id, text, created_at, is_read')
+        .in('match_id', matchIds).order('created_at', { ascending: false })
+    ]);
+    if (people.error || history.error) throw people.error || history.error;
+    const profilesMap = new Map((people.data || []).map(p => [p.id, p]));
+    const messages = history.data;
 
     // Build latest message and unread count per match
     const lastMsgMap = new Map<string, { text: string; time: number }>();
@@ -102,6 +92,7 @@ export async function GET(req: NextRequest) {
           isVerified: !!p.is_verified,
           gender: p.gender || '',
           bio: p.bio || '',
+          age: p.age,
           dob: p.dob || '',
           interests: p.interests || [],
           matchPercentage: 0,
@@ -113,6 +104,7 @@ export async function GET(req: NextRequest) {
       };
     });
 
+    formatted.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
     // Deduplicate partners (one conversation preview per partner)
     const uniqueChats: typeof formatted = [];
     const seenPartners = new Set<string>();
@@ -123,11 +115,8 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    uniqueChats.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
-
-    return NextResponse.json({ success: true, matches: uniqueChats });
-  } catch (err: any) {
-    console.error('API /api/matches fatal error:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'Server error' }, { status: 500 });
+    return NextResponse.json({ success: true, matches: uniqueChats }, { headers: { 'Cache-Control': 'private, no-store' } });
+  } catch {
+    return NextResponse.json({ success: false, error: 'Could not load conversations' }, { status: 503 });
   }
 }

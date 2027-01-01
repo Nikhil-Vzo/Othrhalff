@@ -63,4 +63,25 @@ router.post('/accept-match', verifySupabaseToken, async (req, res) => {
   }
 });
 
+// A push can outlive the session or the request. An old action should only
+// dismiss the specific incoming like, never a newer request from that sender.
+router.post('/ignore-like', verifySupabaseToken, async (req, res) => {
+  const { myId, targetId, notificationId } = req.body ?? {};
+  if (myId !== req.userId) return res.status(403).json({ error: 'Account changed' });
+  if (![myId, targetId, notificationId].every(id => typeof id === 'string' && UUID_RE.test(id)) ||
+      myId.toLowerCase() === targetId.toLowerCase()) {
+    return res.status(400).json({ error: 'Invalid request' });
+  }
+  try {
+    const { data, error } = await getSupabaseAdmin().from('notifications').delete()
+      .eq('user_id', req.userId).eq('from_user_id', targetId)
+      .eq('type', 'like').eq('id', notificationId).select('id');
+    if (error) throw error;
+    if (!data?.length) return res.status(409).json({ error: 'Request no longer available' });
+    return res.json({ success: true });
+  } catch {
+    return res.status(503).json({ error: 'Could not dismiss this request' });
+  }
+});
+
 export default router;

@@ -95,17 +95,14 @@ export const checkBlockStatus = async (otherUserId: string, currentUserId?: stri
         const { data: { user } } = await supabase.auth.getUser();
         userId = user?.id;
     }
-    if (!userId) return { isBlocked: false, isBlockedBy: false };
+    if (!userId) throw new Error('Sign in to check this conversation.');
 
     const { data, error } = await supabase
         .from('blocked_users')
         .select('blocker_id, blocked_id')
         .or(`and(blocker_id.eq.${userId},blocked_id.eq.${otherUserId}),and(blocker_id.eq.${otherUserId},blocked_id.eq.${userId})`);
 
-    if (error) {
-        console.error('Error checking block status:', error);
-        return { isBlocked: false, isBlockedBy: false };
-    }
+    if (error || !data) throw new Error('Could not verify this conversation.');
 
     const isBlocked = data.some(b => b.blocker_id === userId && b.blocked_id === otherUserId);
     const isBlockedBy = data.some(b => b.blocker_id === otherUserId && b.blocked_id === userId);

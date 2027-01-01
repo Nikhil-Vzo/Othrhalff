@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { getCachedProfilesBulk } from '../services/profileCache';
+import { readMatchCache } from '../lib/matchCache';
 import { buildRealtimeIdFilter, chunkIds, uniqueValidUuids } from '../utils/realtime';
 
 export interface NotificationItem {
@@ -14,6 +15,8 @@ export interface NotificationItem {
     fromUserId?: string;
     legacySender?: boolean;
     actionUrl?: string;
+    linkedChatId?: string;
+    matchedChatId?: string;
     fromUser?: {
         id: string;
         anonymousId: string;
@@ -30,7 +33,8 @@ interface NotificationContextType {
     fetchNotifications: (bg?: boolean) => Promise<void>;
     markAsRead: (id: string) => Promise<void>;
     markAllAsRead: () => Promise<void>;
-    deleteNotification: (id: string) => Promise<void>;
+    deleteNotification: (id: string, signal?: AbortSignal) => Promise<void>;
+    matchesBySender: Map<string, string>;
     unreadMessageCount: number;
     setUnreadMessageCount: React.Dispatch<React.SetStateAction<number>>;
 }
@@ -40,7 +44,22 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const { currentUser } = useAuth();
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-    const unreadCount = notifications.filter(n => !n.read).length;
+    const owner = useRef(currentUser?.id);
+    owner.current = currentUser?.id;
+    const [matchesBySender, setMatchesBySender] = useState(new Map<string, string>());
+    const [partnersByChat, setPartnersByChat] = useState(new Map<string, string>());
+    const inbox = React.useMemo(() => {
+        const matched = new Set(notifications.filter(n => n.type === 'match').map(n => n.fromUserId));
+        return notifications.flatMap(n => {
+            if (!n.fromUserId) return [n];
+            const matchedChatId = n.linkedChatId && partnersByChat.get(n.linkedChatId) === n.fromUserId
+                ? n.linkedChatId : matchesBySender.get(n.fromUserId);
+            if (!matchedChatId) return [n];
+            if (n.type === 'like' && matched.has(n.fromUserId)) return [];
+            return [{ ...n, matchedChatId }];
+        });
+    }, [notifications, matchesBySender, partnersByChat]);
+    const unreadCount = inbox.filter(n => !n.read).length;
     const requestVersion = useRef(0);
     const [unreadMessageCount, setUnreadMessageCountState] = useState(0);
 
@@ -58,7 +77,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     const fetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const fetchNotifications = useCallback(async (isBackground = false) => {
-        if (!currentUser || !supabase) return;
+        if (!currentUser || owner.current !== currentUser.id || !supabase) return;
         const version = ++requestVersion.current;
         if (!isBackground) setLoading(true);
 
@@ -79,9 +98,11 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
                 title: n.title,
                 message: n.message,
                 timestamp: new Date(n.created_at).getTime(),
-                read: n.is_read || n.read,
+                read: !!(n.is_read || n.read),
                 type: n.type,
                 fromUserId: n.from_user_id || n.data?.from_user_id,
+                linkedChatId: n.match_id || n.data?.match_id ||
+                    /^\/chat\/([a-f0-9-]+)(?:[/?#]|$)/i.exec(n.action_url || n.data?.action_url || '')?.[1],
                 legacySender: !n.from_user_id,
                 actionUrl: n.action_url || n.data?.action_url || undefined
             }));
@@ -138,6 +159,10 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     // Realtime Subscription & Mobile App Wakeup
     useEffect(() => {
         setNotifications([]);
+        setLoadFailed(false);
+        setMatchesBySender(new Map());
+        setPartnersByChat(new Map());
+        setUnreadMessageCount(0);
         if (!currentUser?.id) return;
 
         fetchNotifications();
@@ -152,17 +177,22 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
                         if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
                             if ('serviceWorker' in navigator) {
                                 navigator.serviceWorker.ready.then(reg => {
-                                    reg.showNotification(newNotif.title || '🎵 New Song Request!', {
-                                        body: newNotif.message || 'New request on Sparx FM',
+                                    const like = newNotif.type === 'like' && newNotif.from_user_id;
+                                    reg.showNotification(newNotif.title || 'OthrHalff', {
+                                        body: newNotif.message || 'You have a new notification.',
                                         icon: newNotif.data?.track_image || '/favicon.png',
                                         badge: '/favicon.png',
                                         tag: `notif-${newNotif.id || Date.now()}`,
-                                        data: { url: newNotif.action_url || '/sparx/music?room=Campus_PCO_247' }
+                                        data: like ? { type: 'like', myId: currentUser.id,
+                                            targetId: newNotif.from_user_id, notificationId: newNotif.id,
+                                            url: '/notifications' } : { url: newNotif.action_url || '/notifications' },
+                                        ...(like ? { actions: [{ action: 'accept', title: 'Accept' },
+                                            { action: 'ignore', title: 'Ignore' }] } : {})
                                     });
                                 }).catch(() => {});
                             } else {
                                 try {
-                                    new Notification(newNotif.title || '🎵 New Song Request!', {
+                                    new Notification(newNotif.title || 'OthrHalff', {
                                         body: newNotif.message,
                                         icon: '/favicon.png'
                                     });
@@ -205,6 +235,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
         let debounceTimeout: NodeJS.Timeout | null = null;
         let isActive = true;
+        let matchRevision = 0;
+        let countRevision = 0;
         let messageChannels: ReturnType<typeof supabase.channel>[] = [];
         let matchChannels: ReturnType<typeof supabase.channel>[] = [];
         const channelNonce = Math.random().toString(36).slice(2);
@@ -215,21 +247,57 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
             messageChannels = [];
         };
 
-        const fetchMatchIds = async () => {
+        const fetchMatchIds = async (revision: number) => {
             const { data, error } = await supabase
                 .from('matches')
-                .select('id')
+                .select('id,user_a,user_b')
                 .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`);
 
+            if (!isActive || revision !== matchRevision) return null;
             if (error) {
                 console.error('Error fetching match ids for unread count:', error);
-                return matchIdsRef.current;
+                return null;
             }
-
+            const bySender = new Map<string, string>();
+            const byChat = new Map<string, string>();
+            const duplicates = new Set<string>();
+            for (const match of data || []) {
+                const partner = match.user_a === currentUser.id ? match.user_b
+                    : match.user_b === currentUser.id ? match.user_a : null;
+                if (!partner || partner === currentUser.id) continue;
+                byChat.set(match.id, partner);
+                const existing = bySender.get(partner);
+                if (existing && existing !== match.id) duplicates.add(partner);
+                if (!existing || match.id < existing) bySender.set(partner, match.id);
+            }
+            setPartnersByChat(byChat);
+            if (duplicates.size) {
+                // Older pairs can have two independent histories. Use the same
+                // preview as Messages while checking which one was active last.
+                for (const chat of readMatchCache(currentUser.id)) {
+                    if (duplicates.has(chat.partner.id) && byChat.get(chat.id) === chat.partner.id) {
+                        bySender.set(chat.partner.id, chat.id);
+                    }
+                }
+                const ids = Array.from(byChat).filter(([, partner]) => duplicates.has(partner)).map(([id]) => id);
+                void (async () => {
+                    const { data: recent, error } = await supabase.from('messages').select('match_id')
+                        .in('match_id', ids).order('created_at', { ascending: false });
+                    if (error || !recent?.length || !isActive || revision !== matchRevision) return;
+                    const preferred = new Map(bySender);
+                    for (const row of recent) {
+                        const partner = byChat.get(row.match_id);
+                        if (partner && duplicates.delete(partner)) preferred.set(partner, row.match_id);
+                    }
+                    setMatchesBySender(preferred);
+                })().catch(() => { /* The existing verified chat remains available. */ });
+            }
+            setMatchesBySender(bySender);
             return uniqueValidUuids((data || []).map(match => match.id));
         };
 
         const fetchUnreadCount = async (matchIds = matchIdsRef.current) => {
+            const revision = ++countRevision;
             try {
                 if (matchIds.length === 0) {
                     if (isActive) setUnreadMessageCount(0);
@@ -255,7 +323,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
                 const count = countResults.reduce((total, result) => total + (result.count || 0), 0);
 
-                if (isActive) {
+                if (isActive && revision === countRevision) {
                     setUnreadMessageCount(count);
                 }
             } catch (err) {
@@ -271,11 +339,14 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         };
 
         const refreshMessageSubscriptions = async () => {
-            const matchIds = await fetchMatchIds();
-            if (!isActive) return;
+            const revision = ++matchRevision;
+            const matchIds = await fetchMatchIds(revision).catch(() => null);
+            if (!matchIds || !isActive || revision !== matchRevision) return;
 
+            const changed = matchIds.sort().join(',') !== matchIdsRef.current.join(',');
             matchIdsRef.current = matchIds;
-            await fetchUnreadCount(matchIds);
+            void fetchUnreadCount(matchIds);
+            if (!changed) return;
             removeMessageChannels();
 
             messageChannels = chunkIds(matchIds).map((ids, index) =>
@@ -291,6 +362,11 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         };
 
         refreshMessageSubscriptions();
+        const resume = () => {
+            if (document.visibilityState === 'visible') void refreshMessageSubscriptions();
+        };
+        window.addEventListener('online', resume);
+        document.addEventListener('visibilitychange', resume);
 
         matchChannels = [
             supabase
@@ -305,6 +381,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
         return () => {
             isActive = false;
+            window.removeEventListener('online', resume);
+            document.removeEventListener('visibilitychange', resume);
             if (debounceTimeout) clearTimeout(debounceTimeout);
             removeMessageChannels();
             matchChannels.forEach(channel => supabase.removeChannel(channel));
@@ -362,8 +440,10 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         }
     };
 
-    const deleteNotification = async (id: string) => {
-        if (!currentUser || !supabase) throw new Error('No active session');
+    const deleteNotification = async (id: string, signal?: AbortSignal) => {
+        if (!currentUser || !supabase || owner.current !== currentUser.id || signal?.aborted) {
+            throw new Error('No active session');
+        }
         const notif = notifications.find(n => n.id === id);
         let query = supabase.from('notifications').delete().eq('user_id', currentUser.id);
         if (notif?.fromUserId && !notif.legacySender && (notif.type === 'like' || notif.type === 'match')) {
@@ -371,8 +451,10 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         } else {
             query = query.eq('id', id);
         }
-        const { data, error } = await query.select('id');
+        const deletion = query.select('id');
+        const { data, error } = await (signal ? deletion.abortSignal(signal) : deletion);
         if (error) throw error;
+        if (signal?.aborted || owner.current !== currentUser.id) return;
         if (!data?.some(row => row.id === id)) {
             debouncedFetch();
             throw new Error('Dismissal not confirmed');
@@ -386,7 +468,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     };
 
     const providerValue = React.useMemo(() => ({
-        notifications,
+        notifications: inbox,
+        matchesBySender,
         unreadCount,
         loading,
         loadFailed,
@@ -397,7 +480,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         unreadMessageCount,
         setUnreadMessageCount
     }), [
-        notifications,
+        inbox,
+        matchesBySender,
         unreadCount,
         loading,
         loadFailed,
@@ -421,4 +505,9 @@ export const useNotifications = () => {
         throw new Error('useNotifications must be used within a NotificationProvider');
     }
     return context;
+};
+
+export const useKnownMatch = (partnerId?: string) => {
+    const context = useContext(NotificationContext);
+    return partnerId ? context?.matchesBySender.get(partnerId) : undefined;
 };

@@ -105,6 +105,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   useEffect(() => {
     if (!currentUser?.id || needsOnboarding || isLoading) return;
     router.prefetch('/notifications');
+    router.prefetch('/matches');
   }, [router, currentUser?.id, needsOnboarding, isLoading]);
 
   // Keep public articles and campus pages accessible while sign-in recovers.

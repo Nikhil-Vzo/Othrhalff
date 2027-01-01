@@ -10,7 +10,7 @@ const CACHE_TTL = 10 * 60 * 1000; // 10 minutes cache expiration time
  */
 export async function getCachedProfile(userId: string): Promise<LocalProfile | null> {
   try {
-    const cached = await db.profiles.get(userId);
+    const cached = await db.profiles.get(userId).catch(() => undefined);
     const now = Date.now();
 
     if (cached && now - cached.last_fetched < CACHE_TTL) {
@@ -41,7 +41,7 @@ export async function getCachedProfile(userId: string): Promise<LocalProfile | n
     };
 
     // Update local database cache
-    await db.profiles.put(updatedProfile);
+    void db.profiles.put(updatedProfile).catch(() => {});
     return updatedProfile;
   } catch (err) {
     console.error('Failed to get cached profile:', err);

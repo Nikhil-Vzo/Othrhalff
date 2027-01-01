@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter as useNavigate } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
+import { useKnownMatch } from '../context/NotificationContext';
 import { supabase } from '../lib/supabase'; // Changed: Import Supabase
 import { authService } from '../services/auth';
 import { UserProfile } from '../types';
@@ -25,6 +26,7 @@ import { profileAge, validAge } from '../lib/profileAge';
 export const Profile: React.FC = () => {
     const params = useParams();
     const id = params?.id as string;
+    const chatId = useKnownMatch(id);
     const navigate = useNavigate();
     const { currentUser, updateProfile, logout, isLoading } = useAuth();
 
@@ -453,16 +455,16 @@ export const Profile: React.FC = () => {
                                                         </button>
                                                     )}
                                                 </>
-                                            ) : (
+                                            ) : chatId ? (
                                                 <div className="flex gap-3 w-full sm:w-auto">
-                                                    <button onClick={() => navigate.push(`/chat/${profileUser.id}`)} className="px-6 py-3 rounded-xl bg-neon text-white shadow-[0_10px_20px_rgba(255,0,127,0.3)] hover:bg-neon/90 hover:scale-[1.02] transition-all font-bold text-xs uppercase tracking-wider flex items-center gap-2 justify-center">
+                                                    <button onClick={() => navigate.push(`/chat/${chatId}`)} className="px-6 py-3 rounded-xl bg-neon text-white shadow-[0_10px_20px_rgba(255,0,127,0.3)] hover:bg-neon/90 hover:scale-[1.02] transition-all font-bold text-xs uppercase tracking-wider flex items-center gap-2 justify-center">
                                                         <MessageCircle className="w-4 h-4" /> Message
                                                     </button>
                                                     <button className="px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 hover:bg-zinc-800 transition-all flex items-center justify-center">
                                                         <Phone className="w-4 h-4 text-zinc-300" />
                                                     </button>
                                                 </div>
-                                            )}
+                                            ) : null}
                                         </div>
                                     )}
                                 </div>

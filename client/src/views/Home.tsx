@@ -1,56 +1,35 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
-import { MatchProfile } from '../types';
+import type { UserProfile } from '../types';
+import { useSwipeDeck } from '../hooks/useSwipeDeck';
 import { useRouter as useNavigate } from 'next/navigation';
 import { BellIcon, LockIcon } from '../layouts/NavIcons';
 import motion from '../layouts/SidebarMotion.module.css';
-import { Heart, X, Check, Timer, MapPin, GraduationCap, Ghost, BadgeCheck, School, Globe, Hand } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { analytics } from '../utils/analytics';
+import { Heart, X, Check, MapPin, GraduationCap, Ghost, BadgeCheck, School, Globe, Hand } from 'lucide-react';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
-import { calculateMatchPercentage } from '../utils/matchingAlgorithm';
 import { ProfileReminder } from '../components/ProfileReminder';
 import { profileAge } from '../lib/profileAge';
-import { isProfileComplete } from '../lib/profileHelper';
 import { PLAYGROUND_CONFIG } from '../constants';
 
 import { getRandomQuote } from '../data/loadingQuotes';
-import { deferSafeSetItem } from '../utils/storage';
 
-
-// Cache key for session storage — keyed by filter mode so campus/global don't bleed into each other
-const getCacheKey = (mode: string) => `otherhalf_discover_cache_cupid_${mode}`;
-const getCacheExpiryKey = (mode: string) => `otherhalf_discover_cache_cupid_expiry_${mode}`;
-const getSkippedCacheKey = (mode: string) => `otherhalf_skipped_cache_cupid_${mode}`;
-const getSkippedCacheExpiryKey = (mode: string) => `otherhalf_skipped_cache_cupid_expiry_${mode}`;
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
-
-// Strict deduplication helper to prevent repeat / duplicate cards
-const deduplicateProfiles = (profiles: MatchProfile[]): MatchProfile[] => {
-    const seen = new Set<string>();
-    return profiles.filter(p => {
-        if (!p || !p.id || seen.has(p.id)) return false;
-        seen.add(p.id);
-        return true;
-    });
-};
 
 export const Home: React.FC = () => {
     const { currentUser } = useAuth();
-    // Never replay another account's cards or a stale ranking after interests change.
-    const feedScope = JSON.stringify([currentUser?.id, currentUser?.university, currentUser?.interests]);
-    const [queue, setQueue] = useState<MatchProfile[]>([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
+    return currentUser ? <HomeDeck key={currentUser.id} currentUser={currentUser} /> : null;
+};
+
+const HomeDeck = ({ currentUser }: { currentUser: UserProfile }) => {
     const [quote] = useState(getRandomQuote());
     const dragXRef = useRef(0);
     const dragYRef = useRef(0);
     const startXRef = useRef(0);
     const startYRef = useRef(0);
     const isDraggingRef = useRef(false);
-    const updateScheduledRef = useRef(false);
+    const animationFrame = useRef<number | null>(null);
 
     // Element refs
     const cardGlowRef = useRef<HTMLDivElement>(null);
@@ -65,46 +44,16 @@ export const Home: React.FC = () => {
 
     const [filterMode, setFilterMode] = useState<'campus' | 'global'>('campus');
     const navigate = useNavigate();
-    const feedRequest = useRef<AbortController | null>(null);
-    const [feedError, setFeedError] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
     const { unreadCount } = useNotifications();
-    const preloadedImages = useRef<Set<string>>(new Set());
-    const swipedIdsRef = useRef<Set<string>>(new Set());
-
-
-    const [showSuccessBurst, setShowSuccessBurst] = useState(false);
-    const swipeInFlightRef = useRef(false);
-    const [isRecycleMode, setIsRecycleMode] = useState(false);
-    const [recycleMessage, setRecycleMessage] = useState<string | null>(null);
+    const { queue, isLoading, isRecycleMode, refresh, feedError, beginSwipe, isFlying,
+        pending, failed, retry, showSuccessBurst } = useSwipeDeck(currentUser, filterMode);
+    const [currentProfile, nextProfile, thirdProfile] = queue;
     const cardRef = useRef<HTMLDivElement>(null);
     const [showTutorial, setShowTutorial] = useState(false);
 
-    // Reject 2-second cooldown state and stopwatch timer
-    const [rejectCooldownMs, setRejectCooldownMs] = useState(0);
-    const rejectCooldownUntilRef = useRef<number>(0);
-    const cooldownIntervalRef = useRef<NodeJS.Timeout | null>(null);
-
-    const startRejectCooldown = useCallback(() => {
-        const until = Date.now() + 2000;
-        rejectCooldownUntilRef.current = until;
-        setRejectCooldownMs(2000);
-
-        if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
-
-        cooldownIntervalRef.current = setInterval(() => {
-            const remaining = Math.max(0, rejectCooldownUntilRef.current - Date.now());
-            setRejectCooldownMs(remaining);
-            if (remaining <= 0) {
-                if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
-                cooldownIntervalRef.current = null;
-            }
-        }, 50);
-    }, []);
-
     useEffect(() => {
         return () => {
-            if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
+            if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
         };
     }, []);
 
@@ -129,322 +78,12 @@ export const Home: React.FC = () => {
         setShowTutorial(false);
     };
 
-    const preloadImages = useCallback((profiles: MatchProfile[]) => {
-
-        profiles.forEach(profile => {
-            if (profile.avatar && !preloadedImages.current.has(profile.avatar)) {
-                const img = new Image();
-                img.src = profile.avatar;
-                preloadedImages.current.add(profile.avatar);
-            }
-        });
-    }, []);
-
-
-
-    const fetchFreshSkippedProfiles = useCallback(async (showLoading: boolean) => {
-        if (!currentUser || !supabase) return;
-        if (showLoading) setIsLoading(true);
-        setRecycleMessage(null);
-        try {
-            const { data, error } = await supabase.rpc('get_skipped_profiles', {
-                current_user_id: currentUser.id,
-                match_mode: filterMode,
-                user_university: currentUser.university,
-                limit_count: 20,
-                offset_count: 0
-            });
-
-            if (error) throw error;
-
-            const validData = (data || []).filter((p: any) => isProfileComplete(p));
-
-            if (validData.length > 0) {
-                const mappedProfiles: MatchProfile[] = validData.map((p: any) => ({
-                    id: p.id,
-                    anonymousId: p.anonymous_id,
-                    realName: p.real_name,
-                    gender: p.gender,
-                    university: p.university,
-                    branch: p.branch,
-                    year: p.year,
-                    interests: p.interests || [],
-                    bio: p.bio,
-                    age: p.age,
-                    dob: p.dob,
-                    isVerified: p.is_verified,
-                    avatar: p.avatar,
-                    lookingFor: p.looking_for || [],
-                    matchPercentage: calculateMatchPercentage(currentUser, {
-                        id: p.id,
-                        anonymousId: p.anonymous_id,
-                        realName: p.real_name,
-                        gender: p.gender,
-                        university: p.university,
-                        branch: p.branch,
-                        year: p.year,
-                        interests: p.interests || [],
-                        bio: p.bio,
-                        age: p.age,
-                        dob: p.dob,
-                        isVerified: p.is_verified,
-                        avatar: p.avatar,
-                        lookingFor: p.looking_for || [],
-                        matchPercentage: 0,
-                        distance: ''
-                    }),
-                    distance: 'Recycled'
-                }));
-                
-                // Read swipedIdsRef INSIDE the filter callback so any swipes that occurred
-                // during the async network request are always excluded (Bug #4 fix)
-                const filteredProfiles = mappedProfiles.filter(p => !swipedIdsRef.current.has(p.id));
-                
-                setQueue(filteredProfiles);
-                setIsRecycleMode(true);
-                preloadImages(filteredProfiles.slice(0, 5));
-
-                // Cache the data safely
-                try {
-                    sessionStorage.setItem(getSkippedCacheKey(feedScope + filterMode), JSON.stringify(filteredProfiles));
-                    sessionStorage.setItem(getSkippedCacheExpiryKey(feedScope + filterMode), (Date.now() + CACHE_DURATION).toString());
-                } catch (e) {
-                    console.warn('Failed to cache skipped profiles:', e);
-                }
-            } else {
-                setQueue([]);
-                setRecycleMessage('No skipped profiles yet. Pass on someone first and they will show up here.');
-                // Clear cache if empty
-                try {
-                    sessionStorage.removeItem(getSkippedCacheKey(feedScope + filterMode));
-                    sessionStorage.removeItem(getSkippedCacheExpiryKey(feedScope + filterMode));
-                } catch (e) {}
-            }
-        } catch (err) {
-            console.error('Error fetching skipped profiles:', err);
-            setRecycleMessage('Could not load skipped profiles. Try again.');
-        } finally {
-            if (showLoading) setIsLoading(false);
-        }
-    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, preloadImages]);
-
-    const fetchSkippedProfiles = useCallback(async (showLoading = true) => {
-        if (!currentUser || !supabase) return;
-        if (showLoading) setIsLoading(true);
-        feedRequest.current?.abort();
-        setFeedError(false);
-        setRecycleMessage(null);
-
-        // 1. Try cache first
-        try {
-            const cachedData = sessionStorage.getItem(getSkippedCacheKey(feedScope + filterMode));
-            const cachedExpiry = sessionStorage.getItem(getSkippedCacheExpiryKey(feedScope + filterMode));
-
-            if (cachedData && cachedExpiry && Date.now() < Number(cachedExpiry)) {
-                const cached = JSON.parse(cachedData);
-                const activeSwipedIds = swipedIdsRef.current;
-                const filteredCached = cached.filter((p: MatchProfile) => !activeSwipedIds.has(p.id));
-                if (filteredCached.length > 0) {
-                    setQueue(filteredCached);
-                    setIsRecycleMode(true);
-                    if (showLoading) setIsLoading(false);
-                    preloadImages(filteredCached.slice(0, 5));
-                    // Background refresh
-                    fetchFreshSkippedProfiles(false);
-                    return;
-                }
-            }
-        } catch (e) {
-            console.warn('Skipped cache read failed:', e);
-        }
-
-        fetchFreshSkippedProfiles(showLoading);
-    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, fetchFreshSkippedProfiles, preloadImages]);
-
-    // Load users from Supabase (with caching and robust fallback)
-    const fetchFreshData = useCallback(async (showLoading: boolean) => {
-        if (!currentUser || !supabase) return;
-
-        if (showLoading) setIsLoading(true);
-
-        feedRequest.current?.abort();
-        const request = new AbortController();
-        feedRequest.current = request;
-        const currentMode = filterMode;
-        try {
-            // Keep swipe and block filtering in the authenticated RPC, even on retry.
-            const fetchPage = () => supabase.rpc('get_potential_matches', {
-                user_id: currentUser.id,
-                match_mode: currentMode,
-                user_university: currentUser.university || ''
-            }).abortSignal(request.signal);
-
-            let result = await fetchPage();
-            if (result.status === 0 && !request.signal.aborted && navigator.onLine) {
-                await new Promise(resolve => setTimeout(resolve, 750));
-                if (request.signal.aborted) return;
-                result = await fetchPage();
-            }
-            if (request.signal.aborted) return;
-            if (result.error) throw result.error;
-            setFeedError(false);
-            const fetchedProfiles = (result.data ?? []).filter(isProfileComplete);
-
-            if (fetchedProfiles.length > 0) {
-                const mappedProfiles: MatchProfile[] = fetchedProfiles.map((p: any) => ({
-                    id: p.id,
-                    anonymousId: p.anonymous_id || `User#${p.id.slice(0, 8).toUpperCase()}`,
-                    realName: p.real_name || 'Campus User',
-                    gender: p.gender || 'Other',
-                    university: p.university || 'Global',
-                    branch: p.branch || 'General',
-                    year: p.year || '1st Year',
-                    interests: p.interests || [],
-                    bio: p.bio || '',
-                    age: p.age,
-                    dob: p.dob || '',
-                    isVerified: !!p.is_verified,
-                    avatar: p.avatar || '/auth-mascot.webp',
-                    lookingFor: p.looking_for || [],
-                    matchPercentage: calculateMatchPercentage(currentUser, {
-                        id: p.id,
-                        anonymousId: p.anonymous_id,
-                        realName: p.real_name,
-                        gender: p.gender,
-                        university: p.university,
-                        branch: p.branch,
-                        year: p.year,
-                        interests: p.interests || [],
-                        bio: p.bio,
-                        age: p.age,
-                        dob: p.dob,
-                        isVerified: p.is_verified,
-                        avatar: p.avatar,
-                        lookingFor: p.looking_for || [],
-                        matchPercentage: 0,
-                        distance: ''
-                    }),
-                    distance: currentMode === 'campus' ? 'On Campus' : 'Global'
-                }));
-
-                // Keep server order for ties and for students who skipped interests.
-                if (currentUser.interests?.length) {
-                    mappedProfiles.sort((a, b) => b.matchPercentage - a.matchPercentage);
-                }
-                const activeSwipedIds = swipedIdsRef.current;
-                const uniqueFreshProfiles = deduplicateProfiles(
-                    mappedProfiles.filter((p: any) => !activeSwipedIds.has(p.id))
-                );
-
-                setQueue(prevQueue => {
-                    if (prevQueue.length > 0) {
-                        const remaining = prevQueue.filter(p => !activeSwipedIds.has(p.id));
-                        const remainingIds = new Set(remaining.map(p => p.id));
-                        const incoming = uniqueFreshProfiles.filter(p => !remainingIds.has(p.id));
-                        const merged = deduplicateProfiles([...remaining, ...incoming]);
-                        try {
-                            sessionStorage.setItem(getCacheKey(feedScope + currentMode), JSON.stringify(merged));
-                            sessionStorage.setItem(getCacheExpiryKey(feedScope + currentMode), (Date.now() + CACHE_DURATION).toString());
-                        } catch (e) {
-                            console.warn('Failed to cache profiles:', e);
-                        }
-                        return merged;
-                    }
-                    try {
-                        sessionStorage.setItem(getCacheKey(feedScope + currentMode), JSON.stringify(uniqueFreshProfiles));
-                        sessionStorage.setItem(getCacheExpiryKey(feedScope + currentMode), (Date.now() + CACHE_DURATION).toString());
-                    } catch (e) {
-                        console.warn('Failed to cache profiles:', e);
-                    }
-                    return uniqueFreshProfiles;
-                });
-                setCurrentIndex(0);
-                setIsRecycleMode(false);
-                preloadImages(uniqueFreshProfiles.slice(0, 5));
-            } else {
-                setQueue([]);
-                sessionStorage.removeItem(getCacheKey(feedScope + currentMode));
-                sessionStorage.removeItem(getCacheExpiryKey(feedScope + currentMode));
-            }
-        } catch (err) {
-            if (request.signal.aborted) return;
-            console.warn('[Home] Could not refresh profiles:', err);
-            setFeedError(true);
-        } finally {
-            if (!request.signal.aborted) setIsLoading(false);
-        }
-    }, [currentUser, feedScope, filterMode, preloadImages]);
-
-    const loadDiscoverProfiles = useCallback(async (showLoading = true) => {
-        if (!currentUser || !supabase) {
-            setIsLoading(false);
-            return;
-        }
-
-        setIsRecycleMode(false);
-
-        // 1. Try cache first for instant load (stale-while-revalidate)
-        try {
-            const cachedData = sessionStorage.getItem(getCacheKey(feedScope + filterMode));
-            const cachedExpiry = sessionStorage.getItem(getCacheExpiryKey(feedScope + filterMode));
-
-            if (cachedData && cachedExpiry && Date.now() < Number(cachedExpiry)) {
-                const cached = JSON.parse(cachedData);
-                const activeSwipedIds = swipedIdsRef.current;
-                const filteredCached = cached.filter((p: MatchProfile) => !activeSwipedIds.has(p.id));
-                if (filteredCached.length > 0) {
-                    setQueue(filteredCached);
-                    setIsLoading(false);
-                    preloadImages(filteredCached.slice(0, 5));
-                    // Background refresh — no loading spinner
-                    fetchFreshData(false);
-                    return;
-                }
-            }
-        } catch (e) {
-            console.warn('Cache read failed:', e);
-        }
-
-        // 2. No valid cache — fetch with loading spinner
-        fetchFreshData(showLoading);
-    }, [currentUser?.id, currentUser?.university, feedScope, filterMode, fetchFreshData, preloadImages]);
-
-    // Load users from Supabase (with caching)
     useEffect(() => {
-        setQueue([]);
-        setCurrentIndex(0);
-        setFeedError(false);
-        setRecycleMessage(null);
-        loadDiscoverProfiles(true);
-        return () => feedRequest.current?.abort();
-    }, [loadDiscoverProfiles]);
-
-    // Fetch and subscribe to notifications - Handled by Context now
-    // useEffect(() => { ... }, [currentUser]);
-
-    // No more client-side filtering needed!
-    const filteredQueue = queue;
-
-    const currentProfile = filteredQueue[currentIndex];
-    const nextProfile = filteredQueue[currentIndex + 1];
-    const thirdProfile = filteredQueue[currentIndex + 2];
-
-    // Preload upcoming images when current index changes
-    useEffect(() => {
-        const upcomingProfiles = filteredQueue.slice(currentIndex, currentIndex + 4);
-        preloadImages(upcomingProfiles);
-    }, [currentIndex, filteredQueue, preloadImages]);
-
-    // Auto-refill next batch of unswiped profiles in background when stack runs low
-    const isFetchingNextBatchRef = useRef(false);
-    useEffect(() => {
-        if (!isLoading && !isRecycleMode && queue.length > 0 && queue.length <= 4 && !isFetchingNextBatchRef.current) {
-            isFetchingNextBatchRef.current = true;
-            fetchFreshData(false).finally(() => {
-                isFetchingNextBatchRef.current = false;
-            });
+        // Warm the same resized image the next card will actually render.
+        for (const profile of queue.slice(1, 5)) {
+            if (profile.avatar) new Image().src = getOptimizedUrl(profile.avatar, 1024);
         }
-    }, [queue.length, isLoading, isRecycleMode, fetchFreshData]);
+    }, [queue]);
 
     // Reset DOM transforms, stamps, and state when active profile changes
     useEffect(() => {
@@ -501,17 +140,7 @@ export const Home: React.FC = () => {
         if (pullDistance > 60 && !isRefreshing) {
             setIsRefreshing(true);
             setPullDistance(60); 
-            if (isRecycleMode) {
-                await Promise.all([
-                    fetchFreshSkippedProfiles(false),
-                    new Promise(resolve => setTimeout(resolve, 1000))
-                ]);
-            } else {
-                await Promise.all([
-                    fetchFreshData(false),
-                    new Promise(resolve => setTimeout(resolve, 1000))
-                ]);
-            }
+            await refresh(isRecycleMode);
             setIsRefreshing(false);
             setPullDistance(0);
         } else {
@@ -521,7 +150,7 @@ export const Home: React.FC = () => {
     };
 
     const updateDOM = () => {
-        updateScheduledRef.current = false;
+        animationFrame.current = null;
         
         const dragX = dragXRef.current;
         const dragY = dragYRef.current;
@@ -574,14 +203,15 @@ export const Home: React.FC = () => {
     };
 
     const scheduleUpdate = () => {
-        if (updateScheduledRef.current) return;
-        updateScheduledRef.current = true;
-        requestAnimationFrame(updateDOM);
+        if (animationFrame.current === null) animationFrame.current = requestAnimationFrame(updateDOM);
     };
 
     // Enhanced touch handlers with spring physics feel
     const handleTouchStart = (e: React.TouchEvent | React.MouseEvent) => {
         if ('touches' in e) e.stopPropagation();
+        if (isFlying()) return;
+        if ('touches' in e && e.touches.length !== 1) return cancelDrag();
+        if ('button' in e && e.button !== 0) return;
         isDraggingRef.current = true;
         const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
         const clientY = 'touches' in e ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
@@ -592,10 +222,6 @@ export const Home: React.FC = () => {
     const handleTouchMove = (e: React.TouchEvent | React.MouseEvent) => {
         if ('touches' in e) e.stopPropagation();
         if (!isDraggingRef.current) return;
-        // Prevent browser scroll/refresh while swiping
-        if ('touches' in e) {
-            e.preventDefault();
-        }
         const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
         const clientY = 'touches' in e ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
 
@@ -610,83 +236,38 @@ export const Home: React.FC = () => {
         scheduleUpdate();
     };
 
-    const endSwipe = (e?: React.TouchEvent | React.MouseEvent) => {
-        if (e && 'touches' in e) e.stopPropagation();
+    const cancelDrag = () => {
         isDraggingRef.current = false;
-        const threshold = window.innerWidth * 0.2;
-        const dragX = dragXRef.current;
-
-        if (dragX > threshold) {
-            handleSwipe('right');
-        } else if (dragX < -threshold) {
-            if (rejectCooldownUntilRef.current > Date.now()) {
-                // Spring back if reject cooldown is active
-                dragXRef.current = 0;
-                dragYRef.current = 0;
-                if (cardRef.current) {
-                    cardRef.current.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                    cardRef.current.style.transform = 'translateX(0px) translateY(0px) rotateY(0deg) rotateZ(0deg) scale(1)';
-                }
-                if (nopeStampRef.current) {
-                    nopeStampRef.current.style.opacity = '0';
-                    nopeStampRef.current.style.transform = 'scale(0.8) rotate(12deg)';
-                }
-                if (cardGlowRef.current) {
-                    cardGlowRef.current.style.boxShadow = 'none';
-                }
-                return;
-            }
-            handleSwipe('left');
-        } else {
-            // Spring back animation
-            dragXRef.current = 0;
-            dragYRef.current = 0;
-            
-            if (cardRef.current) {
-                cardRef.current.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                cardRef.current.style.transform = 'translateX(0px) translateY(0px) rotateY(0deg) rotateZ(0deg) scale(1)';
-                cardRef.current.style.cursor = 'grab';
-            }
-            if (bgBlob1Ref.current) {
-                bgBlob1Ref.current.style.transform = 'translate(0px, 0px)';
-                bgBlob1Ref.current.style.background = 'radial-gradient(circle, rgba(255,0,127,0.08) 0%, transparent 70%)';
-            }
-            if (bgBlob2Ref.current) {
-                bgBlob2Ref.current.style.transform = 'translate(0px, 0px)';
-            }
-            if (likeStampRef.current) {
-                likeStampRef.current.style.opacity = '0';
-                likeStampRef.current.style.transform = 'scale(0.8) rotate(-12deg)';
-            }
-            if (nopeStampRef.current) {
-                nopeStampRef.current.style.opacity = '0';
-                nopeStampRef.current.style.transform = 'scale(0.8) rotate(12deg)';
-            }
-            if (cardGlowRef.current) {
-                cardGlowRef.current.style.boxShadow = 'none';
-            }
-        }
+        dragXRef.current = 0;
+        dragYRef.current = 0;
+        updateDOM();
     };
 
-    const handleSwipe = async (direction: 'left' | 'right') => {
-        if (!currentProfile || !currentUser || !supabase || swipeInFlightRef.current) return;
-        if (direction === 'left' && rejectCooldownUntilRef.current > Date.now()) return;
-
-        swipeInFlightRef.current = true;
-
-        if (direction === 'left') {
-            startRejectCooldown();
+    const endSwipe = (e?: React.TouchEvent | React.MouseEvent) => {
+        if (e && 'touches' in e) e.stopPropagation();
+        if (!isDraggingRef.current) return;
+        if (animationFrame.current !== null) {
+            cancelAnimationFrame(animationFrame.current);
+            animationFrame.current = null;
         }
+        // A quick flick can finish before a touchmove reaches React.
+        const end = e && 'changedTouches' in e && e.changedTouches?.[0];
+        const dx = end ? end.clientX - startXRef.current : dragXRef.current / 0.8;
+        const dy = end ? end.clientY - startYRef.current : dragYRef.current / 0.3;
+        const width = cardRef.current?.getBoundingClientRect().width || Math.min(window.innerWidth, 420);
+        if (Math.abs(dx) < width * 0.25 || Math.abs(dx) <= Math.abs(dy)) {
+            cancelDrag();
+            return;
+        }
+        handleSwipe(dx > 0 ? 'right' : 'left');
+    };
 
-        const swipedProfile = currentProfile;
-        const targetId = swipedProfile.id;
-        const action = direction === 'right' ? 'like' : 'pass';
-        const cacheKeyToUpdate = isRecycleMode
-            ? getSkippedCacheKey(feedScope + filterMode)
-            : getCacheKey(feedScope + filterMode);
-
-        // Add to swiped set immediately to prevent background fetches from restoring this profile
-        swipedIdsRef.current.add(targetId);
+    const handleSwipe = (direction: 'left' | 'right') => {
+        if (!currentProfile || isFlying()) return;
+        if (!beginSwipe(currentProfile, direction === 'right' ? 'like' : 'pass')) {
+            cancelDrag();
+            return;
+        }
 
         // Cinematic exit animation
         const offScreenX = direction === 'right' ? window.innerWidth * 1.5 : -window.innerWidth * 1.5;
@@ -735,70 +316,7 @@ export const Home: React.FC = () => {
             }
         }
 
-        // Show success burst for likes
-        if (direction === 'right') {
-            analytics.swipeRight();
-            setShowSuccessBurst(true);
-            setTimeout(() => setShowSuccessBurst(false), 600);
-        } else {
-            analytics.swipeLeft();
-        }
-
-        setTimeout(() => {
-            // Bug #3 fix: Reset DOM state BEFORE setQueue so the card div never shows
-            // stale stamp/glow/transform when it re-renders for the next profile.
-            dragXRef.current = 0;
-            dragYRef.current = 0;
-            
-            if (cardRef.current) {
-                cardRef.current.style.transition = 'none';
-                cardRef.current.style.transform = 'translateX(0px) translateY(0px) rotateY(0deg) rotateZ(0deg) scale(1)';
-            }
-            if (likeStampRef.current) {
-                likeStampRef.current.style.opacity = '0';
-                likeStampRef.current.style.transform = 'scale(0.8) rotate(-12deg)';
-            }
-            if (nopeStampRef.current) {
-                nopeStampRef.current.style.opacity = '0';
-                nopeStampRef.current.style.transform = 'scale(0.8) rotate(12deg)';
-            }
-            if (cardGlowRef.current) {
-                cardGlowRef.current.style.boxShadow = 'none';
-            }
-
-            // Bug #1 fix: Use functional setQueue form so we always filter the LATEST
-            // queue state, not the stale closure value captured when handleSwipe was called.
-            // This prevents background fetch setQueue() races from re-introducing swiped cards.
-            setQueue(prev => {
-                const next = prev.filter(p => p.id !== targetId);
-                deferSafeSetItem(cacheKeyToUpdate, () => JSON.stringify(next));
-                return next;
-            });
-
-            // Instant unblock for next swipe - zero delay!
-            swipeInFlightRef.current = false;
-
-            // Background async persist to database
-            (async () => {
-                try {
-                    const { error: swipeError } = await supabase
-                        .from('swipes')
-                        .upsert({
-                            liker_id: currentUser.id,
-                            target_id: targetId,
-                            action: action,
-                            created_at: new Date().toISOString()
-                        }, { onConflict: 'liker_id, target_id' });
-
-                    if (swipeError) throw swipeError;
-                } catch (err) {
-                    console.error('Swipe background sync error:', err);
-                    // Do not rollback swiped card onto the active deck to avoid jarring card reappearances
-                }
-            })();
-        }, 180);
     };
-    if (!currentUser) return null;
 
     return (
         <div 
@@ -813,7 +331,7 @@ export const Home: React.FC = () => {
                         <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></span>
                         Reviewing Skipped
                         <button
-                            onClick={() => loadDiscoverProfiles(true)}
+                            onClick={() => refresh(false, true)}
                             className="ml-2 px-3 py-0.5 bg-yellow-500 hover:bg-yellow-400 text-black text-[10px] font-black rounded-full transition-all active:scale-95 uppercase tracking-normal"
                         >
                             Exit
@@ -914,6 +432,13 @@ export const Home: React.FC = () => {
                 <ProfileReminder key={currentUser.id} user={currentUser} />
             )}
 
+            {failed && (
+                <div role="alert" className="z-30 mx-4 mb-2 flex items-center justify-between gap-3 rounded-2xl border border-rose-300/25 bg-zinc-900 px-4 text-sm text-white">
+                    <span>Couldn’t confirm your {failed.action} for {failed.name}.</span>
+                    <button onClick={() => retry(failed)} className="min-h-11 shrink-0 font-bold text-pink-300">Retry {failed.action}</button>
+                </div>
+            )}
+
             {/* === MAIN CONTENT === */}
             <div 
                 className="flex-1 flex flex-col items-center justify-center relative w-full px-4 min-h-0 pb-20 md:pb-0"
@@ -1001,7 +526,7 @@ export const Home: React.FC = () => {
                     <div className="text-center z-20" role="alert">
                         <p className="mb-4 text-white">Couldn’t load profiles. Check your connection.</p>
                         <button className="rounded-full bg-neon px-6 py-3 font-bold text-white"
-                            onClick={() => fetchFreshData(true)}>
+                            onClick={() => refresh(isRecycleMode, true)}>
                             Try again
                         </button>
                     </div>
@@ -1031,13 +556,14 @@ export const Home: React.FC = () => {
                                 </button>
                             )}
                             <button
-                                onClick={() => fetchSkippedProfiles(true)}
+                                onClick={() => refresh(true, true)}
+                                disabled={pending > 0}
                                 className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-300 hover:border-gray-500 hover:bg-gray-700 hover:text-white motion-safe:transition-all motion-safe:hover:scale-105 motion-safe:active:scale-95"
                             >
-                                <Ghost className="h-4 w-4" aria-hidden="true" /> Review skipped profiles
+                                <Ghost className="h-4 w-4" aria-hidden="true" /> {pending ? 'Saving your swipes…' : 'Review skipped profiles'}
                             </button>
-                            {recycleMessage && (
-                                <p role="status" className="text-xs leading-relaxed text-zinc-400">{recycleMessage}</p>
+                            {isRecycleMode && (
+                                <p role="status" className="text-xs leading-relaxed text-zinc-400">No more skipped profiles to review.</p>
                             )}
                         </div>
                     </section>
@@ -1069,6 +595,7 @@ export const Home: React.FC = () => {
                                 onTouchStart={handleTouchStart}
                                 onTouchMove={handleTouchMove}
                                 onTouchEnd={endSwipe}
+                                onTouchCancel={cancelDrag}
                                 onMouseDown={handleTouchStart}
                                 onMouseMove={handleTouchMove}
                                 onMouseUp={endSwipe}
@@ -1163,59 +690,12 @@ export const Home: React.FC = () => {
 
                             {/* === ACTION BUTTONS (X & TICK) === */}
                             <div className="absolute bottom-1 inset-x-0 h-20 flex items-center justify-center gap-8 z-20 pointer-events-auto">
-                                {/* Dislike / Pass (X) with 2s Stopwatch Cooldown Clock */}
                                 <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (rejectCooldownMs > 0) return;
-                                        handleSwipe('left');
-                                    }}
-                                    disabled={rejectCooldownMs > 0}
-                                    aria-label={rejectCooldownMs > 0 ? `Pass on cooldown (${(rejectCooldownMs / 1000).toFixed(1)}s)` : "Pass profile (X)"}
-                                    className={`relative w-14 h-14 rounded-full bg-zinc-900/95 border-2 transition-all flex items-center justify-center backdrop-blur-md group overflow-hidden ${
-                                        rejectCooldownMs > 0
-                                            ? 'border-amber-500/60 shadow-[0_0_25px_rgba(245,158,11,0.35)] cursor-not-allowed'
-                                            : 'border-red-500/50 hover:border-red-400 hover:bg-red-500/20 active:scale-90 text-red-500 shadow-[0_4px_25px_rgba(239,68,68,0.3)] cursor-pointer'
-                                    }`}
+                                    onClick={(e) => { e.stopPropagation(); handleSwipe('left'); }}
+                                    aria-label="Pass profile (X)"
+                                    className="relative w-14 h-14 rounded-full bg-zinc-900/95 border-2 transition-all flex items-center justify-center backdrop-blur-md group border-red-500/50 hover:border-red-400 hover:bg-red-500/20 active:scale-90 text-red-500 shadow-[0_4px_25px_rgba(239,68,68,0.3)]"
                                 >
-                                    {rejectCooldownMs > 0 ? (
-                                        <>
-                                            {/* Circular SVG Stopwatch Sweep Ring */}
-                                            <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-0.5" viewBox="0 0 56 56">
-                                                {/* Background guide ring */}
-                                                <circle
-                                                    cx="28"
-                                                    cy="28"
-                                                    r="23"
-                                                    fill="none"
-                                                    stroke="rgba(245, 158, 11, 0.15)"
-                                                    strokeWidth="3"
-                                                />
-                                                {/* Active Stopwatch Countdown Arc */}
-                                                <circle
-                                                    cx="28"
-                                                    cy="28"
-                                                    r="23"
-                                                    fill="none"
-                                                    stroke="#f59e0b"
-                                                    strokeWidth="3"
-                                                    strokeLinecap="round"
-                                                    strokeDasharray="144.5"
-                                                    strokeDashoffset={144.5 * (1 - rejectCooldownMs / 2000)}
-                                                />
-                                            </svg>
-
-                                            {/* Center Stopwatch Indicator & Seconds */}
-                                            <div className="flex flex-col items-center justify-center pointer-events-none z-10">
-                                                <Timer className="w-3.5 h-3.5 text-amber-400 -mb-0.5" />
-                                                <span className="font-mono font-black text-[11px] text-amber-300 tracking-tight">
-                                                    {(rejectCooldownMs / 1000).toFixed(1)}s
-                                                </span>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <X className="w-7 h-7 stroke-[3] group-hover:scale-110 transition-transform" />
-                                    )}
+                                    <X className="w-7 h-7 stroke-[3] group-hover:scale-110 transition-transform" />
                                 </button>
 
                                 {/* Like / Match (Tick / Check) */}

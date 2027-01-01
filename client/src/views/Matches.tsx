@@ -5,85 +5,26 @@ import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
 import { useNotifications } from '../context/NotificationContext';
 import { supabase } from '../lib/supabase';
-import { MatchProfile } from '../types';
+import type { LocalMatch as ChatPreview } from '../lib/db';
 import { useRouter as useNavigate } from 'next/navigation';
-import { Search, Ghost, Loader2, BadgeCheck } from 'lucide-react';
+import { Search, Ghost, BadgeCheck } from 'lucide-react';
 import { getOptimizedUrl, handleImageError } from '../utils/image';
-import { getRandomQuote } from '../data/loadingQuotes';
 import { LoadingState } from '../components/LoadingState';
 import { buildRealtimeIdFilter, chunkIds } from '../utils/realtime';
 import { formatMessageSnippet, messagePreviewText } from '../utils/messagePreview';
 
-import { db } from '../lib/db';
+import { readMatchCache, readStoredMatches, saveMatches } from '../lib/matchCache';
 
-interface ChatPreview {
-  id: string;
-  partner: MatchProfile;
-  lastMessage: string | null;
-  lastMessageTime: number | null;
-  unreadCount: number;
-}
-
-// v6: IndexedDB (Dexie) + localStorage fallback + stale-while-revalidate
-const CACHE_KEY = 'otherhalf_matches_cache_v6';
-const CACHE_EXPIRY_KEY = 'otherhalf_matches_expiry_v6';
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
-
-// Helper: read cache from Dexie IndexedDB (falling back to localStorage, stale-while-revalidate)
-const readCache = (): ChatPreview[] => {
+async function readWithin<T>(request: PromiseLike<T>, ms = 6500) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (!cached) return [];
-    const parsed = JSON.parse(cached);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed.map((c: any) => ({
-        ...c,
-        lastMessage: messagePreviewText(c.lastMessage)
-      }));
-    }
-    return [];
-  } catch { return []; }
-};
-
-// Async helper to populate state from Dexie
-const readDexieMatches = async (): Promise<ChatPreview[]> => {
-  try {
-    const records = await db.matches.toArray();
-    if (records && records.length > 0) {
-      return records.map(r => ({
-        id: r.id,
-        partner: r.partner,
-        lastMessage: messagePreviewText(r.lastMessage),
-        lastMessageTime: r.lastMessageTime,
-        unreadCount: r.unreadCount
-      }));
-    }
-  } catch (e) {
-    console.warn('[Dexie Matches] Error reading Dexie matches:', e);
+    return await Promise.race([request, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Preview request timed out')), ms);
+    })]);
+  } finally {
+    clearTimeout(timer);
   }
-  return readCache();
-};
-
-const writeCache = (data: ChatPreview[]) => {
-  try {
-    // 1. Primary: Persist to Dexie IndexedDB
-    const dexieRecords = data.map(c => ({
-      id: c.id,
-      partner: c.partner,
-      lastMessage: c.lastMessage,
-      lastMessageTime: c.lastMessageTime,
-      unreadCount: c.unreadCount,
-      updated_at: Date.now()
-    }));
-    db.matches.bulkPut(dexieRecords).catch(err => {
-      console.warn('[Dexie Matches] Failed to write to Dexie DB:', err);
-    });
-
-    // 2. Secondary: Sync to localStorage for fallback
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-    localStorage.setItem(CACHE_EXPIRY_KEY, String(Date.now() + CACHE_DURATION));
-  } catch { /* quota exceeded — ignore */ }
-};
+}
 
 const MatchSkeleton = () => (
   <div className="flex items-center gap-4 p-4 rounded-2xl bg-gray-900/30 border border-gray-800/50 animate-pulse">
@@ -99,14 +40,17 @@ interface ChatPreviewItemProps {
   chat: ChatPreview;
   isOnline: boolean;
   onSelect: (chatId: string) => void;
+  onIntent: (chatId: string) => void;
 }
 
-const ChatPreviewItem = React.memo<ChatPreviewItemProps>(({ chat, isOnline, onSelect }) => {
+const ChatPreviewItem = React.memo<ChatPreviewItemProps>(({ chat, isOnline, onSelect, onIntent }) => {
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label={`Chat with ${chat.partner.realName || chat.partner.anonymousId}${chat.unreadCount > 0 ? `, ${chat.unreadCount} unread` : ''}`}
+      onPointerEnter={() => onIntent(chat.id)}
+      onFocus={() => onIntent(chat.id)}
       onClick={() => onSelect(chat.id)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -144,82 +88,72 @@ ChatPreviewItem.displayName = 'ChatPreviewItem';
 
 export const Matches: React.FC = () => {
   const { currentUser } = useAuth();
+  // Remount only this list when switching accounts. Old responses and filters
+  // then cannot carry over into another student's inbox.
+  return currentUser ? <AccountMatches key={currentUser.id} owner={currentUser.id} /> : null;
+};
+
+const AccountMatches = ({ owner }: { owner: string }) => {
   const { isUserOnline, subscribeToUsers, unsubscribeFromUser } = usePresence();
   const { setUnreadMessageCount } = useNotifications();
   const navigate = useNavigate();
-
-  // 1. Initialize state variables to null / empty arrays to avoid SSR issues
-  const [chats, setChats] = useState<ChatPreview[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const handleChatSelect = useCallback((chatId: string) => {
-    setChats(prev => {
-      const updated = prev.map(c => c.id === chatId ? { ...c, unreadCount: 0 } : c);
-      writeCache(updated);
-      return updated;
-    });
-    navigate.push(`/chat/${chatId}`);
-  }, [navigate]);
-
-  // Load cache and session state on mount
-  useEffect(() => {
-    let isMounted = true;
-    (async () => {
-      let initialChats = await readDexieMatches();
-      if (!isMounted) return;
-      try {
-        const lastViewedMatchId = sessionStorage.getItem('last_viewed_match_id');
-        if (lastViewedMatchId) {
-          initialChats = initialChats.map((c: ChatPreview) => {
-            if (c.id === lastViewedMatchId) {
-              return {
-                ...c,
-                unreadCount: 0
-              };
-            }
-            return c;
-          });
-          writeCache(initialChats);
-          sessionStorage.removeItem('last_viewed_match_id');
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      setChats(initialChats);
-      setLoading(initialChats.length === 0);
-    })();
-    return () => { isMounted = false; };
-  }, []);
+  const [chats, setChats] = useState(() => readMatchCache(owner));
+  const [loading, setLoading] = useState(!chats.length);
+  const [failed, setFailed] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState<'all' | 'unread' | 'online'>('all');
+  const latest = useRef(chats);
+  const version = useRef(0);
+  const received = useRef(false);
+  const refreshTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Ref to debounce refreshes
-  const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const publish = useCallback((rows: ChatPreview[]) => {
+    received.current = true;
+    latest.current = rows;
+    setChats(rows);
+    saveMatches(owner, rows);
+  }, [owner]);
 
-  // 2. The Core Loading Function — resilient multi-tier loading (RPC -> Direct Table Query -> Server API)
-  const loadMatches = useCallback(async (isBackground = false) => {
-    if (!supabase) return;
-    if (!currentUser?.id) {
-      setLoading(false);
-      return;
+  const prefetchChat = useCallback((id: string) => navigate.prefetch?.(`/chat/${id}`), [navigate]);
+  const handleChatSelect = useCallback((chatId: string) => {
+    navigate.push(`/chat/${chatId}`);
+    if (latest.current.some(chat => chat.id === chatId && chat.unreadCount)) {
+      publish(latest.current.map(c => c.id === chatId ? { ...c, unreadCount: 0 } : c));
     }
-    const hasCache = readCache().length > 0;
-    if (!isBackground && !hasCache) setLoading(true);
+  }, [navigate, publish]);
 
+  useEffect(() => {
+    let mounted = true;
+    let lastViewed: string | null = null;
+    try {
+      lastViewed = sessionStorage.getItem('last_viewed_match_id_' + owner);
+      sessionStorage.removeItem('last_viewed_match_id_' + owner);
+    } catch { /* Storage disabled */ }
+    const restore = (rows: ChatPreview[]) => {
+      if (!mounted || received.current || !rows.length) return;
+      latest.current = rows.map(c => c.id === lastViewed ? { ...c, unreadCount: 0 } : c);
+      setChats(latest.current);
+      setLoading(false);
+    };
+    if (lastViewed) restore(latest.current);
+    void readStoredMatches(owner).then(restore);
+    return () => { mounted = false; };
+  }, [owner]);
+
+  const loadMatches = useCallback(async () => {
+    const request = ++version.current;
+    if (!latest.current.length) setLoading(true);
+    setFailed(false);
+    const before = latest.current;
     let mappedChats: ChatPreview[] | null = null;
 
-    // Ensure session is active before querying authenticated endpoints
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData?.session) {
-        await supabase.auth.refreshSession().catch(() => {});
-      }
-    } catch (_) {}
-
+    // AuthProvider has already resolved the session. Start the one-query
+    // preview immediately instead of waiting on another token refresh.
     // Tier 1: Try get_matches_with_preview RPC
     try {
-      const { data: rpcData, error: rpcError } = await supabase
-        .rpc('get_matches_with_preview', { current_user_id: currentUser.id });
+      const { data: rpcData, error: rpcError } = await readWithin(
+        supabase.rpc('get_matches_with_preview', { current_user_id: owner })
+      );
 
       if (!rpcError && Array.isArray(rpcData)) {
         mappedChats = rpcData.map((row: any) => {
@@ -244,6 +178,7 @@ export const Matches: React.FC = () => {
               distance: 'Connected'
             },
             lastMessage: messagePreviewText(row.last_message),
+            lastMessageId: row.last_message?.id,
             lastMessageTime: row.last_message_time ? new Date(row.last_message_time).getTime() : null,
             unreadCount: Number(row.unread_count) || 0
           };
@@ -255,49 +190,47 @@ export const Matches: React.FC = () => {
       console.warn('[Matches] RPC query exception (will try direct table fallback):', rpcErr);
     }
 
+    if (request !== version.current) return;
     // Tier 2: Direct Supabase Table Fallback (bypasses broken or restricted RPCs)
     if (mappedChats === null) {
       try {
-        const { data: matchRows, error: matchError } = await supabase
+        const { data: matchRows, error: matchError } = await readWithin(supabase
           .from('matches')
           .select('id, user_a, user_b, created_at')
-          .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
-          .order('created_at', { ascending: false });
+          .or(`user_a.eq.${owner},user_b.eq.${owner}`)
+          .order('created_at', { ascending: false }));
 
         if (!matchError && matchRows && matchRows.length > 0) {
-          const partnerIds = Array.from(new Set(matchRows.map((m: any) => m.user_a === currentUser.id ? m.user_b : m.user_a)));
+          const partnerIds = Array.from(new Set(matchRows.map((m: any) => m.user_a === owner ? m.user_b : m.user_a)));
           const matchIds = matchRows.map((m: any) => m.id);
 
-          const { data: profiles } = await supabase
-            .from('profiles')
-            .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, is_premium, age, dob')
-            .in('id', partnerIds);
-
-          const profilesMap = new Map((profiles || []).map(p => [p.id, p]));
-
-          const { data: messages } = await supabase
-            .from('messages')
-            .select('id, match_id, sender_id, text, created_at, is_read')
-            .in('match_id', matchIds)
-            .order('created_at', { ascending: false });
-
-          const lastMsgMap = new Map<string, { text: string; time: number }>();
+          const [people, history] = await readWithin(Promise.all([
+            supabase.from('profiles')
+              .select('id, anonymous_id, real_name, avatar, university, branch, year, bio, gender, interests, is_verified, age, dob')
+              .in('id', partnerIds),
+            supabase.from('messages').select('id, match_id, sender_id, text, created_at, is_read')
+              .in('match_id', matchIds).order('created_at', { ascending: false })
+          ]));
+          if (people.error || history.error) throw people.error || history.error;
+          const profilesMap = new Map((people.data || []).map(p => [p.id, p]));
+          const messages = history.data;
+          const lastMsgMap = new Map<string, { id: string; text: string; time: number }>();
           const unreadMap = new Map<string, number>();
 
           (messages || []).forEach((msg: any) => {
             if (!lastMsgMap.has(msg.match_id)) {
               lastMsgMap.set(msg.match_id, {
-                text: messagePreviewText(msg) || '',
+                id: msg.id, text: messagePreviewText(msg) || '',
                 time: msg.created_at ? new Date(msg.created_at).getTime() : Date.now()
               });
             }
-            if (msg.sender_id !== currentUser.id && !msg.is_read) {
+            if (msg.sender_id !== owner && !msg.is_read) {
               unreadMap.set(msg.match_id, (unreadMap.get(msg.match_id) || 0) + 1);
             }
           });
 
           mappedChats = matchRows.map((m: any) => {
-            const partnerId = m.user_a === currentUser.id ? m.user_b : m.user_a;
+            const partnerId = m.user_a === owner ? m.user_b : m.user_a;
             const p = (profilesMap.get(partnerId) || {}) as any;
             const last = lastMsgMap.get(m.id);
 
@@ -321,11 +254,12 @@ export const Matches: React.FC = () => {
                 distance: 'Connected'
               },
               lastMessage: last?.text || null,
+              lastMessageId: last?.id,
               lastMessageTime: last?.time || (m.created_at ? new Date(m.created_at).getTime() : null),
               unreadCount: unreadMap.get(m.id) || 0
             };
           });
-        } else if (matchRows && matchRows.length === 0) {
+        } else if (!matchError && matchRows && matchRows.length === 0) {
           mappedChats = [];
         }
       } catch (directErr) {
@@ -333,12 +267,17 @@ export const Matches: React.FC = () => {
       }
     }
 
+    if (request !== version.current) return;
     // Tier 3: Dedicated Server API Endpoint Fallback
     if (mappedChats === null) {
       try {
-        const res = await fetch(`/api/matches?userId=${encodeURIComponent(currentUser.id)}`);
+        const { data: { session } } = await readWithin(supabase.auth.getSession(), 3000);
+        if (!session?.access_token || session.user.id !== owner) throw new Error('Session changed');
+        const res = await readWithin(fetch('/api/matches', {
+          headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store'
+        }));
         if (res.ok) {
-          const apiJson = await res.json();
+          const apiJson = await readWithin(res.json());
           if (apiJson?.success && Array.isArray(apiJson.matches)) {
             mappedChats = apiJson.matches.map((chat: ChatPreview) => ({
               ...chat, lastMessage: messagePreviewText(chat.lastMessage)
@@ -350,164 +289,104 @@ export const Matches: React.FC = () => {
       }
     }
 
-    // If all networks failed, preserve cache/previous state instead of blanking out
+    if (request !== version.current) return;
     if (mappedChats === null) {
+      setFailed(true);
       setLoading(false);
       return;
     }
 
-    // Ensure client-side consistency sort by last message time
-    mappedChats.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
-
-    // Client-side deduplication safeguard: Keep only first match per unique partner
-    const uniqueChats: ChatPreview[] = [];
-    const seenPartnerIds = new Set<string>();
-    for (const chat of mappedChats) {
-      if (!seenPartnerIds.has(chat.partner.id)) {
-        seenPartnerIds.add(chat.partner.id);
-        uniqueChats.push(chat);
-      }
+    // A live message received while the request was pending wins over an
+    // older snapshot. Don't carry a removed conversation into a fresh list.
+    if (received.current && before !== latest.current) {
+      const current = new Map(latest.current.map(c => [c.id, c]));
+      mappedChats = mappedChats.map(chat => {
+        const newer = current.get(chat.id);
+        return newer && (newer.lastMessageTime || 0) > (chat.lastMessageTime || 0) ? newer : chat;
+      });
     }
-
-    setChats(prev => {
-      const isDifferent = JSON.stringify(prev) !== JSON.stringify(uniqueChats);
-      if (isDifferent) {
-        writeCache(uniqueChats);
-        return uniqueChats;
-      }
-      return prev;
-    });
-
+    mappedChats.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+    const seen = new Set<string>();
+    publish(mappedChats.filter(chat => {
+      if (!chat.partner.id || seen.has(chat.partner.id)) return false;
+      seen.add(chat.partner.id);
+      return true;
+    }));
     setLoading(false);
-  }, [currentUser?.id]);
+  }, [owner, publish]);
 
-  // 3. Debounced Refresh (Prevents flicker/spam)
   const refreshMatches = useCallback(() => {
     if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
-    refreshTimeoutRef.current = setTimeout(() => {
-      console.log("⚡ Refreshing Matches (Realtime)");
-      loadMatches(true);
-    }, 1000); // Wait 1s for database to settle
+    refreshTimeoutRef.current = setTimeout(() => { void loadMatches(); }, 200);
   }, [loadMatches]);
 
-  // 4. Initial Load & Auth State Listener
   useEffect(() => {
-    loadMatches();
-  }, [loadMatches]);
+    void loadMatches();
+    const resume = () => { if (document.visibilityState === 'visible') refreshMatches(); };
+    window.addEventListener('online', refreshMatches);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      version.current++;
+      if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
+      window.removeEventListener('online', refreshMatches);
+      document.removeEventListener('visibilitychange', resume);
+    };
+  }, [loadMatches, refreshMatches]);
 
-  // Re-trigger load as soon as Supabase session is established or token refreshed
+  const matchIdsKey = useMemo(() => chats.map(c => c.id).sort().join(','), [chats]);
   useEffect(() => {
-    if (!supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-        if (session?.user) {
-          loadMatches(true);
-        }
+    if (!matchIdsKey) return;
+    const channelNonce = Math.random().toString(36).slice(2);
+    let active = true;
+    const changed = (msg: any, insert: boolean) => {
+      if (!active) return;
+      const rows = latest.current;
+      const index = rows.findIndex(c => c.id === msg.match_id);
+      if (index < 0) return;
+      const chat = rows[index];
+      const incoming = msg.sender_id !== owner;
+      const time = msg.created_at ? Date.parse(msg.created_at) : Date.now();
+      const updated = rows.slice();
+      if (insert) {
+        if (msg.id && chat.lastMessageId === msg.id) return;
+        if (time < (chat.lastMessageTime || 0)) return;
+        updated[index] = {
+          ...chat, lastMessage: messagePreviewText(msg), lastMessageTime: time,
+          lastMessageId: msg.id, unreadCount: (chat.unreadCount || 0) + Number(incoming && !msg.is_read)
+        };
+        updated.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+      } else {
+        if (!incoming || !msg.is_read || !chat.unreadCount) return;
+        // An older read receipt must not clear an unread reply that arrived later.
+        if (time < (chat.lastMessageTime || 0)) return;
+        updated[index] = { ...chat, unreadCount: 0 };
       }
+      publish(updated);
+      setUnreadMessageCount(updated.reduce((sum, c) => sum + c.unreadCount, 0));
+    };
+    const channels = chunkIds(matchIdsKey.split(',')).map((ids, index) => {
+      const filter = buildRealtimeIdFilter('match_id', ids);
+      return supabase.channel(`matches-page-messages-${owner}-${channelNonce}-${index}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter }, payload => changed(payload.new, true))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter }, payload => changed(payload.new, false))
+        .subscribe();
     });
     return () => {
-      subscription.unsubscribe();
+      active = false;
+      channels.forEach(channel => supabase.removeChannel(channel));
     };
-  }, [loadMatches]);
-
-  useEffect(() => {
-    if (!currentUser || chats.length === 0) return;
-
-    const matchIds = chats.map(c => c.id).sort();
-    const matchIdsKey = matchIds.join(',');
-    const channelNonce = Math.random().toString(36).slice(2);
-    let messageChannels: ReturnType<typeof supabase.channel>[] = [];
-
-    const removeMessageChannels = () => {
-      messageChannels.forEach(ch => supabase.removeChannel(ch));
-      messageChannels = [];
-    };
-
-    messageChannels = chunkIds(matchIds).map((ids, index) =>
-      supabase
-        .channel(`matches-page-messages-${currentUser.id}-${channelNonce}-${index}`)
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'messages', filter: buildRealtimeIdFilter('match_id', ids) },
-          (payload) => {
-            const msg = payload.new as any;
-            setChats(prev => {
-              const matchId = msg.match_id;
-              const chatIndex = prev.findIndex(c => c.id === matchId);
-              if (chatIndex === -1) {
-                // New match we don't have yet — fall back to full refresh
-                refreshMatches();
-                return prev;
-              }
-
-              const updated = [...prev];
-              const chat = { ...updated[chatIndex] };
-              chat.lastMessage = messagePreviewText(msg);
-              chat.lastMessageTime = msg.created_at ? new Date(msg.created_at).getTime() : Date.now();
-              if (msg.sender_id !== currentUser?.id) {
-                chat.unreadCount = (chat.unreadCount || 0) + 1;
-              }
-              updated[chatIndex] = chat;
-
-              // Re-sort
-              updated.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
-              writeCache(updated);
-
-              // Update global count
-              const totalUnreads = updated.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
-              setUnreadMessageCount(totalUnreads);
-
-              return updated;
-            });
-          }
-        )
-        .on(
-          'postgres_changes',
-          { event: 'UPDATE', schema: 'public', table: 'messages', filter: buildRealtimeIdFilter('match_id', ids) },
-          (payload) => {
-            const msg = payload.new as any;
-            setChats(prev => {
-              const matchId = msg.match_id;
-              const chatIndex = prev.findIndex(c => c.id === matchId);
-              if (chatIndex === -1) return prev;
-
-              // Avoid full reload on read receipt updates; only update locally if sender is partner
-              if (msg.sender_id !== currentUser?.id && msg.is_read) {
-                const updated = [...prev];
-                const chat = { ...updated[chatIndex] };
-                chat.unreadCount = 0; // marked read
-                updated[chatIndex] = chat;
-                writeCache(updated);
-
-                // Update global count
-                const totalUnreads = updated.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
-                setUnreadMessageCount(totalUnreads);
-                return updated;
-              }
-              return prev;
-            });
-          }
-        )
-        .subscribe()
-    );
-
-    return () => {
-      removeMessageChannels();
-    };
-  }, [chats.map(c => c.id).sort().join(','), currentUser, refreshMatches, setUnreadMessageCount]);
+  }, [matchIdsKey, owner, publish, setUnreadMessageCount]);
 
   // Subscribe to new match insertions where current user is a participant
   useEffect(() => {
-    if (!currentUser) return;
-
-    const channelA = supabase.channel(`matches-insert-a-${currentUser.id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'matches', filter: `user_a=eq.${currentUser.id}` }, () => {
+    const channelA = supabase.channel(`matches-insert-a-${owner}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'matches', filter: `user_a=eq.${owner}` }, () => {
         refreshMatches();
       })
       .subscribe();
 
-    const channelB = supabase.channel(`matches-insert-b-${currentUser.id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'matches', filter: `user_b=eq.${currentUser.id}` }, () => {
+    const channelB = supabase.channel(`matches-insert-b-${owner}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'matches', filter: `user_b=eq.${owner}` }, () => {
         refreshMatches();
       })
       .subscribe();
@@ -516,7 +395,7 @@ export const Matches: React.FC = () => {
       supabase.removeChannel(channelA);
       supabase.removeChannel(channelB);
     };
-  }, [currentUser?.id, refreshMatches]);
+  }, [owner, refreshMatches]);
 
   const partnerIds = useMemo(() => {
     return Array.from(new Set(chats.map(chat => chat.partner.id))).sort();
@@ -577,7 +456,15 @@ export const Matches: React.FC = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3 pb-24">
-        {filteredChats.length === 0 ? (
+        {failed && (
+          <div role="alert" className="py-4 text-center text-sm text-zinc-300">
+            {chats.length ? 'Showing saved chats. Couldn’t refresh.' : 'Couldn’t load your chats.'}
+            <button className="ml-3 font-semibold text-neon" onClick={() => void loadMatches()}>Retry</button>
+          </div>
+        )}
+        {filteredChats.length === 0 && chats.length > 0 ? (
+          <p className="py-16 text-center text-zinc-400">No conversations match this filter.</p>
+        ) : filteredChats.length === 0 && !failed ? (
           <div className="flex flex-col items-center justify-center py-20">
             <Ghost className="w-16 h-16 text-gray-700 mb-4" />
             <p className="text-base font-bold text-gray-400 mb-2">No matches yet</p>
@@ -593,6 +480,7 @@ export const Matches: React.FC = () => {
               chat={chat}
               isOnline={isUserOnline(chat.partner.id)}
               onSelect={handleChatSelect}
+              onIntent={prefetchChat}
             />
           ))
         )}
